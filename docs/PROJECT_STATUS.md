@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Current gate:** Block management and remaining authorization
+**Current gate:** Preferences workflow verification and remaining authorization review
 
 ## Completed
 
@@ -13,17 +13,18 @@
 - [x] Consolidated SQL submission passes a clean MySQL rebuild in CI.
 - [x] Trip list/detail/create, ordered route stops and owner-only cancellation.
 - [x] Route-aware matching: same origin, candidate final destination on the searching user's ordered route, ±180-minute window, available trips, active owners, self-match exclusion and bidirectional block exclusion.
-- [x] Connection request send/re-send, owner accept/decline and requester cancellation.
-- [x] Accepting a request reserves one seat atomically; trip cancellation cancels pending requests in the same transaction.
-- [x] Python CI passes on Windows, macOS and Ubuntu; MySQL 8.4 integration suite passes for authentication, trips, matching and connection requests.
+- [x] Connection request send/re-send, owner accept/decline and requester cancellation; accepting reserves a seat atomically.
+- [x] Trip cancellation cancels pending requests in the same transaction.
+- [x] Block/unblock UI from trip details and personal blocked-users list; blocks prevent new requests and matching and are checked before acceptance.
+- [x] Login/register rate limits with tested HTTP 429 handling.
+- [x] Python CI passes on Windows, macOS and Ubuntu; MySQL 8.4 integration suite passes for authentication, trips, matching, connection requests and block management.
 
 ## Current application work
 
-- [x] Block/unblock UI from trip details and a personal blocked-users page implemented.
-- [x] Blocking prevents new requests and matching; request acceptance is rechecked against blocks.
-- [ ] Pass block-management CI and merge.
-- [ ] Review all trip/request/block state transitions and authorization boundaries.
-- [ ] Complete preferences management and any remaining account privacy controls.
+- [x] Private travel preferences page for travel style, luggage size and preferred contact channel implemented.
+- [ ] Pass preferences integration CI and merge.
+- [ ] Review all trip/request/block/preference state transitions and authorization boundaries.
+- [ ] Complete report/administrator moderation workflows if required by the verified assignment handout.
 
 ## Remaining submission work
 

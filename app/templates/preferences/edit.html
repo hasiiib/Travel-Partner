@@ -1,0 +1,32 @@
+{% extends "auth/base.html" %}
+{% block title %}Travel preferences · Travel Companion{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">YOUR TRAVEL SETTINGS</p>
+  <h1 class="auth-title">Travel preferences</h1>
+  <p class="auth-intro">These settings are private to your account. They are saved for your profile and are not currently used to rank or filter route matches.</p>
+  <form method="post" class="auth-form preferences-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="travel-style">Travel style</label>
+    <select id="travel-style" name="travel_style" required>
+      <option value="quiet" {% if preferences.travel_style == 'quiet' %}selected{% endif %}>Quiet</option>
+      <option value="social" {% if preferences.travel_style == 'social' %}selected{% endif %}>Social</option>
+      <option value="flexible" {% if preferences.travel_style == 'flexible' %}selected{% endif %}>Flexible</option>
+    </select>
+    <label for="luggage-size">Luggage size</label>
+    <select id="luggage-size" name="luggage_size" required>
+      <option value="small" {% if preferences.luggage_size == 'small' %}selected{% endif %}>Small</option>
+      <option value="medium" {% if preferences.luggage_size == 'medium' %}selected{% endif %}>Medium</option>
+      <option value="large" {% if preferences.luggage_size == 'large' %}selected{% endif %}>Large</option>
+    </select>
+    <label for="preferred-contact">Preferred contact channel</label>
+    <select id="preferred-contact" name="preferred_contact" required>
+      <option value="in_app" {% if preferences.preferred_contact == 'in_app' %}selected{% endif %}>In app</option>
+      <option value="email" {% if preferences.preferred_contact == 'email' %}selected{% endif %}>Email</option>
+    </select>
+    <p class="form-hint">This is a saved preference only. Email or in-app messaging is not sent by this local project.</p>
+    <button class="primary-link auth-submit" type="submit">Save preferences</button>
+  </form>
+  <a class="secondary-link" href="{{ url_for('profile') }}">Back to profile</a>
+</section>
+{% endblock %}
