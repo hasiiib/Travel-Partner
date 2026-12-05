@@ -36,12 +36,13 @@
 - [x] Initial ordered schema and seed scripts.
 - [x] At least 15 rows in core entity tables and 130 activity-log rows in seed design.
 - [x] Ordered route-stop representation for destination-on-route matching.
-- [x] Trip, route-stop, request and block validation triggers merged and tested in MySQL 8.4.
-- [x] Seventeen negative SQL integrity tests passed in CI.
-- [x] Normalize connection requests by deriving the recipient from the trip owner; schema, seed and integrity tests passed MySQL 8.4 CI.
-- [x] Draft 17 core SQL queries, 3 privacy-aware views and 2 least-privilege roles (CI pending).
-- [ ] Verify the query/view/role pack in CI and merge it.
-- [ ] Add assignment-specific index/EXPLAIN and remaining trigger evidence.
+- [x] Trip, route-stop, request and block validation triggers merged and tested.
+- [x] Seventeen negative SQL integrity tests passed in MySQL 8.4 CI.
+- [x] Connection-request recipient normalized and derived from trip owner.
+- [x] Seventeen core SQL queries, three privacy-aware views and two least-privilege roles merged and CI-verified.
+- [x] Add request audit triggers and actor/date composite index (CI pending).
+- [ ] Pass CI for audit and index evidence; merge.
+- [ ] Confirm assignment-specific query/view/role/index/trigger expectations.
 - [ ] Consolidate all SQL into one final submission script.
 
 ## Gate 4 — Working web application
@@ -56,8 +57,8 @@
 
 ## Gate 5 — DBMS evidence and submission
 
-- [ ] Implement and test every required SQL query/view/permission/index/trigger.
-- [ ] Save EXPLAIN and trigger-test evidence.
+- [ ] Interpret EXPLAIN before/after evidence and justify indexes.
+- [ ] Finalize 3NF proof and data dictionary against handout.
 - [ ] Generate final PDF report and screenshots.
 - [ ] Prepare demo and viva notes.
 - [ ] Tag final submission commit.

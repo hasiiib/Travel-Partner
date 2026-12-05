@@ -40,15 +40,15 @@ This is a provisional acceptance ledger. Checkboxes require executable artifacts
 ## E. Indexing
 
 - [x] Initial query-oriented and composite indexes included.
-- [ ] Confirm at least 3 final indexes and justify them.
-- [ ] Capture EXPLAIN before and after index creation; report actual optimizer result.
+- [x] More than 3 query-oriented/composite indexes exist; new actor/date composite index added (CI pending).
+- [x] EXPLAIN before/after scripts and CI artifact capture added; interpretation pending actual CI output.
 
 ## F. Triggers
 
 - [ ] Confirm exact trigger count and requirements from handout.
 - [x] Domain validation triggers using SIGNAL implemented and tested; exact rubric requirements still need confirmation.
-- [ ] Implement audit/synchronization AFTER trigger if required.
-- [x] Seventeen negative integrity tests saved and passed; positive seed/build validation passes in CI.
+- [x] AFTER INSERT/UPDATE audit triggers implemented and positive-tested; exact rubric requirements still need confirmation.
+- [x] Seventeen negative integrity tests saved and passed; positive audit-trigger tests added (CI pending).
 
 ## G. Report and demo
 

@@ -47,3 +47,13 @@ These are database roles, not application login accounts. The application must a
 - View/role assertions: `database/tests/02_dbms_feature_tests.sql`
 - MySQL 8.4 clean-build CI: `.github/workflows/ci.yml`
 - Exact assignment handout still needs to confirm required query categories, view count, role/user count and GRANT/REVOKE wording.
+
+
+## Audit and performance
+
+- `trg_connection_requests_audit_ai` writes a creation event after a valid request is inserted.
+- `trg_connection_requests_audit_au` writes a status-change event after a request status changes. The actor is NULL because the trigger has no trusted application actor context.
+- `idx_activity_actor_created` supports the actor/date lookup used by Q12.
+- Before/after plan scripts: `database/performance/00_before_index.sql` and `01_after_index.sql`.
+- Positive audit test: `database/tests/03_trigger_positive_tests.sql`.
+- Index verification: `database/tests/03_performance_index_test.sql`.

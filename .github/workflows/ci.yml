@@ -59,6 +59,8 @@ jobs:
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/03_integrity_triggers.sql
       - name: Run negative integrity tests
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/01_integrity_negative_tests.sql
+      - name: Verify connection-request audit triggers
+        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/03_trigger_positive_tests.sql
       - name: Create privacy-aware DBMS views
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/04_views.sql
       - name: Create least-privilege DBMS roles
@@ -67,9 +69,26 @@ jobs:
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/02_dbms_feature_tests.sql
       - name: Validate core SQL query pack
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/queries/01_core_queries.sql
+      - name: Capture EXPLAIN before composite index
+        run: |
+          mkdir -p evidence/index-explain
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/performance/00_before_index.sql > evidence/index-explain/before.txt
+      - name: Add activity-log composite index
+        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/06_performance_indexes.sql
+      - name: Capture EXPLAIN after composite index
+        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/performance/01_after_index.sql > evidence/index-explain/after.txt
+      - name: Verify composite index
+        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/03_performance_index_test.sql
       - name: Verify minimum seed counts
         run: |
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.users')" -ge 15
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.locations')" -ge 15
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.trips')" -ge 15
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.activity_logs')" -ge 120
+      - name: Upload MySQL evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mysql-dbms-evidence
+          path: evidence/index-explain/
+          if-no-files-found: warn
