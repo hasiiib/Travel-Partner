@@ -10,7 +10,7 @@
   <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">Back to your trip</a>
 </section>
 <section class="match-explainer">
-  <strong>Your route starts at location #{{ trip.origin_location_id }}</strong>
+  <strong>Your trip: {{ trip.origin_city }} → {{ trip.destination_city }}</strong>
   <p>Matches share your starting point and depart within 180 minutes of your trip. Their final destination must appear as an intermediate or final stop on your route.</p>
 </section>
 {% if matches %}

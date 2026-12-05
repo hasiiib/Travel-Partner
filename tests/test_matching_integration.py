@@ -80,6 +80,7 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
         self.assertEqual(results.status_code, 200)
         self.assertIn(b"CI Match Candidate", results.data)
         self.assertIn(b"Chattogram", results.data)
+        self.assertIn(f"/trips/{candidate_trip_id}".encode(), results.data)
 
         denied = candidate_client.get(matches_url)
         self.assertEqual(denied.status_code, 404)

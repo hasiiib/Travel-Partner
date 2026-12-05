@@ -216,12 +216,15 @@ def trip_matches(trip_id):
     try:
         cursor.execute(
             """
-            SELECT trip_id, origin_location_id, destination_location_id, departure_at
-            FROM trips
-            WHERE trip_id = %s
-              AND owner_user_id = %s
-              AND trip_status = 'open'
-              AND seats_available > 0
+            SELECT t.trip_id, t.origin_location_id, t.destination_location_id,
+                   t.departure_at, origin.city AS origin_city, destination.city AS destination_city
+            FROM trips AS t
+            JOIN locations AS origin ON origin.location_id = t.origin_location_id
+            JOIN locations AS destination ON destination.location_id = t.destination_location_id
+            WHERE t.trip_id = %s
+              AND t.owner_user_id = %s
+              AND t.trip_status = 'open'
+              AND t.seats_available > 0
             """,
             (trip_id, current_user.user_id),
         )
