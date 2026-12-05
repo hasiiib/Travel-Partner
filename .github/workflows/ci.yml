@@ -127,6 +127,20 @@ jobs:
       - name: Clean up authentication integration account
         if: always()
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.auth@example.test'"
+      - name: Run trip management integration tests
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_NAME: travel_companion
+          DB_USER: travel_app
+          DB_PASSWORD: ci_app_password
+          RUN_MYSQL_INTEGRATION: "1"
+        run: python -m unittest discover -s tests -p test_trips_integration.py -v
+      - name: Clean up trip integration accounts and trips
+        if: always()
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.owner@example.test', 'ci.trip.other@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.trip.owner@example.test', 'ci.trip.other@example.test')"
       - name: Upload MySQL evidence
         if: always()
         uses: actions/upload-artifact@v4

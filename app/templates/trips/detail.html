@@ -1,0 +1,24 @@
+{% extends "auth/base.html" %}
+{% block title %}Trip {{ trip.trip_id }} · Travel Companion{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">TRIP DETAILS</p>
+  <h1 class="auth-title">{{ trip.origin_city }} <span>→</span> {{ trip.destination_city }}</h1>
+  <p class="auth-intro">Hosted by {{ trip.owner_name }} · {{ trip.departure_at.strftime('%d %b %Y · %H:%M') }}</p>
+  <div class="trip-meta"><span>{{ trip.seats_available }} seat(s) available</span><span class="status-pill">{{ trip.trip_status }}</span></div>
+  {% if trip.notes %}<p class="match-note">{{ trip.notes }}</p>{% endif %}
+  <h2 class="route-heading">Ordered route</h2>
+  <ol class="route-stops">
+    {% for stop in stops %}
+      <li><span class="route-stop-dot"></span><div><strong>{{ stop.city }}</strong><small>{{ stop.stop_type|title }}{% if stop.region %} · {{ stop.region }}{% endif %}</small></div></li>
+    {% endfor %}
+  </ol>
+  {% if current_user.user_id == trip.owner_user_id and trip.trip_status in ('open', 'full') %}
+    <form method="post" action="{{ url_for('trips.cancel_trip', trip_id=trip.trip_id) }}" class="cancel-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="danger-button" type="submit">Cancel this trip</button>
+    </form>
+  {% endif %}
+  <a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Back to open trips</a>
+</section>
+{% endblock %}
