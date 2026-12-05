@@ -1,93 +1,68 @@
-# Technical Architecture — Local First
+# Technical Architecture — GitHub-First Development
 
-**Status:** Active local architecture  
+**Status:** Active architecture  
 **Updated:** 2026-12-06
 
-## 1. Architecture overview
+## Execution modes
 
-```
-Browser (localhost)
-    |
-    | HTTP
-    v
-Python Flask application
-    |
-    | parameterized SQL
-    v
-MySQL 8.0+ (local machine)
-    |
-    +-- users and profiles
-    +-- locations, routes and ordered route stops
-    +-- trips and preferences
-    +-- connection requests
-    +-- blocks and reports
-    +-- conversations/messages (only if included in final scope)
-    +-- activity/audit log
-```
+### Browser-first: GitHub Codespaces
+GitHub stores source and documentation. Codespaces supplies a browser-based development container. Docker Compose starts a Flask web container and MySQL 8.4 database container. Port 5000 is forwarded to the browser.
 
-No cloud service or external database is involved in the current milestone.
+This avoids installing Python/MySQL on the user's computer, but compute runs in GitHub-hosted Codespaces, not on the normal repository page or the user's physical machine.
 
-## 2. Technology choices
+### Instructor portable mode: Docker Compose
+A downloaded ZIP/clone runs with docker compose up --build on a computer with Docker. Python and MySQL run in containers; the instructor does not separately install those runtimes. Docker itself is required.
 
-| Layer | Current choice | Reason |
-|---|---|---|
-| Backend | Python 3 + Flask | Lightweight, understandable local web framework |
-| Database | MySQL 8.0+ | Explicit assignment requirement |
-| Database driver | mysql-connector-python | Direct MySQL connectivity from Python |
-| Frontend | HTML templates, CSS, vanilla JavaScript | Simple local stack with no frontend build service |
-| UI | Custom responsive CSS | Avoid dependency on hosted UI assets during demo |
-| Testing | Python unittest + MySQL integration checks | Reproducible verification |
-| Automation | GitHub Actions | Run automated checks on pushes and pull requests |
-| Local environment | venv + local MySQL | No cloud account required |
+## Component diagram
 
-## 3. Proposed relational model
+~~~text
+Browser
+  | port 5000
+  v
+Flask application (Python 3.12)
+  | private Compose network; DB_HOST=db
+  v
+MySQL 8.4 container
+  | named persistent volume
+  v
+travel_companion_mysql_data
+~~~
 
-The final ERD and schema will be committed before feature implementation. Target entities:
+## Stack
 
-- **users** — account identity, password hash, role/status and timestamps.
-- **locations** — reusable origin/destination/stop reference data.
-- **routes** — named route with origin and final destination.
-- **route_stops** — ordered locations belonging to a route.
-- **trips** — user journey, route, date/time, capacity and status.
-- **travel_preferences** — optional preferences associated with a user/trip.
-- **connection_requests** — requester, recipient/trip and request status.
-- **blocks** — directional user block relationship.
-- **reports** — user-submitted safety/moderation reports.
-- **conversations/messages** — only if messaging is retained in the final academic scope.
-- **activity_logs** — audit events; target at least 120 seeded rows.
+| Layer | Technology |
+|---|---|
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Backend | Python 3.12 + Flask |
+| Database | MySQL 8.4 (MySQL 8.0+ target) |
+| Container orchestration | Docker Compose |
+| Browser development | GitHub Codespaces |
+| CI | GitHub Actions |
+| Tests | Python unittest; MySQL integration tests to be added |
 
-The exact table count and relationship details will be finalized in the ERD. Avoid storing repeated location or user descriptions in transaction tables when a foreign key can represent the relationship.
+## Database model direction
 
-## 4. Route-aware matching
+Expected entities: users, locations, routes, route_stops, trips, travel_preferences (if justified), connection_requests, blocks, reports and activity_logs. Final table list is decided by ERD and assignment needs.
 
-For the local DBMS prototype:
-1. Load the searching trip and its route.
-2. Confirm the candidate trip is active and belongs to a different, non-blocked user.
-3. Compare origin IDs (same origin in the initial rule).
-4. Find whether the candidate destination location occurs in the searching route's ordered route_stops.
-5. Apply date/time compatibility.
-6. Return the matching route-stop order and a clear explanation.
+Route matching:
+1. Same origin location ID.
+2. Candidate destination occurs among ordered stops on the searcher's route.
+3. Candidate trip is active and date/time compatible.
+4. Exclude same user and blocked users.
+5. Return a clear match reason and matched stop sequence.
 
-The SQL implementation should support the required multi-table joins and be explainable in the report. Unit/integration tests must include same-origin match, destination not on route, reverse/invalid ordering, same-user exclusion, blocked-user exclusion and inactive-trip exclusion.
+The academic version uses stored stops rather than external road routing.
 
-## 5. Database quality and security
+## Configuration and safety
 
-- Use InnoDB and utf8mb4.
-- Use PK/FK constraints and suitable ON DELETE behavior.
-- Apply NOT NULL, UNIQUE, CHECK and DEFAULT constraints where appropriate.
-- Use DECIMAL for exact numeric values if any cost fields are introduced.
+- Use environment variables for database connection.
+- Compose credentials are development-only placeholders.
+- Never use MySQL root from Flask.
 - Store password hashes only.
-- Use parameterized queries and server-side validation.
-- Keep database accounts least-privileged; do not connect the web app as root.
-- Use views to restrict sensitive data.
-- Demonstrate GRANT and REVOKE with dedicated MySQL users/roles.
-- Use triggers for validated data rules and audit logging; avoid hidden business logic that is not documented.
-- Add indexes only for actual query patterns and capture EXPLAIN evidence.
+- Use parameterized SQL.
+- Keep secrets out of Git.
+- Create least-privilege database users for GRANT/REVOKE demonstration.
 
-## 6. Local configuration
+## Deferred
 
-The app will read local configuration from environment variables or an ignored `.env` file. A safe `.env.example` will document variable names without real credentials. The local MySQL database name and setup instructions will be documented in `docs/LOCAL_DEVELOPMENT.md`.
-
-## 7. Future architecture (deferred)
-
-Possible later components: cloud backend, hosted relational database, external routing/geocoding provider, map renderer, OTP, push notifications, public deployment and Android client. Do not add these dependencies to the current local implementation.
+Mobile client, public production hosting, managed cloud database, OTP, live GPS, map tiles, external geocoding/routing, payments and push notifications.

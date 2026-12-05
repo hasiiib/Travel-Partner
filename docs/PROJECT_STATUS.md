@@ -1,58 +1,65 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Overall status:** Active development — local DBMS web app  
-**Current phase:** Week 1 — scope and foundation
+**Mode:** ASAP delivery, single developer  
+**Current gate:** Gate 1 — runnable environment and scope
 
-## Confirmed project direction
+## Confirmed direction
 
-- [x] Preserve the Travel Companion route-overlap product concept.
-- [x] Current deliverable is a local web application, not an Android app.
-- [x] Python Flask + MySQL 8.0+ selected as initial implementation stack.
-- [x] No cloud database, Supabase, Firebase or hosted backend in current phase.
-- [x] No OTP/SMS, online maps, external geocoding/routing or deployment in current phase.
-- [x] Route matching will use explicit local route-stop records.
-- [x] Assignment requirements transcribed into a traceable checklist.
+- [x] Preserve route-aware Travel Companion concept.
+- [x] Current deliverable is a web app, not Android.
+- [x] Flask + MySQL 8.0+.
+- [x] No external DB, cloud backend, OTP, external maps or public deployment in current DBMS phase.
+- [x] Same origin; candidate destination can be a stored stop along another trip's route.
+- [x] GitHub is source of truth for source, SQL, docs and progress.
+- [x] Replace 12-week schedule with ASAP dependency-based gates.
+- [x] Add Codespaces configuration for browser-based execution.
+- [x] Add Docker Compose configuration for portable downloaded-repository demo.
 
-## Completed in this setup pass
+## Completed
 
-- [x] Reviewed the supplied DBMS Mini Project Assignments document.
-- [x] Inspected the existing repository planning documents.
-- [x] Created development branch `feature/local-dbms-web-app`.
-- [x] Updated project scope and roadmap for the DBMS web-app deliverable.
-- [x] Added initial Flask application scaffold.
-- [x] Added automated Python test workflow.
-- [x] Verify workflow run on GitHub Actions (first run passed).
-- [ ] Run application locally on developer machine.
+- [x] Inspect existing repository planning documents.
+- [x] Create feature/local-dbms-web-app branch.
+- [x] Add Flask starter UI, health endpoint and smoke tests.
+- [x] Add GitHub Actions workflow; first Python smoke-test run passed.
+- [x] Add assignment requirements checklist and fast-track roadmap.
+- [x] Add Codespaces devcontainer configuration.
+- [x] Add Dockerfile and Compose services for Flask + MySQL 8.4.
+- [x] Document browser-based and downloaded-copy run instructions.
 
-## Current implementation status
+## Not yet verified
 
-| Component | Status | Evidence / next action |
-|---|---|---|
-| Flask starter app | Scaffolded; CI smoke tests pass | Run on developer machine and verify routes |
-| MySQL connection layer | Not started | Add after local MySQL setup |
-| ERD and 3NF | Not started | Week 2 |
-| Schema and constraints | Not started | Week 3 |
-| Seed data | Not started | Week 3 |
-| Route matching | Not started | Week 6 |
-| Required SQL queries | Not started | Week 8 |
-| Views and privileges | Not started | Week 9 |
-| Indexes and EXPLAIN | Not started | Week 10 |
-| Triggers | Not started | Week 10 |
-| PDF report and demo | Not started | Weeks 11–12 |
+- [ ] Create/open a real GitHub Codespace and confirm automatic port forwarding.
+- [ ] Run docker compose up --build on a local Docker installation.
+- [ ] MySQL schema, seed data and application DB connection.
+- [ ] ERD and final 3NF model.
+- [ ] Core product workflows and all DBMS evidence.
 
-## Immediate next steps
+## Implementation status
 
-1. Finalize ERD and 3NF table design.
-2. Build the MySQL schema script.
-3. Prepare deterministic sample data meeting the minimum row counts.
-4. Connect Flask to the local MySQL database.
-5. Implement profile, trip and matching workflows.
+| Component | Status |
+|---|---|
+| Flask starter UI | Implemented; smoke tests passed |
+| GitHub Actions | Initial workflow passed |
+| Codespaces config | Added; runtime not yet verified |
+| Docker Compose + MySQL | Added; runtime not yet verified |
+| ERD / 3NF | Pending |
+| MySQL schema / seed data | Pending |
+| Flask-MySQL integration | Pending |
+| Trips / matching / requests | Pending |
+| Required queries / views / roles | Pending |
+| Indexes / EXPLAIN / triggers | Pending |
+| PDF report / demo / viva | Pending |
 
-## Progress rules
+## Next actions
 
-- Update this file whenever a task changes state.
-- Update the roadmap and requirement checklist together.
-- Do not claim a requirement is complete without a runnable SQL/test artifact.
-- Record important scope or design changes in `DECISIONS.md`.
-- Do not commit secrets or actual personal data.
+1. Finalize ERD and table relationships.
+2. Implement MySQL schema and seed data.
+3. Add automatic schema initialization for Codespaces and Docker Compose.
+4. Connect Flask routes to MySQL.
+5. Implement trip creation and route-aware matching first.
+6. Complete remaining assignment requirements and evidence.
+
+## Progress policy
+
+Update this file, roadmap and assignment checklist whenever a gate changes. Never mark an item complete without executable artifacts and verification evidence. Never commit credentials or personal data.

@@ -1,131 +1,86 @@
-# 12-Week Development Roadmap
+# Fast-Track Delivery Roadmap
 
-**Current target:** Local Travel Companion web application + MySQL DBMS submission  
+**Mode:** ASAP, single developer  
 **Updated:** 2026-12-06  
-**Status:** Week 1 foundation in progress
+**Schedule:** No fixed 12-week timeline. Work proceeds by dependency and verified deliverables.
 
-The 12-week sequence follows the supplied assignment duration. Dates are intentionally not hard-coded; update weekly progress in `PROJECT_STATUS.md`. Each phase has exit criteria. The project must satisfy the assignment checklist, not merely reach the final week.
+## Gate 1 — Runnable environment and scope
 
-## Week 1 — Scope, repository and local environment
+- [x] Confirm local web-app deliverable, not Android app.
+- [x] Choose Flask + MySQL 8.0+.
+- [x] Create branch and baseline project docs.
+- [x] Add Flask starter application and smoke tests.
+- [x] Add GitHub Actions checks.
+- [x] Add Codespaces dev-container and Docker Compose web + MySQL setup.
+- [ ] Verify Codespaces startup end-to-end.
+- [ ] Verify downloaded ZIP + Docker Compose startup.
 
-- [x] Review the supplied DBMS assignment.
-- [x] Switch current scope from mobile app to local web application.
-- [x] Choose Flask + MySQL 8.0+ as the initial stack.
-- [x] Establish requirement checklist and roadmap.
-- [x] Create Flask starter structure and automated Python checks.
-- [ ] Install local Python environment and MySQL 8.0+ on developer machine.
-- [ ] Verify app startup and local MySQL connection.
+**Exit:** browser-based GitHub run path and portable instructor demo path both verified.
 
-**Exit:** reproducible local setup guide and running starter application.
+## Gate 2 — ERD and 3NF design
 
-## Week 2 — ERD and 3NF database design
+- [ ] Finalize entities, attributes, primary/foreign keys and cardinalities.
+- [ ] Create ER diagram and data dictionary.
+- [ ] Document functional dependencies and 3NF reasoning.
+- [ ] Confirm at least 7 meaningful tables.
+- [ ] Review schema against every assignment requirement.
 
-- [ ] Finalize entities, attributes, keys and relationships.
-- [ ] Draw ER diagram.
-- [ ] Explain functional dependencies and 1NF → 2NF → 3NF.
-- [ ] Finalize constraints and delete/update behavior.
-- [ ] Create data dictionary.
+**Exit:** complete, reviewed database design.
 
-**Exit:** reviewed ERD and schema design meeting 3NF.
+## Gate 3 — Complete MySQL database
 
-## Week 3 — MySQL schema and seed data
+- [ ] Create ordered schema SQL with PK/FK and suitable NOT NULL, UNIQUE, CHECK and DEFAULT constraints.
+- [ ] Add deterministic sample data with 15+ rows in each main table.
+- [ ] Add 120+ rows to the largest transaction/log table.
+- [ ] Implement route-stop data supporting same-origin and destination-on-route matching.
+- [ ] Add a clean database reset/rebuild path.
+- [ ] Test scripts on MySQL 8.0+.
+- [ ] Consolidate development SQL into one final submission script.
 
-- [ ] Implement table creation script for MySQL 8.0+.
-- [ ] Add PK, FK, NOT NULL, UNIQUE, CHECK and DEFAULT constraints where appropriate.
-- [ ] Insert realistic deterministic sample data (15+ rows in each main table).
-- [ ] Generate 120+ rows in the largest transaction/log table.
-- [ ] Test clean database creation and referential integrity.
+**Exit:** one repeatable database build with assignment-compliant data.
 
-**Exit:** complete schema + seed script runs from a clean database.
+## Gate 4 — Working web application
 
-## Week 4 — Flask integration and master data
+- [ ] Dashboard and local authentication/session flow.
+- [ ] Profile view/edit.
+- [ ] Create/list/view/update/cancel trips.
+- [ ] View route stops.
+- [ ] Search compatible companions and explain each match.
+- [ ] Send/respond to connection requests.
+- [ ] Block/report and basic admin review if retained in final ERD.
+- [ ] Validate ownership, inputs and state transitions.
+- [ ] Add automated route-matching and application integration tests.
 
-- [ ] Add local configuration and MySQL connection layer.
-- [ ] Add parameterized query helpers and error handling.
-- [ ] Build navigation and dashboard.
-- [ ] Implement profile and location reference-data screens.
+**Exit:** a user can create a trip, discover a valid companion, and complete a connection-request flow.
 
-**Exit:** Flask can read/write the local MySQL database safely.
+## Gate 5 — Required DBMS evidence
 
-## Week 5 — Trip management
+- [ ] At least 12 SQL queries meeting the exact assignment breakdown.
+- [ ] At least 3 views, including one that hides sensitive columns/rows.
+- [ ] At least 2 MySQL users/roles with GRANT and REVOKE.
+- [ ] At least 3 indexes including a composite index.
+- [ ] EXPLAIN evidence before and after indexes.
+- [ ] At least 4 triggers, including BEFORE validation with SIGNAL and AFTER audit/synchronization.
+- [ ] Positive/negative tests for constraints and triggers.
 
-- [ ] Implement trip create/list/detail/edit/cancel.
-- [ ] Validate origin, route, destination, date/time and owner.
-- [ ] Add route and ordered-stop management/read screens.
+**Exit:** every technical requirement has executable SQL and saved evidence.
 
-**Exit:** complete trip lifecycle works with database constraints.
+## Gate 6 — Submission package
 
-## Week 6 — Route-aware companion matching
+- [ ] Final consolidated SQL script runs on a clean MySQL 8.0+ database.
+- [ ] PDF report includes ERD, 3NF, schema, data, query outputs, views, permissions, indexes, triggers and app screenshots.
+- [ ] README and setup instructions are instructor-friendly.
+- [ ] 10-minute demo sequence and viva notes are ready.
+- [ ] Final verification checklist passes.
+- [ ] Tag final submission commit.
 
-- [ ] Implement same-origin matching.
-- [ ] Check candidate destination against ordered route stops.
-- [ ] Apply active status, date/time, same-user and block filters.
-- [ ] Show an explainable match reason.
-- [ ] Test positive and negative edge cases.
+**Exit:** downloaded repository runs with Docker Compose and all assignment deliverables are present.
 
-**Exit:** matching behavior is correct and demonstrable without online maps.
+## Priority rules
 
-## Week 7 — Requests and safety records
-
-- [ ] Implement connection request send/accept/decline/cancel.
-- [ ] Implement block and report actions.
-- [ ] Add basic admin report review.
-- [ ] Validate ownership and state transitions.
-
-**Exit:** end-to-end companion request flow works.
-
-## Week 8 — Required SQL query set
-
-- [ ] Prepare at least 12 documented queries.
-- [ ] Include 3 four-or-more-table joins (INNER and LEFT).
-- [ ] Include 3 subqueries (correlated and IN/EXISTS).
-- [ ] Include 3 GROUP BY aggregate queries, at least 2 with HAVING.
-- [ ] Use ORDER BY meaningfully in at least 3 queries.
-- [ ] Capture outputs and explain each query.
-
-**Exit:** query checklist fully evidenced.
-
-## Week 9 — Views and access control
-
-- [ ] Create at least 3 views.
-- [ ] Include a view that hides sensitive columns or rows.
-- [ ] Create at least 2 MySQL users/roles.
-- [ ] Demonstrate GRANT and REVOKE.
-- [ ] Verify privileges using the intended accounts.
-
-**Exit:** views and access-control evidence complete.
-
-## Week 10 — Indexes and triggers
-
-- [ ] Add at least 3 justified indexes including a composite index.
-- [ ] Capture EXPLAIN before and after indexes.
-- [ ] Implement at least 4 triggers.
-- [ ] Include BEFORE trigger with SIGNAL and AFTER audit/synchronization trigger.
-- [ ] Test valid and invalid operations.
-
-**Exit:** indexing and trigger checklist fully evidenced.
-
-## Week 11 — Testing and report
-
-- [ ] Run complete SQL script on a clean MySQL instance.
-- [ ] Run application and DB integration tests.
-- [ ] Verify all assignment thresholds.
-- [ ] Prepare ERD, data dictionary, screenshots and query outputs.
-- [ ] Write PDF report and review for completeness.
-
-**Exit:** report draft and test evidence complete.
-
-## Week 12 — Demo and final submission
-
-- [ ] Freeze schema and final SQL script.
-- [ ] Finalize PDF report.
-- [ ] Prepare a 10-minute demo.
-- [ ] Prepare viva answers for normalization, joins, subqueries, views, privileges, indexes, EXPLAIN and triggers.
-- [ ] Rehearse on the presentation computer/environment.
-- [ ] Tag the final submission commit.
-
-**Exit:** one SQL script, PDF report and 10-minute demo/viva package ready.
-
-## Definition of done
-
-A task is complete only when implementation exists, relevant tests pass, documentation is updated, and evidence is stored in the repository. Keep this roadmap, the DBMS checklist and `PROJECT_STATUS.md` synchronized.
+1. Assignment requirements outrank optional visual polish.
+2. Preserve same-origin / destination-along-route matching.
+3. Prefer a working simple screen over unfinished complexity.
+4. Do not add cloud integrations, OTP, maps or mobile app work to this phase.
+5. A task is complete only when implemented, tested and documented.
+6. Update this roadmap, DBMS_REQUIREMENTS_CHECKLIST.md and PROJECT_STATUS.md at each gate.

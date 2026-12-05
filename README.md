@@ -1,79 +1,60 @@
 # Travel Companion
 
-> A route-aware travel companion web application: travelers with the same starting point can discover others whose destination lies along their planned route.
+Route-aware travel companion discovery: travelers with the same starting point can find others whose destination lies along their planned route.
 
-**Current project mode:** Local web application for a university DBMS mini project  
-**Repository:** `hasiiib/Travel-Partner`  
-**Current stack:** Python Flask + MySQL 8.0+ + HTML/CSS/JavaScript  
-**Deployment:** Localhost only — no cloud services or external database
+**Current deliverable:** Fast, solo-built DBMS mini project  
+**Stack:** Python Flask + MySQL 8.0+ + HTML/CSS/JavaScript  
+**Primary run mode:** GitHub Codespaces (browser-based; no local project download)  
+**Portable demo mode:** Download/clone and run with Docker Compose
 
-## Project direction
+## Run from GitHub in your browser
 
-The long-term Travel Companion idea is preserved, but the immediate deliverable is a local web application backed by a properly designed MySQL database. The application will demonstrate the original route-overlap concept using locally stored routes and stops, without depending on Google Maps, online routing APIs, Supabase, Firebase, OTP, or a hosted database.
+1. Open this repository on GitHub and select branch feature/local-dbms-web-app.
+2. Select Code → Codespaces → Create codespace.
+3. Wait for the environment to build. Docker Compose starts Flask and MySQL.
+4. Open forwarded port 5000, labelled Travel Companion Web App.
 
-**Core matching concept:** travelers share the same starting point. A potential companion does not need the same final destination; their destination may be a stop along the other traveler's route. The initial academic implementation will use explicit route-stop records stored in MySQL. Real-world map routing can be added in a later phase.
+This uses GitHub-hosted Codespaces compute. The normal GitHub file-view page does not execute Flask or MySQL. Codespaces availability and usage limits depend on your account and plan.
 
-## Current scope
+## Run a downloaded copy for the instructor
 
-### Build now
-- Local Flask web application.
-- MySQL 8.0+ relational database.
-- User/profile and trip management.
-- Route and stop management using local sample data.
-- Route-aware companion discovery and explainable match results.
-- Connection requests and basic safety/reporting records.
-- DBMS assignment evidence: 3NF, constraints, realistic seed data, SQL queries, views, GRANT/REVOKE, indexes with EXPLAIN, triggers, report and demo.
+Requires Docker Desktop (Windows/macOS) or Docker Engine + Compose (Linux). Extract or clone the repository, open a terminal in its folder, then run:
 
-### Defer until a later phase
-- Android / Play Store application.
-- Cloud database or backend hosting.
-- Supabase, Firebase, Appwrite or other hosted services.
-- OTP / SMS phone verification.
-- Live GPS, online map tiles, external geocoding/routing APIs.
-- Public deployment, custom domain, payments and push notifications.
+~~~bash
+docker compose up --build
+~~~
 
-## Assignment constraints
+Open http://localhost:5000. Stop with Ctrl+C. The instructor does not need Python or MySQL installed separately, but Docker is required.
 
-The attached UIU DBMS assignment specifies MySQL 8.0+, a 12-week duration, a group of 3, one SQL script, a PDF report and a 10-minute demo/viva. It requires at least 7 tables in 3NF, appropriate keys/constraints, 15+ rows in each main table, 120+ rows in the largest transaction/log table, 12+ queries, 3 views, 2 database users/roles with GRANT and REVOKE, 3 indexes including a composite index with EXPLAIN evidence, and 4 triggers including BEFORE/SIGNAL and AFTER logging/synchronization.
+## Project concept
 
-See [DBMS Requirements Checklist](docs/DBMS_REQUIREMENTS_CHECKLIST.md) for the traceable checklist.
+Travelers share the same starting point; final destinations do not need to be identical. A candidate destination can be an intermediate stop along another traveler's route. The academic prototype uses ordered route-stop records in MySQL and does not depend on online map/routing APIs.
 
-## Start here
+## Fast delivery gates
 
-1. [Project scope](docs/PRODUCT_SPEC.md)
-2. [12-week roadmap](docs/ROADMAP.md)
-3. [Local architecture](docs/ARCHITECTURE.md)
-4. [Local setup guide](docs/LOCAL_DEVELOPMENT.md)
-5. [DBMS requirements checklist](docs/DBMS_REQUIREMENTS_CHECKLIST.md)
-6. [Decision log](docs/DECISIONS.md)
-7. [Current status](docs/PROJECT_STATUS.md)
+1. ERD and 3NF database design.
+2. MySQL schema, constraints and seed data.
+3. Flask/MySQL integration and core product workflows.
+4. Required queries, views, database roles, indexes, EXPLAIN and triggers.
+5. Consolidated SQL script, PDF report, screenshots and demo/viva notes.
 
-## Repository layout
+No fixed 12-week schedule. See docs/ROADMAP.md and docs/DBMS_REQUIREMENTS_CHECKLIST.md.
 
-```
-Travel-Partner/
-├── app/
-│   ├── __init__.py
-│   ├── templates/
-│   └── static/
-├── database/                 # MySQL schema, seed data, queries, evidence
-├── docs/                     # scope, roadmap, ERD, report and DBMS checklist
-├── tests/
-├── .github/workflows/        # automated checks
-├── requirements.txt
-└── run.py
-```
+## Key documents
+
+- docs/PRODUCT_SPEC.md — scope and features
+- docs/ROADMAP.md — ASAP delivery gates
+- docs/ARCHITECTURE.md — execution and technical design
+- docs/LOCAL_DEVELOPMENT.md — Codespaces and downloaded-copy run instructions
+- docs/DBMS_REQUIREMENTS_CHECKLIST.md — assignment acceptance checklist
+- docs/DECISIONS.md — accepted product decisions
+- docs/PROJECT_STATUS.md — current progress
 
 ## Working rules
 
-- MySQL is the source of truth for application data.
-- Build and test locally before considering any cloud migration.
-- Never commit passwords, API keys, private credentials, or real personal data.
-- Do not mark a DBMS requirement complete until SQL and evidence have been tested on MySQL 8.0+.
-- Update `docs/PROJECT_STATUS.md` and `docs/ROADMAP.md` with every meaningful milestone.
-- Record scope or technology changes in `docs/DECISIONS.md`.
-- Keep future mobile/cloud ideas documented as deferred, not mixed into the current milestone.
-
-## Current status
-
-Repository transition to the local DBMS web-app direction has started. The initial Flask scaffold and automated Python checks are being established. Database schema, seed data, full features and DBMS evidence are subsequent implementation milestones.
+- GitHub is the source of truth for source, SQL, docs and progress.
+- Codespaces is the no-local-download browser option; it is cloud compute.
+- Docker Compose is the portable downloaded-repository option.
+- MySQL 8.0+ is the required DBMS; no external database/API is required now.
+- Never commit secrets, real personal data or passwords.
+- Do not mark assignment requirements complete without executable artifacts and evidence.
