@@ -582,7 +582,7 @@ GRANT SELECT ON travel_companion.v_public_active_profiles TO 'travel_app_role';
 GRANT SELECT ON travel_companion.v_open_trip_summary TO 'travel_app_role';
 GRANT SELECT ON travel_companion.v_connection_request_summary TO 'travel_app_role';
 
-REVOKE ALL PRIVILEGES ON travel_companion.* FROM 'travel_app'@'%';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'travel_app'@'%';
 GRANT travel_app_role TO 'travel_app'@'%';
 SET DEFAULT ROLE travel_app_role TO 'travel_app'@'%';
 
