@@ -13,7 +13,6 @@
       <a href="/">Home</a>
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('trips.list_trips') }}">Trips</a>
-      {% if current_user.is_authenticated %}
         <a href="{{ url_for('profile') }}">My profile</a>
         <form action="{{ url_for('auth.logout') }}" method="post" class="nav-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
