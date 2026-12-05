@@ -45,19 +45,22 @@ BEGIN
     END IF;
 
     SELECT COUNT(*) INTO v_count
-    FROM information_schema.ROLE_TABLE_GRANTS
-    WHERE GRANTEE LIKE '%travel_readonly%'
-      AND TABLE_SCHEMA = DATABASE();
+    FROM mysql.tables_priv
+    WHERE User = 'travel_readonly'
+      AND Host = '%'
+      AND Db = DATABASE()
+      AND FIND_IN_SET('Select', Table_priv) > 0;
     IF v_count < 3 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Readonly role is missing view grants';
     END IF;
 
     SELECT COUNT(*) INTO v_count
-    FROM information_schema.ROLE_TABLE_GRANTS
-    WHERE GRANTEE LIKE '%travel_trip_manager%'
-      AND TABLE_SCHEMA = DATABASE()
-      AND TABLE_NAME = 'users'
-      AND PRIVILEGE_TYPE = 'SELECT';
+    FROM mysql.tables_priv
+    WHERE User = 'travel_trip_manager'
+      AND Host = '%'
+      AND Db = DATABASE()
+      AND Table_name = 'users'
+      AND FIND_IN_SET('Select', Table_priv) > 0;
     IF v_count <> 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Trip manager still has direct users-table SELECT';
     END IF;
