@@ -206,3 +206,74 @@ def cancel_trip(trip_id):
 
     flash("Your trip has been cancelled.", "success")
     return redirect(url_for("trips.trip_detail", trip_id=trip_id))
+
+
+@trips_bp.get("/<int:trip_id>/matches")
+@login_required
+def trip_matches(trip_id):
+    connection = get_db()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """
+            SELECT trip_id, origin_location_id, destination_location_id, departure_at
+            FROM trips
+            WHERE trip_id = %s
+              AND owner_user_id = %s
+              AND trip_status = 'open'
+              AND seats_available > 0
+            """,
+            (trip_id, current_user.user_id),
+        )
+        my_trip = cursor.fetchone()
+        if my_trip is None:
+            abort(404)
+
+        cursor.execute(
+            """
+            SELECT candidate.trip_id,
+                   candidate.owner_user_id,
+                   candidate_owner.full_name AS candidate_name,
+                   matched_location.city AS matched_destination,
+                   matched_stop.stop_order AS matched_stop_order,
+                   candidate.departure_at,
+                   candidate.seats_available
+            FROM trips AS candidate
+            JOIN users AS candidate_owner
+              ON candidate_owner.user_id = candidate.owner_user_id
+             AND candidate_owner.account_status = 'active'
+            JOIN trip_stops AS matched_stop
+              ON matched_stop.trip_id = %s
+             AND matched_stop.location_id = candidate.destination_location_id
+             AND matched_stop.stop_type IN ('intermediate', 'destination')
+            JOIN locations AS matched_location
+              ON matched_location.location_id = matched_stop.location_id
+            WHERE candidate.origin_location_id = %s
+              AND candidate.trip_status = 'open'
+              AND candidate.seats_available > 0
+              AND candidate.owner_user_id <> %s
+              AND ABS(TIMESTAMPDIFF(MINUTE, %s, candidate.departure_at)) <= 180
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM user_blocks AS b
+                  WHERE (b.blocker_user_id = %s AND b.blocked_user_id = candidate.owner_user_id)
+                     OR (b.blocker_user_id = candidate.owner_user_id AND b.blocked_user_id = %s)
+              )
+            ORDER BY matched_stop.stop_order,
+                     ABS(TIMESTAMPDIFF(MINUTE, %s, candidate.departure_at)),
+                     candidate.trip_id
+            """,
+            (
+                trip_id,
+                my_trip["origin_location_id"],
+                current_user.user_id,
+                my_trip["departure_at"],
+                current_user.user_id,
+                current_user.user_id,
+                my_trip["departure_at"],
+            ),
+        )
+        matches = cursor.fetchall()
+    finally:
+        cursor.close()
+    return render_template("trips/matches.html", trip=my_trip, matches=matches)
