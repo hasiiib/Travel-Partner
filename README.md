@@ -49,7 +49,7 @@ Travelers share the same starting point; final destinations do not need to be id
 
 ## Security and privacy
 
-See docs/SECURITY.md. The project uses local development credentials only. Do not commit .env files, real personal data or usable credentials. Docker Compose disables Flask debug mode by default. The app supports password-hashed registration/login, CSRF-protected forms, Flask sessions and an authenticated profile page. Login rate limiting and broader per-user trip authorization remain in progress.
+See docs/SECURITY.md. The project uses local development credentials only. Do not commit .env files, real personal data or usable credentials. Docker Compose disables Flask debug mode by default. The app supports password-hashed registration/login, CSRF-protected forms, Flask sessions, trip creation with ordered route stops and owner-only trip cancellation. Route-aware matching and connection-request workflows are being built.
 
 ## Cross-platform policy
 

@@ -1,41 +1,33 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Mode:** ASAP delivery, single developer  
-**Current gate:** Secure account workflows and per-user authorization
+**Current gate:** Route-aware matching and connection-request workflows
 
 ## Completed
 
-- [x] Flask starter UI, health endpoint and MySQL connection layer.
-- [x] MySQL 8.4 schema, fictional seed data, constraints and ordered route stops.
-- [x] Route integrity triggers and 17 negative SQL tests.
-- [x] Normalized connection requests, 17 query examples, 3 views and 2 academic roles.
-- [x] AFTER request audit triggers and actor/date composite index with EXPLAIN CI artifact.
-- [x] Consolidated SQL submission; clean database rebuild from that file passes CI.
-- [x] Restricted travel_app_role; direct bootstrap privileges revoked and role assignment verified.
-- [x] Python CI passes on Windows, macOS and Ubuntu; MySQL 8.4 checks pass.
+- [x] Flask/MySQL connection and restricted app role.
+- [x] Password-hashed registration/login, Flask-Login sessions, CSRF and authenticated profile.
+- [x] MySQL 8.4 schema, fictional seed, route integrity and audit triggers.
+- [x] 17 SQL queries, 3 privacy-aware views, roles, indexes and EXPLAIN evidence.
+- [x] Consolidated SQL submission passes clean MySQL rebuild.
+- [x] Cross-platform Python CI passes on Windows, macOS and Ubuntu.
 
 ## Current application work
 
-- [x] Password-hashed registration and login routes implemented.
-- [x] Flask-Login session management and session clearing on authentication transitions.
-- [x] CSRF protection on forms, including logout.
-- [x] Authenticated profile route and responsive account templates.
-- [x] Unit and MySQL end-to-end auth tests added; CI pending.
+- [x] Trip listing and details.
+- [x] Create trip and full ordered route atomically in one transaction.
+- [x] Validate unique route locations, future departure, seats and notes.
+- [x] Owner-only trip cancellation with non-disclosing 404 for other users.
+- [x] MySQL integration tests for route order and cancellation authorization added; CI pending.
+- [ ] Pass trip-management CI and merge.
+- [ ] Route-aware companion matching UI.
+- [ ] Connection request send/respond/cancel flows.
+- [ ] Block-aware matching and per-user authorization tests.
 - [ ] Login rate limiting and abuse controls.
-- [ ] Per-user authorization for trips, requests, blocks and preferences.
-- [ ] Trip creation and route-aware matching UI.
 
-## Not yet verified
+## Remaining submission work
 
-- [ ] Exact original DBMS assignment handout review; checklist remains provisional.
-- [ ] Real Codespaces and physical Windows/macOS/Linux Docker runs.
-- [ ] Final 3NF proof, EXPLAIN interpretation, PDF report, screenshots and viva prep.
-- [ ] No public deployment; no OTP, phone verification or external maps in current scope.
-
-## Next actions
-
-1. Pass authentication CI and merge.
-2. Add rate limiting and test ownership/authorization boundaries.
-3. Implement trip creation and route-aware search against MySQL.
-4. Complete final DBMS report and demo evidence.
+- [ ] Verify exact original DBMS assignment handout and finalize 3NF proof.
+- [ ] Interpret EXPLAIN output and prepare report/screenshots/demo/viva.
+- [ ] Verify Codespaces and physical Docker runs.
+- [ ] Review repository history for personal author metadata; history rewrite needs approval.

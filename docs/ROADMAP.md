@@ -1,50 +1,35 @@
 # Fast-Track Delivery Roadmap
 
-**Mode:** ASAP, single developer · **Updated:** 2026-12-06
+**Updated:** 2026-12-06 · **Mode:** ASAP, single developer
 
-## Gate 0 — Security and environment
+## Database and environment
 
 - [x] Cross-platform Docker/CI foundation.
-- [x] Environment-backed Flask secret and secure response defaults.
-- [x] Restricted MySQL application role.
-- [x] Request-scoped Flask/MySQL connection verified in CI.
-- [x] Password-hashed registration/login and CSRF-protected forms (CI pending).
-- [ ] Add login rate limiting and abuse controls.
-- [ ] Verify real Codespaces and physical Docker runs.
+- [x] Eight-table MySQL schema, fictional seed, constraints and ERD.
+- [x] Route validation, audit triggers and negative/positive tests.
+- [x] 17 core queries, 3 views, roles and composite indexes.
+- [x] EXPLAIN before/after artifact and consolidated SQL clean rebuild.
+- [ ] Final 3NF/rubric alignment against original handout.
 
-## Gate 1 — Database and DBMS evidence
+## Application
 
-- [x] Eight-table schema, fictional seed data and ERD.
-- [x] Ordered route stops and route integrity triggers.
-- [x] 17 negative SQL integrity tests.
-- [x] 17 core queries, 3 views and 2 academic roles.
-- [x] Request audit triggers and composite index; EXPLAIN artifact captured.
-- [x] Consolidated SQL script passes clean MySQL 8.4 rebuild.
-- [ ] Confirm exact assignment handout and finalize 3NF/report requirements.
+- [x] Flask/MySQL connection with restricted travel_app_role.
+- [x] Registration, login, password hashing, CSRF, sessions and profile.
+- [x] Trip list/detail/create and ordered route stops (CI pending).
+- [x] Owner-only cancellation with integration test (CI pending).
+- [ ] Pass trip-management CI and merge.
+- [ ] Route-aware companion matching with same origin and destination-on-route rule.
+- [ ] Connection request create/respond/cancel.
+- [ ] Block-aware matching and ownership authorization tests.
+- [ ] Login rate limiting and abuse controls.
 
-## Gate 2 — Core application
+## Submission
 
-- [x] Account registration/login/session/logout/profile implemented (CI pending).
-- [x] CSRF protection on POST forms.
-- [ ] Pass end-to-end authentication CI and merge.
-- [ ] Per-user authorization for every protected operation.
-- [ ] Create, list, update and cancel trips.
-- [ ] Manage ordered route stops.
-- [ ] Route-aware companion search with explainable match reasons.
-- [ ] Send/respond/cancel connection requests.
-- [ ] Block users and prevent blocked matches.
-- [ ] Integration and security tests.
-
-## Gate 3 — Submission
-
-- [ ] Final 3NF proof and data dictionary against handout.
-- [ ] Final EXPLAIN interpretation and SQL evidence.
-- [ ] PDF report, screenshots, demo flow and viva notes.
-- [ ] Final repository privacy/history review and release tag.
+- [ ] Final 3NF/data dictionary and exact rubric checklist.
+- [ ] Final EXPLAIN interpretation and PDF report.
+- [ ] Screenshots, demo flow and viva notes.
+- [ ] Codespaces/physical Docker verification and final privacy/history review.
 
 ## Scope rules
 
-- Preserve same-origin and destination-along-route matching.
-- Keep the project local-first and cross-platform.
-- No OTP, external maps, payments, cloud DB or Android app in this DBMS phase.
-- Do not mark a feature complete until tests and evidence pass.
+Preserve same-origin and destination-along-route matching. Keep local-first, cross-platform. No OTP, external maps, payments, cloud DB or Android app in this DBMS phase. Mark complete only after CI and evidence pass.

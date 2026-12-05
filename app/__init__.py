@@ -9,6 +9,7 @@ from flask_wtf.csrf import CSRFProtect
 
 from .auth import auth_bp, load_user
 from .db import get_db, init_app as init_db_app
+from .trips import trips_bp
 
 csrf = CSRFProtect()
 login_manager = LoginManager()
@@ -42,6 +43,7 @@ def create_app(test_config=None) -> Flask:
     login_manager.init_app(app)
     login_manager.user_loader(load_user)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(trips_bp)
 
     @app.after_request
     def add_security_headers(response):
