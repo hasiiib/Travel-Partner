@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Mode:** ASAP delivery, single developer  
-**Current gate:** Database integrity engineering
+**Current gate:** Database route completeness and DBMS deliverables
 
 ## Confirmed direction
 
@@ -24,19 +24,19 @@
 - [x] Deterministic fictional seed script: 15 users, 15 locations, 15 trips, 39 route stops, 15 preferences, 15 connection requests, 15 blocks and 130 activity logs.
 - [x] Foundation CI passed on Windows, macOS, Ubuntu and MySQL 8.4.
 - [x] Privacy/security baseline merged to main; its Windows, macOS, Ubuntu and MySQL 8.4 checks passed.
-- [x] Flask secret key is environment-backed with a random local fallback.
-- [x] Docker Compose debug mode disabled by default.
-- [x] Baseline HTTP security headers, cookie settings and request-size limit added.
-- [x] Security baseline unit tests added.
+- [x] Flask secret key is environment-backed with a random local fallback; Docker debug mode is disabled by default.
+- [x] Baseline HTTP security headers, cookie settings, request-size limit and unit tests.
+- [x] Database integrity PR #5 merged after all CI jobs passed.
+- [x] MySQL validation triggers enforce distinct trip endpoints, route-stop endpoint matching, connection-request ownership, and no self-request/self-block.
+- [x] Eleven negative SQL tests passed in MySQL 8.4 CI.
 
-## Current database integrity work
+## Current database route-completeness work
 
-- [x] Add trip triggers for distinct endpoints and a declarative check for open trips with zero seats.
-- [x] Prevent self-requests and self-blocks with database triggers.
-- [x] Add triggers validating that route origin/destination stops match the trip endpoints.
-- [x] Add triggers requiring connection-request recipients to own the referenced trip.
-- [x] Add negative SQL tests for invalid inserts and updates (including trip, stop, request and block rules).
-- [ ] Verify the database-integrity branch in CI and merge it.
+- [x] Protect route endpoints from individual deletion or retyping.
+- [x] Keep intermediate stops before the destination.
+- [x] Prevent trip endpoints from changing after route stops exist.
+- [x] Add negative tests for route deletion, retyping and stop ordering.
+- [ ] Verify route-completeness branch in CI and merge it.
 
 ## Not yet verified or implemented
 
@@ -57,18 +57,19 @@
 | Cross-platform Python CI | Passed |
 | Initial MySQL schema and seed | Passed MySQL 8.4 CI |
 | Security/privacy baseline | Merged; all CI jobs passed |
-| Database integrity hardening | Implemented on feature branch; CI pending |
+| Database integrity baseline | Merged; all 11 negative SQL tests passed in MySQL 8.4 |
+| Route completeness | Implemented on feature branch; CI pending |
 | ERD / 3NF | Initial draft; final review pending |
 | Codespaces / Docker Compose | Configured; runtime not yet physically verified |
 | Flask-MySQL integration | Pending |
 | Trips / matching / requests | Pending |
 | Required queries / views / roles | Pending |
-| Indexes / EXPLAIN / triggers | Initial indexes exist; integrity triggers under test; rubric-dependent evidence pending |
+| Indexes / EXPLAIN / triggers | Initial indexes and domain triggers exist; assignment-specific evidence pending |
 | PDF report / demo / viva | Pending |
 
 ## Next actions
 
-1. Pass CI for database integrity hardening and merge it.
+1. Pass CI for route completeness and merge it.
 2. Confirm the original assignment rubric and finalize the DBMS acceptance checklist.
 3. Complete data dictionary, functional dependencies, query/view/access-control/index/trigger evidence.
 4. Integrate Flask with MySQL and implement secure application workflows.

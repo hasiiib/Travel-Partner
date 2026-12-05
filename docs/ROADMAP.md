@@ -36,10 +36,10 @@
 - [x] Initial ordered schema and seed scripts.
 - [x] At least 15 rows in core entity tables and 130 activity-log rows in seed design.
 - [x] Ordered route-stop representation for destination-on-route matching.
-- [x] Declarative integrity constraints for trips, requests and blocks.
-- [x] BEFORE INSERT/UPDATE triggers validate route stops and request ownership.
-- [x] Negative SQL tests added for invalid inserts and updates.
-- [ ] Pass CI for the integrity changes and merge them.
+- [x] Trip, route-stop, request and block validation triggers merged and tested in MySQL 8.4.
+- [x] Eleven negative SQL integrity tests passed in CI.
+- [x] Protect route endpoints from individual deletion/retyping and preserve stop order (implementation added; CI pending).
+- [ ] Pass CI for route-completeness hardening and merge it.
 - [ ] Add assignment-specific query, view, role, index/EXPLAIN and remaining trigger scripts.
 - [ ] Consolidate all SQL into one final submission script.
 

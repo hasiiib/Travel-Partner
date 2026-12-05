@@ -55,20 +55,16 @@ The final query must make the host/candidate direction explicit and avoid duplic
 
 The final report must include functional-dependency notation and any decomposition explanation required by the instructor's original assignment handout. This design note is not a substitute for the final report.
 
+## Database integrity rules
 
-## Additional integrity rules
-
-The schema and trigger layer also enforce the following rules:
-
-- A trip cannot have the same origin and destination; trip triggers enforce this because MySQL 8.4 does not accept the relevant cross-column check alongside its foreign-key referential actions.
-- An open trip must have at least one available seat, enforced by a declarative CHECK constraint and trip triggers.
-- A trip's origin stop must be the first ordered stop and match `trips.origin_location_id`.
+- Trip origin and destination must differ.
+- An open trip must have at least one available seat.
+- A trip's origin stop must be first and match `trips.origin_location_id`.
 - A trip's destination stop must match `trips.destination_location_id`; only one origin and one destination stop are allowed.
-- Intermediate stops cannot repeat either endpoint.
-- A connection request cannot target the requester themselves.
-- The recipient of a connection request must own the referenced trip.
+- Intermediate stops must appear after the origin and before the destination, and cannot repeat either endpoint.
+- Existing route endpoints cannot be deleted or retyped individually.
+- Trip endpoints cannot be changed after route-stop rows exist; create a new trip if endpoints must change.
+- A connection request cannot target the requester themselves; its recipient must own the referenced trip.
 - A user cannot block themselves.
 
-These relationship checks are enforced by BEFORE INSERT/UPDATE triggers rather than CHECK constraints on foreign-key columns.
-
-The endpoint and ownership rules are implemented in `database/init/03_integrity_triggers.sql`; negative tests are in `database/tests/01_integrity_negative_tests.sql`. The route design still requires application-level logic to ensure a complete route has both endpoints and that arrival times are chronologically sensible.
+The route and request rules are enforced by BEFORE INSERT/UPDATE triggers; endpoint deletion is guarded by a BEFORE DELETE trigger. The MySQL 8.4 CI job installs these triggers and runs negative tests. Application logic must still create a complete route atomically and ensure estimated arrival times are chronologically sensible.
