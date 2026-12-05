@@ -218,4 +218,38 @@ BEGIN
     END IF;
 END$$
 
+CREATE TRIGGER trg_connection_requests_audit_ai
+AFTER INSERT ON connection_requests
+FOR EACH ROW
+BEGIN
+    INSERT INTO activity_logs (actor_user_id, event_type, entity_type, entity_id, details)
+    VALUES (
+        NEW.requester_user_id,
+        'connection_request_created',
+        'connection_request',
+        NEW.request_id,
+        JSON_OBJECT('trip_id', NEW.trip_id)
+    );
+END$$
+
+CREATE TRIGGER trg_connection_requests_audit_au
+AFTER UPDATE ON connection_requests
+FOR EACH ROW
+BEGIN
+    IF NEW.request_status <> OLD.request_status THEN
+        INSERT INTO activity_logs (actor_user_id, event_type, entity_type, entity_id, details)
+        VALUES (
+            NULL,
+            'connection_request_status_changed',
+            'connection_request',
+            NEW.request_id,
+            JSON_OBJECT(
+                'trip_id', NEW.trip_id,
+                'previous_status', OLD.request_status,
+                'new_status', NEW.request_status
+            )
+        );
+    END IF;
+END$$
+
 DELIMITER ;

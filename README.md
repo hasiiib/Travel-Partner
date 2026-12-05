@@ -39,6 +39,7 @@ On the first run, MySQL automatically executes the SQL files in database/init/:
 - 03_integrity_triggers.sql — trip, route-stop, request and block validation triggers.
 - 04_views.sql — privacy-aware public profile, trip and request views.
 - 05_roles_and_grants.sql — least-privilege MySQL roles and GRANT/REVOKE demonstration.
+- 06_performance_indexes.sql — additional composite index for activity-log lookups.
 
 MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
 
