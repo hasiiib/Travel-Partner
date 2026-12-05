@@ -25,10 +25,14 @@
         <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=item.trip_id) }}">View trip</a>
         {% if item.request_status == 'pending' and item.direction == 'incoming' %}
           <div class="request-actions">
-            <form method="post" action="{{ url_for('connection_requests.accept_request', request_id=item.request_id) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="primary-link auth-submit" type="submit">Accept and reserve seat</button>
-            </form>
+            {% if not item.participants_blocked %}
+              <form method="post" action="{{ url_for('connection_requests.accept_request', request_id=item.request_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="primary-link auth-submit" type="submit">Accept and reserve seat</button>
+              </form>
+            {% else %}
+              <p class="form-hint">Accepting is unavailable while either traveler has blocked the other.</p>
+            {% endif %}
             <form method="post" action="{{ url_for('connection_requests.decline_request', request_id=item.request_id) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button class="danger-button" type="submit">Decline</button>

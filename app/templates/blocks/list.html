@@ -1,0 +1,32 @@
+{% extends "auth/base.html" %}
+{% block title %}Blocked users · Travel Companion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">PRIVACY CONTROLS</p>
+    <h1 class="page-title">Blocked users</h1>
+    <p class="auth-intro">People you block are excluded from your route matches, and new connection requests between you are prevented.</p>
+  </div>
+  <a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Browse trips</a>
+</section>
+{% if blocked_users %}
+  <div class="trip-grid">
+    {% for person in blocked_users %}
+      <article class="trip-card">
+        <h2>{{ person.full_name }}</h2>
+        {% if person.reason %}<p class="trip-owner">{{ person.reason }}</p>{% endif %}
+        <div class="trip-meta"><span>Blocked {{ person.created_at.strftime('%d %b %Y') }}</span></div>
+        <form method="post" action="{{ url_for('blocks.unblock_user', user_id=person.blocked_user_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="secondary-link button-link" type="submit">Unblock user</button>
+        </form>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="auth-card empty-state">
+    <h2>No blocked users</h2>
+    <p class="auth-intro">If you need to block someone, open one of their trip details and use the privacy control there.</p>
+  </section>
+{% endif %}
+{% endblock %}

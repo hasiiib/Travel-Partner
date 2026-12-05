@@ -10,19 +10,20 @@
 - Login uses a generic invalid-credentials message and rejects inactive accounts.
 - Login POSTs are limited to 5 attempts per minute per remote IP; registration POSTs are limited to 3 attempts per hour per remote IP.
 - Flask-Limiter returns HTTP 429 with a user-friendly response when a limit is exceeded. GET form views are not counted against these POST limits.
-- Flask-WTF CSRF protection covers POST forms, including sign-out, trip cancellation and connection-request actions.
+- Flask-WTF CSRF protection covers POST forms, including sign-out, trip cancellation, connection requests and block/unblock actions.
 - SQL statements use parameter placeholders for user-supplied values.
 - Flask connects as travel_app with the least-privilege travel_app_role; it does not use MySQL root.
-- Trip cancellation, request creation, request responses and seat reservation enforce authenticated ownership/requester checks.
+- Trip cancellation, request creation, request responses, block/unblock and seat reservation enforce authenticated ownership/requester checks.
 - Connection request creation and acceptance use transactions and lock the trip row to prevent oversubscribing seats under concurrent accepts.
 - Requests are rejected when either participant has blocked the other; matching applies the same bidirectional block rule.
+- Users can view and remove blocks they created; self-blocking and blocking inactive/nonexistent accounts are rejected.
 - Error responses do not expose raw database exception details.
 - Baseline response headers and request-size limit are enabled.
 
 ## Remaining security work
 
 - The default rate-limit backend is memory:// and is suitable only for this single-process local demo. It resets when the process restarts and is not shared across workers. Configure a shared Redis-compatible storage before multi-worker/public deployment.
-- Complete block management UI and review every authorization boundary, including preferences and any future administrative actions.
+- Review every authorization boundary, including preferences and any future administrative actions.
 - Add/maintain integration tests for blocked users, invalid transitions and concurrent seat reservation.
 - Set SESSION_COOKIE_SECURE=1 for HTTPS deployments; local HTTP development keeps it disabled.
 - Review dependency advisories and perform a final security review before any public deployment.

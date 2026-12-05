@@ -8,6 +8,7 @@ from flask_login import LoginManager, login_required
 from flask_wtf.csrf import CSRFProtect
 
 from .auth import auth_bp, load_user
+from .blocks import blocks_bp
 from .connection_requests import requests_bp
 from .db import get_db, init_app as init_db_app
 from .extensions import limiter
@@ -51,6 +52,7 @@ def create_app(test_config=None) -> Flask:
     app.register_blueprint(auth_bp)
     app.register_blueprint(trips_bp)
     app.register_blueprint(requests_bp)
+    app.register_blueprint(blocks_bp)
 
     @app.after_request
     def add_security_headers(response):

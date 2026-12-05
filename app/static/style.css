@@ -144,3 +144,9 @@ h3 { margin: 16px 0 8px; font-size: 17px; }
 .compact-request { border-top: 1px solid var(--line); padding-top: 18px; }
 .request-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
 .request-actions form { margin: 0; }
+
+.block-form { display: grid; gap: 9px; max-width: 440px; margin: 24px 0; padding-top: 18px; border-top: 1px solid var(--line); }
+.block-form label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.block-form input { width: 100%; background: #0b1627; color: var(--text); border: 1px solid #34465e; border-radius: 8px; padding: 11px 12px; font: inherit; }
+.block-form input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.button-link { border: 0; background: transparent; cursor: pointer; font: inherit; padding: 8px 0; }
