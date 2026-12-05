@@ -3,58 +3,68 @@
 Route-aware travel companion discovery: travelers with the same starting point can find others whose destination lies along their planned route.
 
 **Current deliverable:** Fast, solo-built DBMS mini project  
-**Stack:** Python Flask + MySQL 8.0+ + HTML/CSS/JavaScript  
-**Primary run mode:** GitHub Codespaces (browser-based; no local project download)  
-**Portable demo mode:** Download/clone and run with Docker Compose
+**Stack:** Python Flask + MySQL 8.4 + HTML/CSS/JavaScript  
+**Primary run mode:** GitHub Codespaces  
+**Portable demo mode:** Docker Compose on Windows, macOS and Linux
 
 ## Run from GitHub in your browser
 
 1. Open this repository on GitHub and select branch feature/local-dbms-web-app.
 2. Select Code → Codespaces → Create codespace.
-3. Wait for the environment to build. Docker Compose starts Flask and MySQL.
+3. Wait for the environment to build. Docker Compose starts Flask and MySQL; schema and seed data initialize on the first database-volume creation.
 4. Open forwarded port 5000, labelled Travel Companion Web App.
 
 This uses GitHub-hosted Codespaces compute. The normal GitHub file-view page does not execute Flask or MySQL. Codespaces availability and usage limits depend on your account and plan.
 
-## Run a downloaded copy for the instructor
+## Run a downloaded copy (Windows / macOS / Linux)
 
-Requires Docker Desktop (Windows/macOS) or Docker Engine + Compose (Linux). Extract or clone the repository, open a terminal in its folder, then run:
+Install Docker first:
+- Windows 10/11: Docker Desktop (WSL 2 backend recommended).
+- macOS: Docker Desktop matching Apple Silicon or Intel.
+- Linux: Docker Engine and Docker Compose v2 plugin.
 
-~~~bash
-docker compose up --build
-~~~
+Then extract/clone the repository, open a terminal in the project folder and run the same command on all three systems:
 
-Open http://localhost:5000. Stop with Ctrl+C. The instructor does not need Python or MySQL installed separately, but Docker is required.
+    docker compose up --build
+
+Open http://localhost:5000. Stop with Ctrl+C. The instructor does not need Python or MySQL installed separately. Docker is required.
+
+If ports 5000 or 3306 are already in use, copy .env.example to .env and change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED. Compose reads .env automatically. Never commit a real .env file.
+
+## Database initialization
+
+On the first run, MySQL automatically executes the SQL files in database/init/:
+- 01_schema.sql — initial normalized schema (8 tables).
+- 02_seed_data.sql — deterministic fictional sample data (130 activity-log rows).
+
+MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
 
 ## Project concept
 
 Travelers share the same starting point; final destinations do not need to be identical. A candidate destination can be an intermediate stop along another traveler's route. The academic prototype uses ordered route-stop records in MySQL and does not depend on online map/routing APIs.
 
-## Fast delivery gates
+## Cross-platform policy
 
-1. ERD and 3NF database design.
-2. MySQL schema, constraints and seed data.
-3. Flask/MySQL integration and core product workflows.
-4. Required queries, views, database roles, indexes, EXPLAIN and triggers.
-5. Consolidated SQL script, PDF report, screenshots and demo/viva notes.
-
-No fixed 12-week schedule. See docs/ROADMAP.md and docs/DBMS_REQUIREMENTS_CHECKLIST.md.
+See docs/PLATFORM_SUPPORT.md. GitHub Actions tests the Python app on Windows, macOS and Linux and tests a clean MySQL 8.4 schema build on Linux. Automated tests are not a claim of manual testing on every host/Docker Desktop version.
 
 ## Key documents
 
 - docs/PRODUCT_SPEC.md — scope and features
 - docs/ROADMAP.md — ASAP delivery gates
 - docs/ARCHITECTURE.md — execution and technical design
-- docs/LOCAL_DEVELOPMENT.md — Codespaces and downloaded-copy run instructions
+- docs/LOCAL_DEVELOPMENT.md — Codespaces and downloaded-copy instructions
+- docs/PLATFORM_SUPPORT.md — OS support policy and portability rules
+- docs/ERD.md — initial ERD and normalization notes
 - docs/DBMS_REQUIREMENTS_CHECKLIST.md — assignment acceptance checklist
 - docs/DECISIONS.md — accepted product decisions
 - docs/PROJECT_STATUS.md — current progress
+- database/README.md — schema initialization and reset warning
 
 ## Working rules
 
 - GitHub is the source of truth for source, SQL, docs and progress.
 - Codespaces is the no-local-download browser option; it is cloud compute.
 - Docker Compose is the portable downloaded-repository option.
-- MySQL 8.0+ is the required DBMS; no external database/API is required now.
-- Never commit secrets, real personal data or passwords.
+- MySQL is the required DBMS; no external database/API is required now.
+- Never commit secrets, real personal data or usable sample passwords.
 - Do not mark assignment requirements complete without executable artifacts and evidence.

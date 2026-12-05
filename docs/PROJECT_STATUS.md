@@ -2,64 +2,63 @@
 
 **Last updated:** 2026-12-06  
 **Mode:** ASAP delivery, single developer  
-**Current gate:** Gate 1 — runnable environment and scope
+**Current gate:** Gate 2/3 — initial ERD and database foundation
 
 ## Confirmed direction
 
-- [x] Preserve route-aware Travel Companion concept.
 - [x] Current deliverable is a web app, not Android.
-- [x] Flask + MySQL 8.0+.
+- [x] Flask + MySQL 8.4 container runtime.
 - [x] No external DB, cloud backend, OTP, external maps or public deployment in current DBMS phase.
 - [x] Same origin; candidate destination can be a stored stop along another trip's route.
-- [x] GitHub is source of truth for source, SQL, docs and progress.
-- [x] Replace 12-week schedule with ASAP dependency-based gates.
-- [x] Add Codespaces configuration for browser-based execution.
-- [x] Add Docker Compose configuration for portable downloaded-repository demo.
+- [x] GitHub is source of truth.
+- [x] Codespaces and Docker Compose are the two supported run paths.
+- [x] Windows/macOS/Linux portability policy, UTF-8/LF normalization and configurable host ports documented.
 
-## Completed
+## Completed artifacts
 
-- [x] Inspect existing repository planning documents.
-- [x] Create feature/local-dbms-web-app branch.
-- [x] Add Flask starter UI, health endpoint and smoke tests.
-- [x] Add GitHub Actions workflow; first Python smoke-test run passed.
-- [x] Add assignment requirements checklist and fast-track roadmap.
-- [x] Add Codespaces devcontainer configuration.
-- [x] Add Dockerfile and Compose services for Flask + MySQL 8.4.
-- [x] Document browser-based and downloaded-copy run instructions.
+- [x] Feature branch and baseline Flask UI/health endpoint.
+- [x] Initial Python smoke tests and GitHub Actions workflow.
+- [x] Fast-track roadmap and assignment checklist draft.
+- [x] Codespaces dev-container and Docker Compose services.
+- [x] Initial ERD and normalization notes.
+- [x] Initial MySQL schema: 8 related tables with PK/FK, UNIQUE, CHECK, DEFAULT and indexes.
+- [x] Deterministic seed script: 15 users, 15 locations, 15 trips, 39 route stops, 15 preferences, 15 connection requests, 15 blocks and 130 activity logs.
+- [x] MySQL first-volume initialization wired into Compose.
+- [x] Cross-platform CI matrix drafted for Windows, macOS and Linux; MySQL 8.4 clean-build job added.
 
 ## Not yet verified
 
-- [ ] Create/open a real GitHub Codespace and confirm automatic port forwarding.
-- [ ] Run docker compose up --build on a local Docker installation.
-- [ ] MySQL schema, seed data and application DB connection.
-- [ ] ERD and final 3NF model.
-- [ ] Core product workflows and all DBMS evidence.
+- [ ] Run the updated GitHub Actions matrix and confirm all OS jobs pass.
+- [ ] Confirm MySQL 8.4 accepts the schema and seed SQL in CI.
+- [ ] Create/open a real Codespace and confirm automatic port forwarding.
+- [ ] Run Docker Compose manually on physical Windows, macOS and Linux hosts.
+- [ ] Finalize functional dependencies and data dictionary against the exact assignment handout.
+- [ ] Flask-MySQL connection and application workflows.
+- [ ] Required queries, views, roles, indexes/EXPLAIN evidence, triggers and final report.
 
 ## Implementation status
 
 | Component | Status |
 |---|---|
-| Flask starter UI | Implemented; smoke tests passed |
-| GitHub Actions | Initial workflow passed |
-| Codespaces config | Added; runtime not yet verified |
-| Docker Compose + MySQL | Added; runtime not yet verified |
-| ERD / 3NF | Pending |
-| MySQL schema / seed data | Pending |
+| Flask starter UI | Implemented; earlier smoke tests passed |
+| Cross-platform Python CI | Added; new matrix run pending |
+| MySQL schema and seed | Added; MySQL CI verification pending |
+| ERD / 3NF | Initial draft; final review pending |
+| Codespaces / Docker Compose | Configured; runtime not yet verified |
 | Flask-MySQL integration | Pending |
 | Trips / matching / requests | Pending |
 | Required queries / views / roles | Pending |
-| Indexes / EXPLAIN / triggers | Pending |
+| Indexes / EXPLAIN / triggers | Initial indexes in schema; full evidence pending |
 | PDF report / demo / viva | Pending |
 
 ## Next actions
 
-1. Finalize ERD and table relationships.
-2. Implement MySQL schema and seed data.
-3. Add automatic schema initialization for Codespaces and Docker Compose.
-4. Connect Flask routes to MySQL.
-5. Implement trip creation and route-aware matching first.
-6. Complete remaining assignment requirements and evidence.
+1. Verify the new cross-platform CI and clean MySQL build.
+2. Fix any SQL/runtime issues found by CI.
+3. Add Flask database connectivity and health reporting.
+4. Implement trip creation and route-aware matching.
+5. Add the full DBMS query/view/security/index/trigger deliverables.
 
 ## Progress policy
 
-Update this file, roadmap and assignment checklist whenever a gate changes. Never mark an item complete without executable artifacts and verification evidence. Never commit credentials or personal data.
+A requirement is complete only after its executable artifact and verification evidence exist. Do not claim physical-host verification from CI alone. Do not commit credentials or personal data.

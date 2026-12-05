@@ -9,39 +9,39 @@ services:
       APP_HOST: 0.0.0.0
       APP_PORT: 5000
       FLASK_DEBUG: "1"
+      FLASK_SECRET_KEY: \${FLASK_SECRET_KEY:-local-only-change-this-before-real-deployment}
       DB_HOST: db
       DB_PORT: 3306
       DB_NAME: travel_companion
       DB_USER: travel_app
-      DB_PASSWORD: travel_app_dev_only
+      DB_PASSWORD: \${MYSQL_APP_PASSWORD:-local_app_change_me}
     volumes:
       - .:/workspace
     ports:
-      - "5000:5000"
+      - "\${APP_PORT_PUBLISHED:-5000}:5000"
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
-
   db:
     image: mysql:8.4
     environment:
-      MYSQL_ROOT_PASSWORD: root_dev_only
+      MYSQL_ROOT_PASSWORD: \${MYSQL_ROOT_PASSWORD:-local_root_change_me}
       MYSQL_DATABASE: travel_companion
       MYSQL_USER: travel_app
-      MYSQL_PASSWORD: travel_app_dev_only
+      MYSQL_PASSWORD: \${MYSQL_APP_PASSWORD:-local_app_change_me}
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
     volumes:
       - travel_companion_mysql_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
     ports:
-      - "3306:3306"
+      - "\${MYSQL_PORT_PUBLISHED:-3306}:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_dev_only"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\\"$\${MYSQL_ROOT_PASSWORD}\\" --silent"]
       interval: 5s
       timeout: 5s
-      retries: 20
-      start_period: 20s
+      retries: 30
+      start_period: 25s
     restart: unless-stopped
-
 volumes:
   travel_companion_mysql_data:
