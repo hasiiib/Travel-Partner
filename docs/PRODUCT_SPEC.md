@@ -1,113 +1,114 @@
-# Product Specification
+# Product Specification — Local DBMS Web Application
 
-**Status:** Draft baseline  
-**Updated:** 2026-11-27
+**Status:** Active scope baseline  
+**Updated:** 2026-12-06
 
 ## 1. Product summary
 
-Travel Partner is a mobile application that helps a traveler discover another traveler whose journey is compatible with theirs. The distinguishing idea is route-aware matching: two people do not necessarily need the same final destination. A person's destination may be a point along the other person's route.
+Travel Companion is a route-aware travel companion discovery system. For the current university DBMS mini project, it will be implemented as a local web application using Flask and MySQL 8.0+. It will run on the developer's computer and will not require a cloud database or external APIs.
 
-## 2. Problem
+## 2. Problem and core concept
 
-People may want company, shared travel experience, or a companion for part/all of a journey, but finding someone whose travel plans genuinely overlap can be difficult. A simple destination-only search misses people traveling along the same corridor.
+A traveler may want company for all or part of a journey. Destination-only matching misses travelers whose journeys overlap.
 
-## 3. Target users
+**Accepted core rule:** the travelers share the same starting point. Their final destinations do not have to be identical. A candidate's destination can be an intermediate stop along the searching traveler's route.
 
-Initial target: adults planning trips within Bangladesh. The launch geography and eligibility policy must be confirmed before public release. The app should not encourage unsafe meetups or expose precise live locations by default.
+For the academic prototype, route paths are represented by ordered route-stop records in MySQL. This makes matching deterministic, demonstrable and independent of online map services.
 
-## 4. Core user journey
+## 3. Users and roles
 
-1. User opens the app and creates an account using the authentication method selected for MVP.
-2. User creates a trip with origin, destination, travel date/time, and optional preferences.
-3. The app resolves the trip locations and obtains a route from the selected routing provider.
-4. The app discovers trips that satisfy the matching rules.
-5. User reviews limited profile and trip information, then sends or responds to a connection request.
-6. Once both users consent, they can communicate using the approved in-app or external contact flow.
-7. Users can block/report another user and cancel or mark a trip complete.
+- **Traveler:** manages a profile, creates trips, discovers compatible trips and sends/responds to connection requests.
+- **Administrator:** reviews reports and manages basic reference data / moderation status.
+- **Database roles:** separate least-privilege application/read access and administrator/maintenance access, demonstrated through MySQL GRANT and REVOKE.
 
-## 5. Core matching rule — current product decision
+The web app's own roles and MySQL database accounts are separate concepts and must not be confused.
 
-- The starting point should be the same (subject to a future, explicitly approved tolerance for nearby pickup points).
-- The other traveler's destination does **not** have to equal the searching user's destination.
-- A destination that falls along the searching user's route can be considered a match.
-- The system must evaluate actual route geometry / route progression, not merely compare two place names or straight-line distance.
-- Matching should also consider compatible travel date/time and available capacity/preferences once those fields are finalized.
-- The app must explain why a result matched (for example: same origin and destination lies along the route).
+## 4. Core user journeys
 
-### Matching questions still open
+1. Open the local web application.
+2. Register or sign in using the locally implemented authentication flow.
+3. View and update a basic profile.
+4. Create a trip by selecting a stored origin, destination, travel date/time and route.
+5. Browse available trips.
+6. Search for compatible trips using the same-origin and destination-on-route rule.
+7. See why each result matched, including the shared origin and matched route stop.
+8. Send, accept, decline or cancel a connection request.
+9. View personal trips and request status.
+10. Submit a report or block a user; administrator can review report records.
 
-- Does "same starting point" mean exact selected place, same station/terminal, or a configurable distance radius?
-- Is the destination required to be on the route line, within a corridor, or near a route stop?
-- Can a match travel in the opposite direction? Initial assumption: no; validate.
-- How much date/time difference is acceptable?
-- Should route direction and travel mode be required to match?
+## 5. Current feature scope
 
-## 6. MVP feature scope
+### Required for the local project
+- Local registration/sign-in and session handling.
+- User profile management.
+- Location reference data.
+- Routes with ordered stops.
+- Trip create, list, detail, edit and cancel/status update.
+- Route-aware matching using stored route-stop records.
+- Match explanation.
+- Connection request workflow.
+- Basic block/report functionality.
+- Admin report list/status update.
+- Input validation, error messages and empty states.
+- Responsive, understandable interface suitable for a live class demo.
 
-### Must-have for first usable release
+### Academic DBMS deliverables
+- At least 7 normalized tables (target: 10+ meaningful tables).
+- Primary/foreign keys and applicable NOT NULL, UNIQUE, CHECK and DEFAULT constraints.
+- Realistic sample data: at least 15 rows in each main table and at least 120 rows in the largest transaction/log table.
+- At least 12 SQL queries meeting the exact join, subquery, aggregate, HAVING and ORDER BY breakdown.
+- At least 3 views, including one that hides sensitive columns or rows.
+- At least 2 MySQL users/roles with GRANT and REVOKE demonstrated.
+- At least 3 indexes, including a composite index, with EXPLAIN evidence before and after.
+- At least 4 triggers, including BEFORE validation with SIGNAL and AFTER logging/synchronization.
+- ER diagram, 3NF explanation, one runnable SQL script, PDF report, and 10-minute demo/viva.
 
-- Account registration and sign-in (phone OTP intentionally excluded initially).
-- Basic profile: display name, profile photo optional, and only necessary trust information.
-- Create, edit, cancel, and view a trip.
-- Origin and destination search / selection.
-- Route retrieval and route-aware matching.
-- Search results with clear match reason and trip details.
-- Connection request and accept/decline flow.
-- Basic chat or a deliberately chosen safe contact mechanism (decision required before launch).
-- Block and report.
-- Basic moderation/admin process.
-- Privacy controls, consent, and account deletion path.
-- Error, loading, empty, and network-offline states.
+## 6. Out of scope for this phase
 
-### Not in MVP unless explicitly approved
+- Android/mobile application and Play Store release.
+- Cloud hosting or external/managed database.
+- Supabase, Firebase, Appwrite or hosted backend.
+- Phone OTP/SMS verification.
+- Google Maps, live GPS, external geocoding or routing APIs.
+- Real-time chat, push notifications, payment, subscriptions or ads.
+- Public deployment, custom domain and production-scale operations.
 
-- Phone-number OTP / SMS verification.
-- Paid subscriptions, ads, or payment collection.
-- Complex social feed, stories, or public posting.
-- Live location tracking.
-- AI recommendations.
-- Multi-stop itinerary builder.
-- International launch.
-- Custom domain (not required for an app-only launch).
-- Web application.
+These remain possible future product phases and are not required to complete the current local DBMS project.
 
-## 7. Trust, safety, and privacy requirements
+## 7. Matching rules for the academic prototype
 
-- Do not reveal a user's precise live location to strangers.
-- Show only the minimum profile/trip data needed before mutual consent.
-- Provide block and report actions from relevant user surfaces.
-- Define moderation response ownership and escalation before public launch.
-- Validate age/eligibility policy and local legal obligations.
-- Provide clear community rules and safety guidance.
-- Protect private data with server-side authorization; never trust client-only checks.
-- Provide account deletion and data-retention policy.
-- Do not store passwords or secrets in source control.
+1. The searching trip and candidate trip must have the same origin location record.
+2. The candidate destination must appear as a stop on the searching trip's ordered route, after the origin and before or at the final destination.
+3. The candidate trip must be active and have a compatible travel date/time according to the finalized rule.
+4. The system must exclude the same user, blocked users and trips that are not available.
+5. Results must include a human-readable match reason.
+6. The rule must be implemented and tested in SQL/application logic, not merely described in the report.
 
-## 8. Success measures
+**Important limitation:** this local version matches against explicitly stored stops. It does not calculate real road routes or infer whether an arbitrary coordinate lies on a road. That is intentionally deferred until an external routing service is approved.
 
-For a small beta, track:
-- Successful trip creation rate.
-- Percentage of trips that return at least one relevant match.
-- Connection-request acceptance rate.
-- Match-to-conversation conversion.
-- Reports/blocks per active user and time to review.
-- Crash-free sessions and API error rate.
+## 8. Privacy and safety baseline
 
-Use privacy-conscious, minimal analytics. Do not collect sensitive location history without a clear need and consent.
+- Store only sample/demo data; do not use real people's private travel details.
+- Hash passwords; never store plaintext passwords.
+- Do not expose password hashes in pages or views.
+- Validate ownership before modifying trips or requests.
+- Provide block/report records and an administrator review path.
+- Use parameterized SQL queries.
+- Keep database credentials in local environment configuration, not Git.
+- The academic prototype is not a public safety-vetted service.
 
-## 9. MVP acceptance criteria
+## 9. Acceptance criteria
 
-The MVP is not launch-ready until:
-- A user can register, sign in, and delete their account.
-- A trip can be created, edited, cancelled, and retrieved securely.
-- Matching tests cover same-origin and destination-along-route cases, including false-positive and reverse-direction cases.
-- Users cannot read or alter another user's private records without authorization.
-- Connection requests require the intended consent flow.
-- Block/report works and is documented.
-- API keys and privileged credentials are not embedded in the app.
-- Privacy policy, terms/community rules, support contact, and store listing materials are ready.
-- A closed beta has been tested on real devices and critical issues are resolved.
+The local project is considered academically complete only when:
+- The app starts locally and connects to MySQL 8.0+.
+- Core user/trip/matching/request flows work using seeded data.
+- The route-overlap rule returns correct positive and negative cases.
+- The complete SQL script runs on a clean MySQL database.
+- All numeric DBMS assignment thresholds are met and evidenced.
+- ERD and normalization explanation are included.
+- PDF report and 10-minute demo/viva plan are ready.
+- Automated tests and a manual acceptance checklist pass.
 
-## 10. Product principles
+## 10. Future product direction
 
-Safety before growth. Explainable matching before sophisticated ranking. Small MVP before feature expansion. Provider choices must be reversible where practical.
+After the DBMS submission, the project may evolve into a deployed web app and later an Android app. Cloud database, OTP, map display, geocoding, routing and production security decisions must be revisited separately; none are dependencies for the current local milestone.

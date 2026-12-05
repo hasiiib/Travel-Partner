@@ -1,73 +1,79 @@
-# Travel Partner
+# Travel Companion
 
-> A route-aware travel companion matching app — helping people discover compatible travel companions whose journeys overlap.
+> A route-aware travel companion web application: travelers with the same starting point can discover others whose destination lies along their planned route.
 
-**Project status:** Planning / pre-development  
+**Current project mode:** Local web application for a university DBMS mini project  
 **Repository:** `hasiiib/Travel-Partner`  
-**Last planning update:** 2026-11-27
+**Current stack:** Python Flask + MySQL 8.0+ + HTML/CSS/JavaScript  
+**Deployment:** Localhost only — no cloud services or external database
 
-## What is this?
+## Project direction
 
-Travel Partner is a mobile-app concept for people who want to find other travelers with compatible journeys. The core matching idea is route-aware: users share a starting point and destination, and a potential companion may qualify when their destination lies along the same journey/route — it does **not** have to be exactly the same final destination.
+The long-term Travel Companion idea is preserved, but the immediate deliverable is a local web application backed by a properly designed MySQL database. The application will demonstrate the original route-overlap concept using locally stored routes and stops, without depending on Google Maps, online routing APIs, Supabase, Firebase, OTP, or a hosted database.
 
-The exact matching rules, safety controls, and technology choices will be validated before implementation. This repository is the source of truth for product scope, decisions, architecture, costs, and delivery progress.
+**Core matching concept:** travelers share the same starting point. A potential companion does not need the same final destination; their destination may be a stop along the other traveler's route. The initial academic implementation will use explicit route-stop records stored in MySQL. Real-world map routing can be added in a later phase.
 
-## Current product direction
+## Current scope
 
-- Mobile app first; Android / Google Play is the initial launch target.
-- Route-aware travel companion discovery.
-- Matching starts with the same starting point; a destination can be a valid point along the route rather than only the identical endpoint.
-- Phone-number OTP and phone verification are **out of initial scope** to avoid early SMS costs. This must be revisited if abuse prevention or trust requirements demand it.
-- No custom domain is planned for the initial mobile-app launch.
-- Prefer free tiers and open alternatives during MVP development, while respecting provider terms, quotas, attribution, and production limits.
-- Google Play developer registration/payment is excluded from the initial operating-cost estimate, as requested.
+### Build now
+- Local Flask web application.
+- MySQL 8.0+ relational database.
+- User/profile and trip management.
+- Route and stop management using local sample data.
+- Route-aware companion discovery and explainable match results.
+- Connection requests and basic safety/reporting records.
+- DBMS assignment evidence: 3NF, constraints, realistic seed data, SQL queries, views, GRANT/REVOKE, indexes with EXPLAIN, triggers, report and demo.
 
-## Read this first
+### Defer until a later phase
+- Android / Play Store application.
+- Cloud database or backend hosting.
+- Supabase, Firebase, Appwrite or other hosted services.
+- OTP / SMS phone verification.
+- Live GPS, online map tiles, external geocoding/routing APIs.
+- Public deployment, custom domain, payments and push notifications.
 
-| Document | What it contains |
-|---|---|
-| [Product specification](docs/PRODUCT_SPEC.md) | Problem, users, features, matching flow, MVP boundaries, safety |
-| [Roadmap](docs/ROADMAP.md) | Phases, milestones, acceptance criteria, current status |
-| [Technical architecture](docs/ARCHITECTURE.md) | Proposed system design, technology evaluation, data model |
-| [Cost plan](docs/COST_PLAN_BD.md) | Bangladesh-focused launch cost assumptions and free-tier strategy |
-| [Decision log](docs/DECISIONS.md) | Confirmed decisions, assumptions, and unresolved questions |
-| [Project status](docs/PROJECT_STATUS.md) | What is done, what is not, and the next actions |
+## Assignment constraints
 
-## Repository structure
+The attached UIU DBMS assignment specifies MySQL 8.0+, a 12-week duration, a group of 3, one SQL script, a PDF report and a 10-minute demo/viva. It requires at least 7 tables in 3NF, appropriate keys/constraints, 15+ rows in each main table, 120+ rows in the largest transaction/log table, 12+ queries, 3 views, 2 database users/roles with GRANT and REVOKE, 3 indexes including a composite index with EXPLAIN evidence, and 4 triggers including BEFORE/SIGNAL and AFTER logging/synchronization.
+
+See [DBMS Requirements Checklist](docs/DBMS_REQUIREMENTS_CHECKLIST.md) for the traceable checklist.
+
+## Start here
+
+1. [Project scope](docs/PRODUCT_SPEC.md)
+2. [12-week roadmap](docs/ROADMAP.md)
+3. [Local architecture](docs/ARCHITECTURE.md)
+4. [Local setup guide](docs/LOCAL_DEVELOPMENT.md)
+5. [DBMS requirements checklist](docs/DBMS_REQUIREMENTS_CHECKLIST.md)
+6. [Decision log](docs/DECISIONS.md)
+7. [Current status](docs/PROJECT_STATUS.md)
+
+## Repository layout
 
 ```
 Travel-Partner/
-├── README.md
-└── docs/
-    ├── PRODUCT_SPEC.md
-    ├── ROADMAP.md
-    ├── ARCHITECTURE.md
-    ├── COST_PLAN_BD.md
-    ├── DECISIONS.md
-    └── PROJECT_STATUS.md
+├── app/
+│   ├── __init__.py
+│   ├── templates/
+│   └── static/
+├── database/                 # MySQL schema, seed data, queries, evidence
+├── docs/                     # scope, roadmap, ERD, report and DBMS checklist
+├── tests/
+├── .github/workflows/        # automated checks
+├── requirements.txt
+└── run.py
 ```
 
-## How to use this repository
+## Working rules
 
-1. Start with this README.
-2. Read the product specification before changing features.
-3. Check the decision log before changing providers or core behavior.
-4. Update the roadmap and project status whenever work is completed or scope changes.
-5. Record significant product/technical changes in the decision log with date, status, and reason.
-6. Never commit API keys, passwords, service-role keys, signing files, or personal user data.
-
-## Planning principles
-
-- Build a small, testable MVP before adding advanced features.
-- Keep route matching explainable and testable; do not rely on straight-line distance alone when the feature promises route overlap.
-- Design privacy and user safety into the first usable release.
-- Treat free-tier limits as constraints to monitor, not as a promise of unlimited free production hosting.
-- Do not mark a feature complete until its acceptance criteria and tests pass.
+- MySQL is the source of truth for application data.
+- Build and test locally before considering any cloud migration.
+- Never commit passwords, API keys, private credentials, or real personal data.
+- Do not mark a DBMS requirement complete until SQL and evidence have been tested on MySQL 8.0+.
+- Update `docs/PROJECT_STATUS.md` and `docs/ROADMAP.md` with every meaningful milestone.
+- Record scope or technology changes in `docs/DECISIONS.md`.
+- Keep future mobile/cloud ideas documented as deferred, not mixed into the current milestone.
 
 ## Current status
 
-The repository has been organized as the planning home for the project. Product and technical details are documented as a baseline; several decisions remain explicitly open and must be validated before implementation. See [Project Status](docs/PROJECT_STATUS.md).
-
-## Language
-
-Documentation is written in English so that future contributors can use it consistently. Product discussion can continue in Bangla or English.
+Repository transition to the local DBMS web-app direction has started. The initial Flask scaffold and automated Python checks are being established. Database schema, seed data, full features and DBMS evidence are subsequent implementation milestones.

@@ -1,49 +1,58 @@
 # Project Status
 
-**Last updated:** 2026-11-27  
-**Overall status:** Planning / pre-development  
-**Current phase:** Phase 0 — Product definition
+**Last updated:** 2026-12-06  
+**Overall status:** Active development — local DBMS web app  
+**Current phase:** Week 1 — scope and foundation
 
-## Repository setup
+## Confirmed project direction
 
-- [x] GitHub repository located: `hasiiib/Travel-Partner`
-- [x] Existing README inspected (repository was effectively empty apart from a minimal README).
-- [x] Planning documentation structure established.
-- [ ] Repository description/topics and optional naming cleanup.
-- [ ] First product decisions reviewed and approved.
+- [x] Preserve the Travel Companion route-overlap product concept.
+- [x] Current deliverable is a local web application, not an Android app.
+- [x] Python Flask + MySQL 8.0+ selected as initial implementation stack.
+- [x] No cloud database, Supabase, Firebase or hosted backend in current phase.
+- [x] No OTP/SMS, online maps, external geocoding/routing or deployment in current phase.
+- [x] Route matching will use explicit local route-stop records.
+- [x] Assignment requirements transcribed into a traceable checklist.
 
-## Work completed in this planning pass
+## Completed in this setup pass
 
-- [x] Documented product summary and route-aware matching principle.
-- [x] Documented MVP and out-of-scope features.
-- [x] Documented safety/privacy baseline.
-- [x] Created milestone-based development roadmap.
-- [x] Documented proposed architecture and technology evaluation areas.
-- [x] Documented Bangladesh-oriented cost categories and free-tier cautions.
-- [x] Recorded confirmed decisions and unresolved questions.
+- [x] Reviewed the supplied DBMS Mini Project Assignments document.
+- [x] Inspected the existing repository planning documents.
+- [x] Created development branch `feature/local-dbms-web-app`.
+- [x] Updated project scope and roadmap for the DBMS web-app deliverable.
+- [x] Added initial Flask application scaffold.
+- [x] Added automated Python test workflow.
+- [ ] Verify workflow run on GitHub Actions.
+- [ ] Run application locally on developer machine.
 
-## Not yet completed
+## Current implementation status
 
-- [ ] Finalize exact matching tolerances and travel-time rules.
-- [ ] Select mobile framework and backend.
-- [ ] Select map, geocoding, and routing providers after terms/quota review.
-- [ ] Design wireframes and final database schema.
-- [ ] Build route-matching proof of concept.
-- [ ] Implement MVP, test, and conduct private beta.
-- [ ] Prepare store submission.
+| Component | Status | Evidence / next action |
+|---|---|---|
+| Flask starter app | In progress | Run locally and verify routes |
+| MySQL connection layer | Not started | Add after local MySQL setup |
+| ERD and 3NF | Not started | Week 2 |
+| Schema and constraints | Not started | Week 3 |
+| Seed data | Not started | Week 3 |
+| Route matching | Not started | Week 6 |
+| Required SQL queries | Not started | Week 8 |
+| Views and privileges | Not started | Week 9 |
+| Indexes and EXPLAIN | Not started | Week 10 |
+| Triggers | Not started | Week 10 |
+| PDF report and demo | Not started | Weeks 11–12 |
 
-## Next actions — recommended order
+## Immediate next steps
 
-1. Resolve product questions O-006 through O-010 in the decision log.
-2. Build a small route geometry prototype using sample Bangladesh journeys.
-3. Compare Flutter and React Native with a tiny location/map screen.
-4. Compare backend providers using the actual planned data model and security needs.
-5. Lock the stack only after the prototype and pricing/terms checks.
+1. Finalize ERD and 3NF table design.
+2. Build the MySQL schema script.
+3. Prepare deterministic sample data meeting the minimum row counts.
+4. Connect Flask to the local MySQL database.
+5. Implement profile, trip and matching workflows.
 
-## Progress reporting rules
+## Progress rules
 
-- Update this file whenever a milestone changes.
-- Keep roadmap checkboxes synchronized with actual evidence.
-- Use dates for meaningful status changes.
-- Mark work as blocked when a dependency prevents progress; explain the blocker.
-- Never mark a planned feature as implemented just because it is documented.
+- Update this file whenever a task changes state.
+- Update the roadmap and requirement checklist together.
+- Do not claim a requirement is complete without a runnable SQL/test artifact.
+- Record important scope or design changes in `DECISIONS.md`.
+- Do not commit secrets or actual personal data.
