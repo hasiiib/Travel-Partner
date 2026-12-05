@@ -17,10 +17,10 @@
 - [x] Registration, login, password hashing, CSRF, sessions and profile.
 - [x] Trip list/detail/create, ordered route stops and owner-only cancellation.
 - [x] Route-aware matching with same origin, candidate destination on the reference route, departure window, availability, active account and bidirectional block filtering.
-- [x] Connection request send/re-send, owner accept/decline and requester cancel implemented.
+- [x] Connection request send/re-send, owner accept/decline and requester cancel.
 - [x] Accepting a request atomically reserves one seat; trip cancellation closes pending requests.
-- [ ] Pass connection-request integration CI and merge.
-- [ ] Login/register rate limiting and account-abuse controls.
+- [x] Login/register POST rate limits with user-friendly 429 handling and unit coverage (CI pending).
+- [ ] Verify rate-limit CI and merge.
 - [ ] Block management UI and final authorization review.
 - [ ] Final responsive/accessibility and manual acceptance pass.
 

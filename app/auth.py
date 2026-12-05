@@ -6,6 +6,7 @@ from flask_login import current_user, login_user, logout_user, login_required
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import get_db
+from .extensions import limiter
 from .models import User
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -82,6 +83,7 @@ def load_user(user_id: str):
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
+@limiter.limit("3 per hour", methods=["POST"], error_message="Too many registration attempts. Please try again later.")
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("profile"))
@@ -117,6 +119,7 @@ def register():
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"], error_message="Too many sign-in attempts. Please wait before trying again.")
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("profile"))
