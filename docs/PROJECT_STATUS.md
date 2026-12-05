@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Mode:** ASAP delivery, single developer  
-**Current gate:** Performance evidence and DBMS submission package
+**Current gate:** Consolidated SQL submission and final rubric alignment
 
 ## Confirmed direction
 
@@ -25,25 +25,25 @@
 - [x] Security/privacy baseline merged; all Windows, macOS, Ubuntu and MySQL 8.4 checks passed.
 - [x] Database integrity and route completeness merged; 17 negative SQL tests passed.
 - [x] Connection-request normalization merged; schema, seed and integrity tests passed.
-- [x] Draft 17-query pack, 3 privacy-aware views and 2 least-privilege roles merged; CI verified.
+- [x] 17 SQL queries, 3 privacy-aware views and 2 least-privilege roles merged and CI-verified.
+- [x] AFTER INSERT/UPDATE request audit triggers merged and positive-tested.
+- [x] Composite actor/date index merged; EXPLAIN before/after evidence artifact generated in GitHub Actions.
 
-## Current database engineering work
+## Current database submission work
 
-- [x] Add AFTER INSERT/UPDATE audit triggers for connection requests.
-- [x] Add positive tests for audit-trigger behavior.
-- [x] Add composite activity-log index for actor/date lookups.
-- [x] Capture EXPLAIN before/after index creation and upload CI evidence.
-- [ ] Verify audit/index changes in CI and merge.
+- [x] Build one consolidated SQL script from schema, seed, triggers, views, roles and indexes.
+- [x] Extend CI to drop/rebuild a clean database from the consolidated script and rerun tests.
+- [ ] Verify consolidated-submission branch in CI and merge.
+- [ ] Confirm the original assignment handout and finalize the provisional rubric checklist.
 
 ## Not yet verified or implemented
 
-- [ ] Exact original DBMS assignment handout review; current checklist remains provisional.
 - [ ] Rewrite existing commit history to remove personal author metadata (requires explicit approval because it rewrites repository history).
 - [ ] Create/open a real Codespace and confirm automatic port forwarding.
 - [ ] Run Docker Compose manually on physical Windows, macOS and Linux hosts.
 - [ ] Flask-MySQL connection and application workflows.
 - [ ] Authentication, password hashing, CSRF and authorization.
-- [ ] Final 3NF report, final SQL package, EXPLAIN interpretation and PDF/demo/viva evidence.
+- [ ] Final 3NF report, EXPLAIN interpretation, PDF/demo/viva evidence.
 
 ## Implementation status
 
@@ -55,18 +55,20 @@
 | Security/privacy baseline | Merged; all CI jobs passed |
 | 17 core SQL queries | Merged; clean MySQL CI execution passed |
 | 3 views and 2 roles | Merged; masking and grants verified in CI |
-| Audit triggers and performance index | Implemented on feature branch; CI pending |
+| Audit triggers | Merged; positive and negative trigger tests passed |
+| Actor/date composite index | Merged; EXPLAIN evidence artifact generated |
+| Consolidated SQL submission | Implemented on feature branch; CI pending |
 | ERD / data dictionary | Drafted; assignment rubric review pending |
 | Codespaces / Docker Compose | Configured; runtime not physically verified |
 | Flask-MySQL integration | Pending |
 | Trips / matching / requests UI | Pending |
-| Final SQL/report/demo/viva | Pending |
+| Final report/demo/viva | Pending |
 
 ## Next actions
 
-1. Pass CI for audit triggers and index evidence; merge.
+1. Pass CI for the consolidated SQL script and merge it.
 2. Confirm the original assignment rubric and close any remaining required items.
-3. Build the consolidated SQL submission and final report/evidence.
+3. Interpret EXPLAIN output and finish the final report/evidence package.
 4. Integrate Flask with MySQL and implement secure application workflows.
 
 ## Progress policy

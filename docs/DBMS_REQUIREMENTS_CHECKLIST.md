@@ -21,7 +21,7 @@ This is a provisional acceptance ledger. Checkboxes require executable artifacts
 - [x] Deterministic fictional seed data drafted.
 - [x] Initial seed counts: users 15, locations 15, trips 15, route stops 39, preferences 15, requests 15, blocks 15, activity logs 130.
 - [x] Clean MySQL 8.4 schema, seed, trigger installation and integrity tests verified in CI.
-- [ ] Consolidated single runnable SQL submission file.
+- [x] Consolidated single runnable SQL submission file created; clean rebuild CI pending.
 
 ## C. Queries
 

@@ -57,3 +57,8 @@ These are database roles, not application login accounts. The application must a
 - Before/after plan scripts: `database/performance/00_before_index.sql` and `01_after_index.sql`.
 - Positive audit test: `database/tests/03_trigger_positive_tests.sql`.
 - Index verification: `database/tests/03_performance_index_test.sql`.
+
+
+## Consolidated submission
+
+The complete clean-run SQL package is `database/submission/travel_companion_submission.sql`. It includes schema, fictional seed data, validation/audit triggers, views, roles/grants and indexes in execution order. See `docs/SUBMISSION_SQL.md` before running it.

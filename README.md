@@ -65,7 +65,8 @@ See docs/PLATFORM_SUPPORT.md. GitHub Actions tests the Python app on Windows, ma
 - docs/ERD.md — initial ERD and normalization notes
 - docs/DATA_DICTIONARY.md — draft data dictionary, functional dependencies and 3NF review
 - docs/DBMS_REQUIREMENTS_CHECKLIST.md — provisional assignment acceptance checklist
-- docs/SQL_CATALOG.md — query, view and role catalogue
+- docs/SQL_CATALOG.md — query, view, role and performance catalogue
+- docs/SUBMISSION_SQL.md — clean-run instructions for the consolidated SQL package
 - docs/SECURITY.md — security and privacy baseline
 - database/README.md — schema, seed and trigger initialization
 - docs/DECISIONS.md — accepted product decisions

@@ -9,10 +9,11 @@ Compose MySQL executes SQL files in database/init/ only when its data volume is 
 - 04_views.sql creates three privacy-aware views.
 - 05_roles_and_grants.sql creates readonly and trip-manager roles with least-privilege grants and a REVOKE demonstration.
 - 06_performance_indexes.sql adds the actor/date composite activity-log index.
+- database/submission/travel_companion_submission.sql combines all six initialization scripts into one clean-run submission file.
 - The initial model contains 8 related tables.
 - activity_logs is seeded with 130 records.
 
-The CI workflow creates an empty MySQL 8.4 database, applies schema and seed files, installs validation/audit triggers, runs positive and negative trigger tests, creates views and roles, verifies their privileges, executes the core query pack, and captures EXPLAIN evidence before and after adding the actor/date index.
+The CI workflow creates an empty MySQL 8.4 database, applies schema and seed files, installs validation/audit triggers, runs positive and negative trigger tests, creates views and roles, verifies their privileges, executes the core query pack, captures EXPLAIN evidence before/after the actor/date index, and rebuilds a clean database from the consolidated submission script.
 
 After changing init SQL, deliberately rebuild an empty database volume:
 
