@@ -13,7 +13,7 @@
 - Flask-WTF CSRF protection covers POST forms, including sign-out, trip cancellation, connection requests and block/unblock actions.
 - SQL statements use parameter placeholders for user-supplied values.
 - Flask connects as travel_app with the least-privilege travel_app_role; it does not use MySQL root.
-- Trip cancellation, request creation, request responses, block/unblock and seat reservation enforce authenticated ownership/requester checks.
+- Trip creation/edit/cancellation, request creation/responses, block/unblock and seat reservation enforce authenticated ownership/requester checks. Trip edits lock the trip row and are disabled after an accepted request.
 - Connection request creation and acceptance use transactions and lock the trip row to prevent oversubscribing seats under concurrent accepts.
 - Requests are rejected when either participant has blocked the other; matching applies the same bidirectional block rule.
 - Users can view and remove blocks they created; self-blocking and blocking inactive/nonexistent accounts are rejected.

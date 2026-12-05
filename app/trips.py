@@ -173,6 +173,11 @@ def trip_detail(trip_id):
         stops = cursor.fetchall()
         i_blocked = False
         blocked_by_owner = False
+        cursor.execute(
+            "SELECT EXISTS(SELECT 1 FROM connection_requests WHERE trip_id = %s AND request_status = 'accepted') AS has_accepted",
+            (trip_id,),
+        )
+        has_accepted = bool(cursor.fetchone()["has_accepted"])
         if trip["owner_user_id"] != current_user.user_id:
             cursor.execute(
                 """
@@ -190,7 +195,118 @@ def trip_detail(trip_id):
     return render_template(
         "trips/detail.html", trip=trip, stops=stops,
         i_blocked=i_blocked, blocked_by_owner=blocked_by_owner,
+        has_accepted=has_accepted,
     )
+
+
+@trips_bp.route("/<int:trip_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_trip(trip_id):
+    connection = get_db()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        if request.method == "GET":
+            cursor.execute(
+                """
+                SELECT trip_id, owner_user_id, departure_at, seats_available, notes, trip_status
+                FROM trips
+                WHERE trip_id = %s AND owner_user_id = %s AND trip_status IN ('open', 'full')
+                """,
+                (trip_id, current_user.user_id),
+            )
+            trip = cursor.fetchone()
+            if trip is None:
+                abort(404)
+            cursor.execute(
+                "SELECT EXISTS(SELECT 1 FROM connection_requests WHERE trip_id = %s AND request_status = 'accepted') AS has_accepted",
+                (trip_id,),
+            )
+            if cursor.fetchone()["has_accepted"]:
+                abort(409)
+            return render_template("trips/edit.html", trip=trip)
+
+        try:
+            departure_at = datetime.strptime(request.form.get("departure_at", "").strip(), "%Y-%m-%dT%H:%M")
+            seats_available = int(request.form.get("seats_available", ""))
+        except (TypeError, ValueError):
+            flash("Enter a valid departure date/time and available-seat count.", "error")
+            return redirect(url_for("trips.trip_detail", trip_id=trip_id))
+
+        notes = request.form.get("notes", "").strip()
+        if departure_at <= datetime.now() or not 0 <= seats_available <= 20 or len(notes) > 500:
+            flash("Departure must be in the future, seats must be 0–20, and notes must be at most 500 characters.", "error")
+            return redirect(url_for("trips.trip_detail", trip_id=trip_id))
+
+        connection.rollback()
+        connection.start_transaction()
+        cursor.execute(
+            """
+            SELECT departure_at, trip_status
+            FROM trips
+            WHERE trip_id = %s AND owner_user_id = %s
+            FOR UPDATE
+            """,
+            (trip_id, current_user.user_id),
+        )
+        current_trip = cursor.fetchone()
+        if current_trip is None or current_trip["trip_status"] not in ("open", "full"):
+            connection.rollback()
+            abort(404)
+
+        cursor.execute(
+            "SELECT 1 FROM connection_requests WHERE trip_id = %s AND request_status = 'accepted' LIMIT 1 FOR UPDATE",
+            (trip_id,),
+        )
+        if cursor.fetchone():
+            connection.rollback()
+            abort(409)
+
+        departure_changed = departure_at != current_trip["departure_at"]
+        cursor.execute(
+            """
+            UPDATE trips
+            SET departure_at = %s,
+                seats_available = %s,
+                trip_status = %s,
+                notes = %s
+            WHERE trip_id = %s AND owner_user_id = %s
+            """,
+            (
+                departure_at,
+                seats_available,
+                "full" if seats_available == 0 else "open",
+                notes or None,
+                trip_id,
+                current_user.user_id,
+            ),
+        )
+        cancelled_pending = 0
+        if departure_changed or seats_available == 0:
+            cursor.execute(
+                """
+                UPDATE connection_requests
+                SET request_status = 'cancelled', responded_at = CURRENT_TIMESTAMP
+                WHERE trip_id = %s AND request_status = 'pending'
+                """,
+                (trip_id,),
+            )
+            cancelled_pending = cursor.rowcount
+        connection.commit()
+    except mysql.connector.Error as exc:
+        connection.rollback()
+        current_app.logger.warning("Trip update failed: %s", type(exc).__name__)
+        flash("The trip could not be updated. Check the values and try again.", "error")
+        return redirect(url_for("trips.trip_detail", trip_id=trip_id))
+    finally:
+        cursor.close()
+
+    if cancelled_pending:
+        flash("Trip updated. Pending requests were cancelled because the departure or availability changed.", "success")
+    elif seats_available == 0:
+        flash("Trip marked as full.", "success")
+    else:
+        flash("Trip details updated.", "success")
+    return redirect(url_for("trips.trip_detail", trip_id=trip_id))
 
 
 @trips_bp.post("/<int:trip_id>/cancel")
@@ -216,7 +332,7 @@ def cancel_trip(trip_id):
             """
             UPDATE connection_requests
             SET request_status = 'cancelled', responded_at = CURRENT_TIMESTAMP
-            WHERE trip_id = %s AND request_status = 'pending'
+            WHERE trip_id = %s AND request_status IN ('pending', 'accepted')
             """,
             (trip_id,),
         )

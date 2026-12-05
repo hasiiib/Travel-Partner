@@ -16,12 +16,12 @@
 - [x] Flask/MySQL connection with restricted application role.
 - [x] Registration, login, password hashing, CSRF, sessions and profile.
 - [x] Login/register POST rate limits with user-friendly 429 handling and unit coverage.
-- [x] Trip list/detail/create, ordered route stops and owner-only cancellation.
+- [x] Trip list/detail/create, ordered route stops, owner-only cancellation and edit of departure/seats/notes.
 - [x] Route-aware matching with same origin, candidate destination on the reference route, departure window, availability, active account and bidirectional block filtering.
 - [x] Connection request send/re-send, owner accept/decline and requester cancel; seat reservation is transactional.
 - [x] Block/unblock controls from trip details and personal blocked-users list.
 - [x] Private travel preference editing for travel style, luggage size and preferred contact channel.
-- [ ] Pass preferences integration CI and merge.
+- [ ] Pass trip-edit integration CI and merge.
 - [ ] Review authorization and lifecycle edge cases; complete any assignment-required admin/report workflows.
 - [ ] Final responsive/accessibility and manual acceptance pass.
 
