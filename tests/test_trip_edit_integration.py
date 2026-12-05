@@ -111,6 +111,7 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(updated_trip["trip_status"], "full")
         self.assertEqual(updated_trip["notes"], "Updated before any companion accepted")
         self.assertEqual(pending_state, "cancelled")
+        self.assertEqual(owner.get(f"/trips/{editable_trip}/edit").status_code, 200)
 
         committed_trip = create_trip(owner, "Accepted companion locks edits", 2)
         sent = requester.post(

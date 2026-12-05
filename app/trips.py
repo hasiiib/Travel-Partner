@@ -210,7 +210,7 @@ def edit_trip(trip_id):
                 """
                 SELECT trip_id, owner_user_id, departure_at, seats_available, notes, trip_status
                 FROM trips
-                WHERE trip_id = %s AND owner_user_id = %s AND trip_status = 'open'
+                WHERE trip_id = %s AND owner_user_id = %s AND trip_status IN ('open', 'full')
                 """,
                 (trip_id, current_user.user_id),
             )
@@ -249,7 +249,7 @@ def edit_trip(trip_id):
             (trip_id, current_user.user_id),
         )
         current_trip = cursor.fetchone()
-        if current_trip is None or current_trip["trip_status"] != "open":
+        if current_trip is None or current_trip["trip_status"] not in ("open", "full"):
             connection.rollback()
             abort(404)
 
