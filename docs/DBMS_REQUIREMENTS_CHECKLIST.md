@@ -23,7 +23,7 @@ This checklist is the acceptance ledger. A checkbox may be marked complete only 
 
 ## B. Implementation and sample data — 2 marks
 
-- [ ] One complete, ordered SQL script builds the database from a clean state.
+- [ ] One complete, ordered SQL script builds the database from a clean state. Development may use modular SQL files, but the final submission must also include one consolidated, runnable `.sql` file.
 - [ ] Realistic sample data in every main table: minimum 15 rows per main table.
 - [ ] Largest transaction or log table contains at least 120 rows.
 - [ ] Seed data is deterministic and does not contain real personal data.
