@@ -4,21 +4,31 @@
 **Updated:** 2026-12-06  
 **Schedule:** Dependency-based; preserve all confirmed assignment requirements.
 
+## Gate 0 — Privacy and security baseline
+
+- [x] Review Git ignore and Docker build exclusions for local secrets.
+- [x] Move Flask secret key out of source code.
+- [x] Disable debug mode by default in Compose.
+- [x] Add baseline response headers, safe cookie defaults and request-size limit.
+- [x] Add unit tests for security defaults.
+- [ ] Pass CI and merge the baseline.
+- [ ] Decide whether to rewrite historical commits containing personal author metadata.
+
 ## Gate 1 — Runnable environment and portability
 
 - [x] Flask starter and smoke tests.
 - [x] Codespaces dev-container and Docker Compose services.
 - [x] Document Windows/macOS/Linux prerequisites and identical launch command.
 - [x] Add UTF-8/LF rules, configurable ports and first-run SQL initialization.
-- [ ] Verify CI on Windows, macOS and Linux.
-- [ ] Verify MySQL clean build in CI.
+- [x] Foundation CI passed on Windows, macOS and Linux; clean MySQL build passed.
 - [ ] Verify real Codespaces and physical-host Docker runs.
 
 ## Gate 2 — ERD and 3NF design
 
 - [x] Initial 8-table relational model and ERD.
 - [x] Primary/foreign keys, uniqueness and check constraints.
-- [ ] Finalize functional dependencies and data dictionary against the exact handout.
+- [ ] Confirm exact original assignment handout and finalize requirements.
+- [ ] Finalize functional dependencies and data dictionary.
 - [ ] Review every relationship and referential action.
 
 ## Gate 3 — Complete MySQL database
@@ -26,7 +36,7 @@
 - [x] Initial ordered schema and seed scripts.
 - [x] At least 15 rows in core entity tables and 130 activity-log rows in seed design.
 - [x] Ordered route-stop representation for destination-on-route matching.
-- [ ] Validate scripts on MySQL 8.4.
+- [ ] Validate final scripts on MySQL 8.4 after database changes.
 - [ ] Add assignment-specific query, view, role, index/EXPLAIN and trigger scripts.
 - [ ] Consolidate all SQL into one final submission script.
 
@@ -42,11 +52,10 @@
 
 ## Gate 5 — DBMS evidence and submission
 
-- [ ] Confirm exact assignment rubric from the original handout.
 - [ ] Implement and test every required SQL query/view/permission/index/trigger.
 - [ ] Save EXPLAIN and trigger-test evidence.
 - [ ] Generate final PDF report and screenshots.
-- [ ] Prepare 10-minute demo and viva notes.
+- [ ] Prepare demo and viva notes.
 - [ ] Tag final submission commit.
 
 ## Priority rules
