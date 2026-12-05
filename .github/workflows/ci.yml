@@ -85,6 +85,19 @@ jobs:
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.locations')" -ge 15
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.trips')" -ge 15
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.activity_logs')" -ge 120
+      - name: Rebuild database from consolidated SQL submission
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DROP DATABASE IF EXISTS travel_companion"
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/submission/travel_companion_submission.sql
+      - name: Verify consolidated SQL submission end to end
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/01_integrity_negative_tests.sql
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/03_trigger_positive_tests.sql
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/02_dbms_feature_tests.sql
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/queries/01_core_queries.sql
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/03_performance_index_test.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.users')" -ge 15
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.connection_requests')" -eq 15
       - name: Upload MySQL evidence
         if: always()
         uses: actions/upload-artifact@v4

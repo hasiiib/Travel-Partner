@@ -40,10 +40,9 @@
 - [x] Seventeen negative SQL integrity tests passed in MySQL 8.4 CI.
 - [x] Connection-request recipient normalized and derived from trip owner.
 - [x] Seventeen core SQL queries, three privacy-aware views and two least-privilege roles merged and CI-verified.
-- [x] Add request audit triggers and actor/date composite index (CI pending).
-- [ ] Pass CI for audit and index evidence; merge.
+- [x] Add request audit triggers and actor/date composite index; positive tests and EXPLAIN artifact passed MySQL 8.4 CI.
 - [ ] Confirm assignment-specific query/view/role/index/trigger expectations.
-- [ ] Consolidate all SQL into one final submission script.
+- [x] Consolidated SQL submission script created; clean rebuild CI pending.
 
 ## Gate 4 — Working web application
 
