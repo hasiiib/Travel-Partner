@@ -64,7 +64,9 @@ The web app's own roles and MySQL database accounts are separate concepts and mu
 - At least 4 triggers, including BEFORE validation with SIGNAL and AFTER logging/synchronization.
 - ER diagram, 3NF explanation, one runnable SQL script, PDF report, and 10-minute demo/viva.
 
-Travel-style, luggage-size and preferred-contact fields are stored as private profile preferences. They are not currently used to rank or filter matches; any such matching policy needs a separate product decision.\n\n## 6. Out of scope for this phase
+Travel-style, luggage-size and preferred-contact fields are stored as private profile preferences. They are not currently used to rank or filter matches; any such matching policy needs a separate product decision.
+
+## 6. Out of scope for this phase
 
 - Android/mobile application and Play Store release.
 - Cloud hosting or external/managed database.
