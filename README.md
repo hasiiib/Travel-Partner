@@ -37,6 +37,8 @@ On the first run, MySQL automatically executes the SQL files in database/init/:
 - 01_schema.sql — initial relational schema (8 tables).
 - 02_seed_data.sql — deterministic fictional sample data (130 activity-log rows).
 - 03_integrity_triggers.sql — trip, route-stop, request and block validation triggers.
+- 04_views.sql — privacy-aware public profile, trip and request views.
+- 05_roles_and_grants.sql — least-privilege MySQL roles and GRANT/REVOKE demonstration.
 
 MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
 
@@ -62,6 +64,7 @@ See docs/PLATFORM_SUPPORT.md. GitHub Actions tests the Python app on Windows, ma
 - docs/ERD.md — initial ERD and normalization notes
 - docs/DATA_DICTIONARY.md — draft data dictionary, functional dependencies and 3NF review
 - docs/DBMS_REQUIREMENTS_CHECKLIST.md — provisional assignment acceptance checklist
+- docs/SQL_CATALOG.md — query, view and role catalogue
 - docs/SECURITY.md — security and privacy baseline
 - database/README.md — schema, seed and trigger initialization
 - docs/DECISIONS.md — accepted product decisions

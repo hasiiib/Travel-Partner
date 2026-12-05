@@ -59,6 +59,14 @@ jobs:
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/03_integrity_triggers.sql
       - name: Run negative integrity tests
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/01_integrity_negative_tests.sql
+      - name: Create privacy-aware DBMS views
+        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/04_views.sql
+      - name: Create least-privilege DBMS roles
+        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/05_roles_and_grants.sql
+      - name: Verify views and role grants
+        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/02_dbms_feature_tests.sql
+      - name: Validate core SQL query pack
+        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/queries/01_core_queries.sql
       - name: Verify minimum seed counts
         run: |
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.users')" -ge 15

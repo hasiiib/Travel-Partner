@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Mode:** ASAP delivery, single developer  
-**Current gate:** Data dictionary, normalization proof and DBMS deliverables
+**Current gate:** SQL query, view and role pack
 
 ## Confirmed direction
 
@@ -34,8 +34,9 @@
 
 - [x] Remove duplicated connection-request recipient; derive recipient from trip owner.
 - [x] Draft data dictionary and functional dependencies.
-- [ ] Verify normalization changes and seed data in CI.
+- [x] Connection-request normalization and seed data passed MySQL 8.4 CI.
 - [ ] Finalize 3NF proof and dictionary against exact assignment handout.
+- [x] Draft 17-query SQL pack, 3 privacy-aware views and 2 least-privilege roles; CI verification pending.
 
 ## Not yet verified or implemented
 
@@ -56,20 +57,20 @@
 | Initial MySQL schema and seed | Passed MySQL 8.4 CI |
 | Security/privacy baseline | Merged; all CI jobs passed |
 | Database integrity and route completeness | Merged; all 17 negative SQL tests passed |
-| Connection request normalization | Implemented on feature branch; CI pending |
+| Connection request normalization | Merged; schema, seed and 17 integrity tests passed MySQL 8.4 CI |
 | ERD / 3NF | Draft functional dependencies and data dictionary added; final rubric review pending |
 | Codespaces / Docker Compose | Configured; runtime not yet physically verified |
 | Flask-MySQL integration | Pending |
 | Trips / matching / requests | Pending |
-| Required queries / views / roles | Pending |
+| SQL query/view/role pack | Implemented on feature branch; CI pending |
 | Indexes / EXPLAIN / triggers | Initial indexes and domain triggers exist; assignment-specific evidence pending |
 | PDF report / demo / viva | Pending |
 
 ## Next actions
 
-1. Pass CI for the normalized request schema and merge it.
+1. Pass CI for the query/view/role pack and merge it.
 2. Confirm the original assignment rubric and finalize the DBMS acceptance checklist.
-3. Complete query/view/access-control/index/trigger evidence and consolidated SQL package.
+3. Complete index/EXPLAIN evidence and the consolidated SQL package.
 4. Integrate Flask with MySQL and implement secure application workflows.
 
 ## Progress policy
