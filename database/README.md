@@ -4,7 +4,8 @@ Compose MySQL executes SQL files in database/init/ only when its data volume is 
 
 - 01_schema.sql creates the relational schema and declarative constraints.
 - 02_seed_data.sql inserts deterministic fictional assessment data.
-- 03_integrity_triggers.sql installs route-stop and connection-request validation triggers.
+- 03_integrity_triggers.sql installs trip, route-stop, request and block validation triggers.
+- Connection-request recipients are derived from the referenced trip owner; recipient IDs are not duplicated in the request table.
 - The initial model contains 8 related tables.
 - activity_logs is seeded with 130 records.
 

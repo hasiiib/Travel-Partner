@@ -10,17 +10,17 @@ This is a provisional acceptance ledger. Checkboxes require executable artifacts
 
 - [x] Initial ERD included in repository.
 - [x] At least 7 meaningful tables (initial schema has 8).
-- [ ] Final 3NF proof with functional dependencies and decomposition.
+- [ ] Final 3NF proof with functional dependencies and decomposition (draft is in docs/DATA_DICTIONARY.md).
 - [x] Primary keys and foreign keys defined.
 - [x] NOT NULL, UNIQUE, CHECK and DEFAULT constraints used.
-- [ ] Final data dictionary.
+- [ ] Final data dictionary (draft is in docs/DATA_DICTIONARY.md; rubric review pending).
 
 ## B. Implementation and sample data
 
 - [x] Modular schema and seed SQL files created.
 - [x] Deterministic fictional seed data drafted.
 - [x] Initial seed counts: users 15, locations 15, trips 15, route stops 39, preferences 15, requests 15, blocks 15, activity logs 130.
-- [ ] Clean MySQL 8.4 execution verified in CI.
+- [x] Clean MySQL 8.4 schema, seed, trigger installation and integrity tests verified in CI.
 - [ ] Consolidated single runnable SQL submission file.
 
 ## C. Queries
@@ -46,9 +46,9 @@ This is a provisional acceptance ledger. Checkboxes require executable artifacts
 ## F. Triggers
 
 - [ ] Confirm exact trigger count and requirements from handout.
-- [ ] Implement validation trigger using SIGNAL if required.
+- [x] Domain validation triggers using SIGNAL implemented and tested; exact rubric requirements still need confirmation.
 - [ ] Implement audit/synchronization AFTER trigger if required.
-- [ ] Positive and negative trigger tests saved.
+- [x] Seventeen negative integrity tests saved and passed; positive seed/build validation passes in CI.
 
 ## G. Report and demo
 
@@ -63,13 +63,16 @@ This is a provisional acceptance ledger. Checkboxes require executable artifacts
 
 - [x] Docker Compose-based same launch command documented for Windows/macOS/Linux.
 - [x] GitHub Actions matrix configured for Windows/macOS/Linux Python tests.
-- [ ] CI results verified.
+- [x] CI results verified for Windows, macOS, Ubuntu and MySQL 8.4.
 - [ ] Physical Docker runs verified on each host OS where available.
 
 ## Evidence paths
 
 - database/init/01_schema.sql
 - database/init/02_seed_data.sql
+- database/init/03_integrity_triggers.sql
+- database/tests/01_integrity_negative_tests.sql
 - docs/ERD.md
+- docs/DATA_DICTIONARY.md
 - docs/PLATFORM_SUPPORT.md
 - docs/PROJECT_STATUS.md

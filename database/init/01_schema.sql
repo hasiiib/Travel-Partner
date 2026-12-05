@@ -78,7 +78,6 @@ CREATE TABLE IF NOT EXISTS connection_requests (
  request_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  trip_id BIGINT UNSIGNED NOT NULL,
  requester_user_id BIGINT UNSIGNED NOT NULL,
- recipient_user_id BIGINT UNSIGNED NOT NULL,
  request_status ENUM('pending','accepted','declined','cancelled') NOT NULL DEFAULT 'pending',
  message VARCHAR(500) NULL,
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -86,9 +85,9 @@ CREATE TABLE IF NOT EXISTS connection_requests (
  PRIMARY KEY (request_id),
  CONSTRAINT fk_requests_trip FOREIGN KEY (trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE CASCADE,
  CONSTRAINT fk_requests_requester FOREIGN KEY (requester_user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
- CONSTRAINT fk_requests_recipient FOREIGN KEY (recipient_user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
- CONSTRAINT uq_trip_request_pair UNIQUE (trip_id,requester_user_id,recipient_user_id),
- INDEX idx_requests_recipient_status (recipient_user_id,request_status,created_at)
+ CONSTRAINT uq_trip_requester_per_trip UNIQUE (trip_id,requester_user_id),
+ INDEX idx_requests_trip_status_created (trip_id,request_status,created_at),
+ INDEX idx_requests_requester_status (requester_user_id,request_status,created_at)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS user_blocks (

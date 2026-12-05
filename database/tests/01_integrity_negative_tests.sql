@@ -28,20 +28,20 @@ BEGIN
                 VALUES (1, 1, 'negative integrity test');
             WHEN 'self_block_update' THEN
                 UPDATE user_blocks SET blocked_user_id = 1 WHERE block_id = 1;
-            WHEN 'wrong_request_recipient' THEN
-                INSERT INTO connection_requests (trip_id, requester_user_id, recipient_user_id, message)
-                VALUES (1, 2, 3, 'negative integrity test');
-            WHEN 'self_request' THEN
-                INSERT INTO connection_requests (trip_id, requester_user_id, recipient_user_id, message)
-                VALUES (1, 1, 1, 'negative integrity test');
+            WHEN 'requester_is_trip_owner' THEN
+                INSERT INTO connection_requests (trip_id, requester_user_id, message)
+                VALUES (1, 1, 'negative integrity test');
+            WHEN 'duplicate_request_same_trip' THEN
+                INSERT INTO connection_requests (trip_id, requester_user_id, message)
+                VALUES (1, 2, 'duplicate negative integrity test');
             WHEN 'wrong_origin_stop' THEN
                 INSERT INTO trip_stops (trip_id, location_id, stop_order, stop_type)
                 VALUES (1, 2, 99, 'origin');
             WHEN 'wrong_destination_stop' THEN
                 INSERT INTO trip_stops (trip_id, location_id, stop_order, stop_type)
                 VALUES (1, 4, 99, 'destination');
-            WHEN 'wrong_update_recipient' THEN
-                UPDATE connection_requests SET recipient_user_id = 3 WHERE request_id = 1;
+            WHEN 'requester_update_to_trip_owner' THEN
+                UPDATE connection_requests SET requester_user_id = 1 WHERE request_id = 1;
             WHEN 'wrong_update_stop' THEN
                 UPDATE trip_stops SET stop_type = 'destination' WHERE trip_stop_id = 2;
             WHEN 'delete_origin_stop' THEN
@@ -76,11 +76,11 @@ CALL assert_integrity_rejection('trip_endpoint_change_after_stops');
 CALL assert_integrity_rejection('open_trip_no_seats');
 CALL assert_integrity_rejection('self_block');
 CALL assert_integrity_rejection('self_block_update');
-CALL assert_integrity_rejection('wrong_request_recipient');
-CALL assert_integrity_rejection('self_request');
+CALL assert_integrity_rejection('requester_is_trip_owner');
+CALL assert_integrity_rejection('duplicate_request_same_trip');
 CALL assert_integrity_rejection('wrong_origin_stop');
 CALL assert_integrity_rejection('wrong_destination_stop');
-CALL assert_integrity_rejection('wrong_update_recipient');
+CALL assert_integrity_rejection('requester_update_to_trip_owner');
 CALL assert_integrity_rejection('wrong_update_stop');
 CALL assert_integrity_rejection('delete_origin_stop');
 CALL assert_integrity_rejection('retype_origin_stop');
