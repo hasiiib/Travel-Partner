@@ -286,7 +286,7 @@ def edit_trip(trip_id):
                 """
                 UPDATE connection_requests
                 SET request_status = 'cancelled', responded_at = CURRENT_TIMESTAMP
-                WHERE trip_id = %s AND request_status IN ('pending', 'accepted')
+                WHERE trip_id = %s AND request_status = 'pending'
                 """,
                 (trip_id,),
             )
@@ -332,7 +332,7 @@ def cancel_trip(trip_id):
             """
             UPDATE connection_requests
             SET request_status = 'cancelled', responded_at = CURRENT_TIMESTAMP
-            WHERE trip_id = %s AND request_status = 'pending'
+            WHERE trip_id = %s AND request_status IN ('pending', 'accepted')
             """,
             (trip_id,),
         )
