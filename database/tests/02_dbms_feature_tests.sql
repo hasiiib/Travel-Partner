@@ -91,7 +91,7 @@ BEGIN
     IF v_count <> 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'travel_app retains direct database-wide privileges';
     END IF;
-END$
+END$$
 
 DELIMITER ;
 
