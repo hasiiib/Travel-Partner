@@ -4,7 +4,7 @@
 <section class="auth-card empty-state" role="alert">
   <p class="eyebrow">TOO MANY REQUESTS</p>
   <h1 class="auth-title">Please wait a little</h1>
-  <p class="auth-intro">There have been too many attempts from this network recently. Wait before trying again.</p>
+  <p class="auth-intro">{{ message }}</p>
   <a class="primary-link" href="{{ url_for('auth.login') }}">Return to sign in</a>
 </section>
 {% endblock %}

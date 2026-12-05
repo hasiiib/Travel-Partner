@@ -65,8 +65,9 @@ def create_app(test_config=None) -> Flask:
         return response
 
     @app.errorhandler(429)
-    def rate_limit_exceeded(_error):
-        return render_template("errors/429.html"), 429
+    def rate_limit_exceeded(error):
+        message = getattr(error, "description", "Too many requests. Please wait before trying again.")
+        return render_template("errors/429.html", message=message), 429
 
     @app.get("/")
     def home():
