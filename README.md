@@ -9,7 +9,7 @@ Route-aware travel companion discovery: travelers with the same starting point c
 
 ## Run from GitHub in your browser
 
-1. Open this repository on GitHub and select branch feature/local-dbms-web-app.
+1. Open this repository on GitHub and select branch `main`.
 2. Select Code → Codespaces → Create codespace.
 3. Wait for the environment to build. Docker Compose starts Flask and MySQL; schema and seed data initialize on the first database-volume creation.
 4. Open forwarded port 5000, labelled Travel Companion Web App.
@@ -34,7 +34,7 @@ If ports 5000 or 3306 are already in use, copy .env.example to .env and change A
 ## Database initialization
 
 On the first run, MySQL automatically executes the SQL files in database/init/:
-- 01_schema.sql — initial normalized schema (8 tables).
+- 01_schema.sql — initial relational schema (8 tables).
 - 02_seed_data.sql — deterministic fictional sample data (130 activity-log rows).
 
 MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
@@ -42,6 +42,10 @@ MySQL initialization scripts run only when its data directory is empty. After in
 ## Project concept
 
 Travelers share the same starting point; final destinations do not need to be identical. A candidate destination can be an intermediate stop along another traveler's route. The academic prototype uses ordered route-stop records in MySQL and does not depend on online map/routing APIs.
+
+## Security and privacy
+
+See docs/SECURITY.md. The project uses local development credentials only. Do not commit .env files, real personal data or usable credentials. Docker Compose disables Flask debug mode by default. The app currently has baseline safeguards; authentication and database authorization are still under development.
 
 ## Cross-platform policy
 
@@ -55,10 +59,10 @@ See docs/PLATFORM_SUPPORT.md. GitHub Actions tests the Python app on Windows, ma
 - docs/LOCAL_DEVELOPMENT.md — Codespaces and downloaded-copy instructions
 - docs/PLATFORM_SUPPORT.md — OS support policy and portability rules
 - docs/ERD.md — initial ERD and normalization notes
-- docs/DBMS_REQUIREMENTS_CHECKLIST.md — assignment acceptance checklist
+- docs/DBMS_REQUIREMENTS_CHECKLIST.md — provisional assignment acceptance checklist
+- docs/SECURITY.md — security and privacy baseline
 - docs/DECISIONS.md — accepted product decisions
 - docs/PROJECT_STATUS.md — current progress
-- database/README.md — schema initialization and reset warning
 
 ## Working rules
 
