@@ -27,7 +27,7 @@ Then extract/clone the repository, open a terminal in the project folder and run
 
     docker compose up --build
 
-Open http://localhost:5000. Stop with Ctrl+C. Database connectivity can be checked at http://localhost:5000/health/db. The instructor does not need Python or MySQL installed separately. Docker is required.
+Open http://localhost:5000. Stop with Ctrl+C. Database connectivity can be checked at http://localhost:5000/health/db. Register at /auth/register or sign in at /auth/login. The instructor does not need Python or MySQL installed separately. Docker is required.
 
 If ports 5000 or 3306 are already in use, copy .env.example to .env and change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED. Compose reads .env automatically. Never commit a real .env file.
 
@@ -49,7 +49,7 @@ Travelers share the same starting point; final destinations do not need to be id
 
 ## Security and privacy
 
-See docs/SECURITY.md. The project uses local development credentials only. Do not commit .env files, real personal data or usable credentials. Docker Compose disables Flask debug mode by default. The app now checks MySQL connectivity through a restricted database role. Authentication, CSRF and per-user authorization are still under development.
+See docs/SECURITY.md. The project uses local development credentials only. Do not commit .env files, real personal data or usable credentials. Docker Compose disables Flask debug mode by default. The app supports password-hashed registration/login, CSRF-protected forms, Flask sessions and an authenticated profile page. Login rate limiting and broader per-user trip authorization remain in progress.
 
 ## Cross-platform policy
 

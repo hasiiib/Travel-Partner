@@ -1,10 +1,21 @@
 import os
 import secrets
+from datetime import timedelta
 
 import mysql.connector
 from flask import Flask, jsonify, render_template
+from flask_login import LoginManager, login_required
+from flask_wtf.csrf import CSRFProtect
 
+from .auth import auth_bp, load_user
 from .db import get_db, init_app as init_db_app
+
+csrf = CSRFProtect()
+login_manager = LoginManager()
+login_manager.login_view = "auth.login"
+login_manager.login_message = "Please sign in to continue."
+login_manager.login_message_category = "warning"
+login_manager.session_protection = "strong"
 
 
 def create_app(test_config=None) -> Flask:
@@ -14,6 +25,7 @@ def create_app(test_config=None) -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.getenv("SESSION_COOKIE_SECURE", "0") == "1",
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
         MAX_CONTENT_LENGTH=1 * 1024 * 1024,
         DB_HOST=os.getenv("DB_HOST", "127.0.0.1"),
         DB_PORT=int(os.getenv("DB_PORT", "3306")),
@@ -26,6 +38,10 @@ def create_app(test_config=None) -> Flask:
         app.config.update(test_config)
 
     init_db_app(app)
+    csrf.init_app(app)
+    login_manager.init_app(app)
+    login_manager.user_loader(load_user)
+    app.register_blueprint(auth_bp)
 
     @app.after_request
     def add_security_headers(response):
@@ -42,6 +58,11 @@ def create_app(test_config=None) -> Flask:
     @app.get("/")
     def home():
         return render_template("index.html")
+
+    @app.get("/profile")
+    @login_required
+    def profile():
+        return render_template("profile.html")
 
     @app.get("/health")
     def health():
