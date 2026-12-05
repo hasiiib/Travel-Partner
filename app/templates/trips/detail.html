@@ -14,7 +14,9 @@
     {% endfor %}
   </ol>
   {% if current_user.user_id == trip.owner_user_id and trip.trip_status in ('open', 'full') %}
-    <a class="primary-link" href="{{ url_for('trips.trip_matches', trip_id=trip.trip_id) }}">Find route matches</a>
+    {% if trip.trip_status == 'open' and trip.seats_available > 0 %}
+      <a class="primary-link" href="{{ url_for('trips.trip_matches', trip_id=trip.trip_id) }}">Find route matches</a>
+    {% endif %}
     {% if not has_accepted %}
       <a class="secondary-link" href="{{ url_for('trips.edit_trip', trip_id=trip.trip_id) }}">Edit trip details</a>
     {% else %}
