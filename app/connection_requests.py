@@ -28,6 +28,7 @@ def _has_block(cursor, first_user_id, second_user_id):
         WHERE (blocker_user_id = %s AND blocked_user_id = %s)
            OR (blocker_user_id = %s AND blocked_user_id = %s)
         LIMIT 1
+        FOR UPDATE
         """,
         (first_user_id, second_user_id, second_user_id, first_user_id),
     )
@@ -47,6 +48,11 @@ def list_requests():
                    owner.user_id AS owner_user_id, owner.full_name AS owner_name,
                    origin.city AS origin_city, destination.city AS destination_city,
                    t.departure_at, t.trip_status AS trip_status,
+                   CASE WHEN EXISTS (
+                       SELECT 1 FROM user_blocks AS b
+                       WHERE (b.blocker_user_id = cr.requester_user_id AND b.blocked_user_id = owner.user_id)
+                          OR (b.blocker_user_id = owner.user_id AND b.blocked_user_id = cr.requester_user_id)
+                   ) THEN 1 ELSE 0 END AS participants_blocked,
                    CASE WHEN cr.requester_user_id = %s THEN 'outgoing' ELSE 'incoming' END AS direction
             FROM connection_requests AS cr
             JOIN trips AS t ON t.trip_id = cr.trip_id

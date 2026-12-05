@@ -1,12 +1,13 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Current gate:** Authentication abuse controls and remaining authorization
+**Current gate:** Block management and remaining authorization
 
 ## Completed
 
 - [x] Flask/MySQL connection through the restricted application role.
 - [x] Password-hashed registration/login, Flask-Login sessions, CSRF protection and authenticated profile.
+- [x] Login POST rate limit: 5 attempts/minute/IP; registration POST rate limit: 3 attempts/hour/IP; friendly 429 page.
 - [x] MySQL 8.4 schema, deterministic fictional seed, route integrity and audit triggers.
 - [x] 17 SQL queries, 3 privacy-aware views, roles, indexes and EXPLAIN before/after scripts.
 - [x] Consolidated SQL submission passes a clean MySQL rebuild in CI.
@@ -18,13 +19,11 @@
 
 ## Current application work
 
-- [x] Login POST rate limit: 5 attempts per minute per remote IP.
-- [x] Registration POST rate limit: 3 attempts per hour per remote IP.
-- [x] HTTP 429 response and unit tests for both limits.
-- [ ] Pass rate-limit CI and merge.
-- [ ] Configure shared rate-limit storage only if/when deploying multi-worker/publicly.
-- [ ] Complete block management UI and privacy controls; matching/request checks already honor either block direction.
-- [ ] Review all trip/request state transitions and authorization boundaries.
+- [x] Block/unblock UI from trip details and a personal blocked-users page implemented.
+- [x] Blocking prevents new requests and matching; request acceptance is rechecked against blocks.
+- [ ] Pass block-management CI and merge.
+- [ ] Review all trip/request/block state transitions and authorization boundaries.
+- [ ] Complete preferences management and any remaining account privacy controls.
 
 ## Remaining submission work
 

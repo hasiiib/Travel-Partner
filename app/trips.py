@@ -171,9 +171,26 @@ def trip_detail(trip_id):
             (trip_id,),
         )
         stops = cursor.fetchall()
+        i_blocked = False
+        blocked_by_owner = False
+        if trip["owner_user_id"] != current_user.user_id:
+            cursor.execute(
+                """
+                SELECT
+                    EXISTS(SELECT 1 FROM user_blocks WHERE blocker_user_id = %s AND blocked_user_id = %s) AS i_blocked,
+                    EXISTS(SELECT 1 FROM user_blocks WHERE blocker_user_id = %s AND blocked_user_id = %s) AS blocked_by_owner
+                """,
+                (current_user.user_id, trip["owner_user_id"], trip["owner_user_id"], current_user.user_id),
+            )
+            block_state = cursor.fetchone()
+            i_blocked = bool(block_state["i_blocked"])
+            blocked_by_owner = bool(block_state["blocked_by_owner"])
     finally:
         cursor.close()
-    return render_template("trips/detail.html", trip=trip, stops=stops)
+    return render_template(
+        "trips/detail.html", trip=trip, stops=stops,
+        i_blocked=i_blocked, blocked_by_owner=blocked_by_owner,
+    )
 
 
 @trips_bp.post("/<int:trip_id>/cancel")

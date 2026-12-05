@@ -19,13 +19,32 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="danger-button" type="submit">Cancel this trip</button>
     </form>
-  {% elif trip.trip_status == 'open' and trip.seats_available > 0 %}
+  {% elif trip.trip_status == 'open' and trip.seats_available > 0 and not i_blocked and not blocked_by_owner %}
     <form method="post" action="{{ url_for('connection_requests.create_request', trip_id=trip.trip_id) }}" class="request-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="request-message">Message to the trip owner (optional)</label>
       <textarea id="request-message" name="message" maxlength="500" rows="3" placeholder="Introduce yourself or share a short note"></textarea>
       <button class="primary-link auth-submit" type="submit">Request to join</button>
     </form>
+  {% elif trip.owner_user_id != current_user.user_id and (i_blocked or blocked_by_owner) %}
+    <p class="form-hint">A connection request is unavailable for this trip.</p>
+  {% endif %}
+  {% if trip.owner_user_id != current_user.user_id %}
+    {% if i_blocked %}
+      <form method="post" action="{{ url_for('blocks.unblock_user', user_id=trip.owner_user_id) }}" class="cancel-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="trip_id" value="{{ trip.trip_id }}">
+        <button class="secondary-link button-link" type="submit">Unblock {{ trip.owner_name }}</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('blocks.block_user', user_id=trip.owner_user_id) }}" class="block-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="trip_id" value="{{ trip.trip_id }}">
+        <label for="block-reason">Block this traveler (optional note)</label>
+        <input id="block-reason" name="reason" maxlength="255" type="text" placeholder="Reason (optional)">
+        <button class="danger-button" type="submit">Block traveler</button>
+      </form>
+    {% endif %}
   {% endif %}
   <a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Back to open trips</a>
 </section>
