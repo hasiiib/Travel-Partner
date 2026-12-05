@@ -64,6 +64,33 @@ BEGIN
     IF v_count <> 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Trip manager still has direct users-table SELECT';
     END IF;
+    SELECT COUNT(*) INTO v_count
+    FROM mysql.role_edges
+    WHERE FROM_USER = 'travel_app_role'
+      AND FROM_HOST = '%'
+      AND TO_USER = 'travel_app'
+      AND TO_HOST = '%';
+    IF v_count <> 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Restricted travel_app role is not assigned';
+    END IF;
+
+    SELECT COUNT(*) INTO v_count
+    FROM mysql.db
+    WHERE User = 'travel_app'
+      AND Db = DATABASE()
+      AND (
+          Select_priv = 'Y' OR Insert_priv = 'Y' OR Update_priv = 'Y'
+          OR Delete_priv = 'Y' OR Create_priv = 'Y' OR Drop_priv = 'Y'
+          OR Grant_priv = 'Y' OR References_priv = 'Y' OR Index_priv = 'Y'
+          OR Alter_priv = 'Y' OR Create_tmp_table_priv = 'Y'
+          OR Lock_tables_priv = 'Y' OR Create_view_priv = 'Y'
+          OR Show_view_priv = 'Y' OR Create_routine_priv = 'Y'
+          OR Alter_routine_priv = 'Y' OR Execute_priv = 'Y'
+          OR Event_priv = 'Y' OR Trigger_priv = 'Y'
+      );
+    IF v_count <> 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'travel_app retains direct database-wide privileges';
+    END IF;
 END$$
 
 DELIMITER ;

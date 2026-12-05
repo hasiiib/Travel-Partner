@@ -52,7 +52,8 @@ This runs on GitHub-hosted Codespaces compute, not on the normal repository page
 - Flask binds to 0.0.0.0:5000 inside the container.
 - MySQL host inside the Compose network: db, port 3306.
 - Database name: travel_companion.
-- App account: travel_app.
+- App account: travel_app (restricted by travel_app_role).
+- Database connectivity check: http://localhost:5000/health/db.
 - Defaults are development-only and not for public deployment.
 - Copy .env.example to .env to change published ports/passwords. Do not commit .env.
 - MySQL schema and seed files are under database/init/ and run automatically only on the first empty database volume.

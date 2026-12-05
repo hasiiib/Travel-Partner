@@ -5,9 +5,9 @@ Compose MySQL executes SQL files in database/init/ only when its data volume is 
 - 01_schema.sql creates the relational schema and declarative constraints.
 - 02_seed_data.sql inserts deterministic fictional assessment data.
 - 03_integrity_triggers.sql installs trip, route-stop, request and block validation triggers.
-- Connection-request recipients are derived from the referenced trip owner; recipient IDs are not duplicated in the request table.
+- Connection-request recipients are derived from the referenced trip owner; recipient IDs are not duplicated in the request table. The Flask app connects as `travel_app` using the default `travel_app_role`.
 - 04_views.sql creates three privacy-aware views.
-- 05_roles_and_grants.sql creates readonly and trip-manager roles with least-privilege grants and a REVOKE demonstration.
+- 05_roles_and_grants.sql creates readonly, trip-manager and restricted application roles; it revokes broad bootstrap privileges from the Compose/CI `travel_app` account.
 - 06_performance_indexes.sql adds the actor/date composite activity-log index.
 - database/submission/travel_companion_submission.sql combines all six initialization scripts into one clean-run submission file.
 - The initial model contains 8 related tables.

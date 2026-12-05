@@ -2,7 +2,35 @@ import os
 import unittest
 from unittest.mock import patch
 
+import mysql.connector
+
 from app import create_app
+
+
+class FakeCursor:
+    def __init__(self):
+        self.statement = None
+        self.closed = False
+
+    def execute(self, statement):
+        self.statement = statement
+
+    def fetchone(self):
+        return (15,)
+
+    def close(self):
+        self.closed = True
+
+
+class FakeConnection:
+    def __init__(self):
+        self.fake_cursor = FakeCursor()
+
+    def cursor(self):
+        return self.fake_cursor
+
+    def close(self):
+        pass
 
 
 class AppSmokeTests(unittest.TestCase):
@@ -20,6 +48,22 @@ class AppSmokeTests(unittest.TestCase):
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["status"], "ok")
+
+    def test_database_health_executes_parameter_free_read(self):
+        connection = FakeConnection()
+        with patch("app.get_db", return_value=connection):
+            response = self.client.get("/health/db")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["database"], "connected")
+        self.assertEqual(connection.fake_cursor.statement, "SELECT COUNT(*) FROM users")
+        self.assertTrue(connection.fake_cursor.closed)
+
+    def test_database_health_does_not_leak_connection_error(self):
+        with patch("app.get_db", side_effect=mysql.connector.Error("private connection detail")):
+            response = self.client.get("/health/db")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.get_json()["status"], "unavailable")
+        self.assertNotIn(b"private connection detail", response.data)
 
     def test_security_headers_are_present(self):
         response = self.client.get("/")
