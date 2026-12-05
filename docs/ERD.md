@@ -60,13 +60,15 @@ The final report must include functional-dependency notation and any decompositi
 
 The schema and trigger layer also enforce the following rules:
 
-- A trip cannot have the same origin and destination.
-- An open trip must have at least one available seat.
+- A trip cannot have the same origin and destination; trip triggers enforce this because MySQL 8.4 does not accept the relevant cross-column check alongside its foreign-key referential actions.
+- An open trip must have at least one available seat, enforced by a declarative CHECK constraint and trip triggers.
 - A trip's origin stop must be the first ordered stop and match `trips.origin_location_id`.
 - A trip's destination stop must match `trips.destination_location_id`; only one origin and one destination stop are allowed.
 - Intermediate stops cannot repeat either endpoint.
 - A connection request cannot target the requester themselves.
 - The recipient of a connection request must own the referenced trip.
 - A user cannot block themselves.
+
+These relationship checks are enforced by BEFORE INSERT/UPDATE triggers rather than CHECK constraints on foreign-key columns.
 
 The endpoint and ownership rules are implemented in `database/init/03_integrity_triggers.sql`; negative tests are in `database/tests/01_integrity_negative_tests.sql`. The route design still requires application-level logic to ensure a complete route has both endpoints and that arrival times are chronologically sensible.

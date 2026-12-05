@@ -13,9 +13,19 @@ BEGIN
         END;
 
         CASE p_test_case
+            WHEN 'same_trip_endpoints' THEN
+                INSERT INTO trips (owner_user_id, origin_location_id, destination_location_id, departure_at, seats_available, trip_status)
+                VALUES (1, 1, 1, '2027-02-01 08:00:00', 1, 'open');
+            WHEN 'same_trip_endpoints_update' THEN
+                UPDATE trips SET destination_location_id = origin_location_id WHERE trip_id = 1;
+            WHEN 'open_trip_no_seats' THEN
+                INSERT INTO trips (owner_user_id, origin_location_id, destination_location_id, departure_at, seats_available, trip_status)
+                VALUES (1, 1, 2, '2027-02-01 08:00:00', 0, 'open');
             WHEN 'self_block' THEN
                 INSERT INTO user_blocks (blocker_user_id, blocked_user_id, reason)
                 VALUES (1, 1, 'negative integrity test');
+            WHEN 'self_block_update' THEN
+                UPDATE user_blocks SET blocked_user_id = 1 WHERE block_id = 1;
             WHEN 'wrong_request_recipient' THEN
                 INSERT INTO connection_requests (trip_id, requester_user_id, recipient_user_id, message)
                 VALUES (1, 2, 3, 'negative integrity test');
@@ -50,7 +60,11 @@ END$$
 
 DELIMITER ;
 
+CALL assert_integrity_rejection('same_trip_endpoints');
+CALL assert_integrity_rejection('same_trip_endpoints_update');
+CALL assert_integrity_rejection('open_trip_no_seats');
 CALL assert_integrity_rejection('self_block');
+CALL assert_integrity_rejection('self_block_update');
 CALL assert_integrity_rejection('wrong_request_recipient');
 CALL assert_integrity_rejection('self_request');
 CALL assert_integrity_rejection('wrong_origin_stop');
@@ -59,4 +73,4 @@ CALL assert_integrity_rejection('wrong_update_recipient');
 CALL assert_integrity_rejection('wrong_update_stop');
 
 DROP PROCEDURE assert_integrity_rejection;
-SELECT 'All 7 negative integrity tests were rejected as expected.' AS test_result;
+SELECT 'All 11 negative integrity tests were rejected as expected.' AS test_result;

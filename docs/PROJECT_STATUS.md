@@ -31,11 +31,11 @@
 
 ## Current database integrity work
 
-- [x] Add declarative checks against same-origin/destination trips and open trips with zero seats.
-- [x] Prevent self-requests and self-blocks.
+- [x] Add trip triggers for distinct endpoints and a declarative check for open trips with zero seats.
+- [x] Prevent self-requests and self-blocks with database triggers.
 - [x] Add triggers validating that route origin/destination stops match the trip endpoints.
 - [x] Add triggers requiring connection-request recipients to own the referenced trip.
-- [x] Add negative SQL tests for invalid inserts and updates.
+- [x] Add negative SQL tests for invalid inserts and updates (including trip, stop, request and block rules).
 - [ ] Verify the database-integrity branch in CI and merge it.
 
 ## Not yet verified or implemented
