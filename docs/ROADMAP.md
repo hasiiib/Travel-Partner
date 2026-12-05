@@ -1,105 +1,58 @@
-# Development Roadmap
+# Fast-Track Delivery Roadmap
 
-**Status:** Planning baseline — no implementation milestone is marked complete.  
-**Updated:** 2026-11-27
+**Mode:** ASAP, single developer  
+**Updated:** 2026-12-06  
+**Schedule:** Dependency-based; preserve all confirmed assignment requirements.
 
-This roadmap is milestone-based, not date-based. A milestone is complete only when its exit criteria are met and the project status is updated.
+## Gate 1 — Runnable environment and portability
 
-## Phase 0 — Product definition
+- [x] Flask starter and smoke tests.
+- [x] Codespaces dev-container and Docker Compose services.
+- [x] Document Windows/macOS/Linux prerequisites and identical launch command.
+- [x] Add UTF-8/LF rules, configurable ports and first-run SQL initialization.
+- [ ] Verify CI on Windows, macOS and Linux.
+- [ ] Verify MySQL clean build in CI.
+- [ ] Verify real Codespaces and physical-host Docker runs.
 
-**Status:** In progress
+## Gate 2 — ERD and 3NF design
 
-- [x] Create project repository.
-- [x] Document the initial product concept and route-aware matching direction.
-- [x] Record early constraints: no phone OTP initially, no custom domain planned, keep initial infrastructure cost low.
-- [ ] Confirm target launch area and eligible user policy.
-- [ ] Finalize the meaning of same origin and route corridor.
-- [ ] Decide travel date/time compatibility and travel modes.
-- [ ] Decide the post-match communication method.
-- [ ] Define moderation ownership, privacy policy, and community rules.
+- [x] Initial 8-table relational model and ERD.
+- [x] Primary/foreign keys, uniqueness and check constraints.
+- [ ] Finalize functional dependencies and data dictionary against the exact handout.
+- [ ] Review every relationship and referential action.
 
-**Exit criteria:** Product specification approved; unresolved questions have explicit decisions or test plans.
+## Gate 3 — Complete MySQL database
 
-## Phase 1 — Technical proof of concept
+- [x] Initial ordered schema and seed scripts.
+- [x] At least 15 rows in core entity tables and 130 activity-log rows in seed design.
+- [x] Ordered route-stop representation for destination-on-route matching.
+- [ ] Validate scripts on MySQL 8.4.
+- [ ] Add assignment-specific query, view, role, index/EXPLAIN and trigger scripts.
+- [ ] Consolidate all SQL into one final submission script.
 
-**Status:** Not started
+## Gate 4 — Working web application
 
-- [ ] Compare Flutter vs React Native (or another chosen mobile framework) using a small prototype.
-- [ ] Compare Supabase, Firebase, and self-hostable/open alternatives against authentication, database, security rules, developer effort, and free-tier limits.
-- [ ] Compare map display, geocoding, and routing providers; verify attribution, caching, commercial-use terms, quotas, and reliability.
-- [ ] Implement a small route geometry experiment for the same-origin / destination-on-route rule.
-- [ ] Test route direction, route corridor tolerance, and false positives with representative Bangladesh routes.
-- [ ] Record final technology choices in the decision log.
+- [ ] Flask/MySQL integration.
+- [ ] Authentication and profile management.
+- [ ] Create/list/update/cancel trips and manage route stops.
+- [ ] Search route-compatible companions with match explanations.
+- [ ] Send/respond to connection requests.
+- [ ] Block/report and authorization validation.
+- [ ] Integration tests.
 
-**Exit criteria:** A tested technical stack and a demonstrable matching prototype; no provider selected solely because its free tier sounds unlimited.
+## Gate 5 — DBMS evidence and submission
 
-## Phase 2 — UX and data design
+- [ ] Confirm exact assignment rubric from the original handout.
+- [ ] Implement and test every required SQL query/view/permission/index/trigger.
+- [ ] Save EXPLAIN and trigger-test evidence.
+- [ ] Generate final PDF report and screenshots.
+- [ ] Prepare 10-minute demo and viva notes.
+- [ ] Tag final submission commit.
 
-**Status:** Not started
+## Priority rules
 
-- [ ] Draw user flows and low-fidelity wireframes.
-- [ ] Define profile, trip, connection-request, block, report, and moderation data.
-- [ ] Define authorization rules and threat model.
-- [ ] Design onboarding, trip creation, match results, requests, and safety screens.
-- [ ] Define empty, loading, error, and offline states.
-
-**Exit criteria:** Reviewed screen flows, schema draft, and access-control plan.
-
-## Phase 3 — MVP implementation
-
-**Status:** Not started
-
-- [ ] Set up source repository structure, environments, linting, and basic CI.
-- [ ] Implement authentication without phone OTP.
-- [ ] Implement profile management.
-- [ ] Implement trip CRUD and location selection.
-- [ ] Integrate map display, geocoding, and route retrieval.
-- [ ] Implement route-aware matching and automated tests.
-- [ ] Implement connection requests and mutual-consent communication flow.
-- [ ] Implement block/report and basic moderation workflow.
-- [ ] Add privacy settings and account deletion.
-- [ ] Add minimal, privacy-conscious error monitoring/analytics.
-
-**Exit criteria:** End-to-end MVP works in a test environment and all critical acceptance criteria pass.
-
-## Phase 4 — Private beta and hardening
-
-**Status:** Not started
-
-- [ ] Invite a small, controlled group of testers.
-- [ ] Test real routes, matching relevance, and edge cases.
-- [ ] Test security rules and authorization boundaries.
-- [ ] Test poor network, low-end devices, and app lifecycle behavior.
-- [ ] Review abuse reports and safety feedback.
-- [ ] Measure provider usage against free-tier quotas.
-- [ ] Fix critical/high-severity issues and document known limitations.
-
-**Exit criteria:** Beta feedback reviewed; no known critical security, privacy, or safety blockers.
-
-## Phase 5 — Play Store launch preparation
-
-**Status:** Not started
-
-- [ ] Prepare app name, icon, screenshots, descriptions, and support contact.
-- [ ] Publish privacy policy and terms/community guidelines at an accessible URL.
-- [ ] Complete Play Console app content, data safety, and testing requirements.
-- [ ] Verify signing, release build, crash reporting, and backup/rollback plan.
-- [ ] Recheck third-party provider terms and projected usage costs.
-- [ ] Complete closed/open testing requirements applicable at release time.
-- [ ] Submit production release when ready.
-
-**Exit criteria:** Store submission accepted and production support process ready. Google Play developer registration/payment is tracked separately and excluded from the operating-cost estimate by project request.
-
-## Phase 6 — Post-launch
-
-**Status:** Not started
-
-- [ ] Monitor crashes, API errors, provider quotas, and support requests.
-- [ ] Review safety reports promptly.
-- [ ] Gather user feedback and prioritize fixes.
-- [ ] Reassess OTP/verification only if abuse, trust, or operational evidence justifies it.
-- [ ] Add features only after validating demand and cost.
-
-## Definition of done
-
-A task is done only when implementation, relevant tests, security/privacy review, documentation, and status updates are complete. Update this file and `PROJECT_STATUS.md` together.
+1. Confirmed assignment requirements outrank optional visual polish.
+2. Preserve same-origin / destination-along-route matching.
+3. Keep one Docker-based runtime for Windows, macOS and Linux.
+4. Do not mark an item complete until it is implemented, tested and documented.
+5. No cloud integrations, OTP, external maps or mobile app work in this phase.

@@ -1,95 +1,68 @@
-# Technical Architecture
+# Technical Architecture — GitHub-First Development
 
-**Status:** Proposed; final stack not selected  
-**Updated:** 2026-11-27
+**Status:** Active architecture  
+**Updated:** 2026-12-06
 
-## 1. Architecture goals
+## Execution modes
 
-- Deliver an Android-first mobile app with a maintainable path to other platforms.
-- Keep the MVP inexpensive without assuming free tiers are unlimited.
-- Keep privileged operations and secrets off the client.
-- Make route matching testable and provider-independent where practical.
-- Enforce privacy and authorization at the backend.
+### Browser-first: GitHub Codespaces
+GitHub stores source and documentation. Codespaces supplies a browser-based development container. Docker Compose starts a Flask web container and MySQL 8.4 database container. Port 5000 is forwarded to the browser.
 
-## 2. Proposed logical components
+This avoids installing Python/MySQL on the user's computer, but compute runs in GitHub-hosted Codespaces, not on the normal repository page or the user's physical machine.
 
-```
-Mobile application
-  ├── Authentication / profile screens
-  ├── Trip creation and management
-  ├── Map and location selection
-  ├── Match discovery and connection requests
-  └── Safety controls (block / report)
-           |
-           v
-Backend API / managed backend
-  ├── Authentication and authorization
-  ├── Profile and trip data
-  ├── Matching service
-  ├── Connection-request workflow
-  └── Moderation/report records
-           |
-           +---- Database
-           +---- Geocoding provider
-           +---- Routing provider
-           +---- Map tile/display provider
-```
+### Instructor portable mode: Docker Compose
+A downloaded ZIP/clone runs with docker compose up --build on a computer with Docker. Python and MySQL run in containers; the instructor does not separately install those runtimes. Docker itself is required.
 
-This is a logical design, not a commitment to a specific vendor or framework.
+## Component diagram
 
-## 3. Technology options to evaluate
+~~~text
+Browser
+  | port 5000
+  v
+Flask application (Python 3.12)
+  | private Compose network; DB_HOST=db
+  v
+MySQL 8.4 container
+  | named persistent volume
+  v
+travel_companion_mysql_data
+~~~
 
-| Layer | Candidates | Evaluation points |
-|---|---|---|
-| Mobile app | Flutter; React Native | Beginner learning curve, Android quality, ecosystem, build/release workflow |
-| Backend/database | Supabase; Firebase; Appwrite | Free limits, relational queries, auth, authorization, backups, operational effort |
-| Map display | OpenStreetMap-based renderer/provider | Attribution, tile usage policy, caching restrictions, production suitability |
-| Geocoding | Nominatim or a hosted provider | Public service usage policy, rate limits, commercial terms, coverage |
-| Routing | OSRM, GraphHopper, Valhalla, hosted routing APIs | Route quality, quotas, route geometry, usage terms, uptime |
-| Notifications | Firebase Cloud Messaging or platform option | Delivery reliability, token handling, privacy |
-| Monitoring | Sentry or a suitable free-tier alternative | Free quota, data retention, privacy, crash coverage |
+## Stack
 
-No public community endpoint should be treated as a free unlimited production API. For example, OpenStreetMap data is open, but individual tile/geocoding/routing services have their own usage policies and capacity limits.
+| Layer | Technology |
+|---|---|
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Backend | Python 3.12 + Flask |
+| Database | MySQL 8.4 (MySQL 8.0+ target) |
+| Container orchestration | Docker Compose |
+| Browser development | GitHub Codespaces |
+| CI | GitHub Actions |
+| Tests | Python unittest; MySQL integration tests to be added |
 
-## 4. Route-aware matching design
+## Database model direction
 
-1. Geocode the origin and destination to stable place identifiers/coordinates.
-2. Ask the selected routing engine for route geometry and route metadata.
-3. Normalize geometry into a consistent coordinate representation.
-4. For candidate trips, verify origin compatibility.
-5. Check route direction and whether the candidate destination projects onto an acceptable portion/corridor of the main route.
-6. Apply travel-date/time and travel-mode compatibility.
-7. Return a match explanation and relevant route segment.
+Expected entities: users, locations, routes, route_stops, trips, travel_preferences (if justified), connection_requests, blocks, reports and activity_logs. Final table list is decided by ERD and assignment needs.
 
-Do not use only straight-line distance to claim that a destination is along a route. The matching algorithm needs a documented corridor tolerance, route-progress rule, and tests. The initial product rule is same starting point with a destination that may be along the route; exact tolerances remain open.
+Route matching:
+1. Same origin location ID.
+2. Candidate destination occurs among ordered stops on the searcher's route.
+3. Candidate trip is active and date/time compatible.
+4. Exclude same user and blocked users.
+5. Return a clear match reason and matched stop sequence.
 
-## 5. Initial data model (draft)
+The academic version uses stored stops rather than external road routing.
 
-- **profiles**: user_id, display_name, avatar_path (optional), created_at, profile_visibility.
-- **trips**: id, owner_id, origin_place_id/label/coordinates, destination_place_id/label/coordinates, travel_datetime, travel_mode, route_geometry/reference, status, created_at, updated_at.
-- **connection_requests**: id, requester_id, recipient_id, trip_id, status, created_at, updated_at.
-- **blocks**: blocker_id, blocked_id, created_at.
-- **reports**: id, reporter_id, reported_user_id, category, description, status, created_at.
-- **messages** (only if in-app chat is selected): id, conversation_id, sender_id, body, created_at, moderation metadata as legally/operationally appropriate.
+## Configuration and safety
 
-Schema is conceptual. Final fields, indexes, retention, and row-level authorization must be designed before implementation.
+- Use environment variables for database connection.
+- Compose credentials are development-only placeholders.
+- Never use MySQL root from Flask.
+- Store password hashes only.
+- Use parameterized SQL.
+- Keep secrets out of Git.
+- Create least-privilege database users for GRANT/REVOKE demonstration.
 
-## 6. Security baseline
+## Deferred
 
-- Enforce ownership and access rules on the server/database, not only in the UI.
-- Use public/client keys only where the provider explicitly intends them to be public.
-- Never ship database service-role keys, admin tokens, or private API secrets in the mobile app.
-- Validate every trip, request, and profile mutation server-side.
-- Apply rate limits to account creation, requests, search, and reports.
-- Prevent users from contacting or viewing blocked users through alternate API paths.
-- Keep precise location private unless the user explicitly consents to sharing it.
-- Use environment-specific secrets and rotate any exposed credentials.
-- Provide a deletion and retention process.
-
-## 7. Environments and delivery
-
-Recommended environments: local development, test/staging, production. Keep separate backend projects/keys where possible. Use Git branches and pull requests for meaningful changes. Add automated tests for matching and authorization before public beta.
-
-## 8. Decisions not yet made
-
-Mobile framework, backend provider, map renderer, geocoder, routing provider, chat approach, analytics, and deployment setup remain open. See [Decision Log](DECISIONS.md).
+Mobile client, public production hosting, managed cloud database, OTP, live GPS, map tiles, external geocoding/routing, payments and push notifications.

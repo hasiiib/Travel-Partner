@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travel Companion — Local Project</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Travel<span>Companion</span></a>
+    <span class="environment">LOCAL PROJECT</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">ROUTE-AWARE TRAVEL MATCHING</p>
+      <h1>Find a companion<br><span>along your journey.</span></h1>
+      <p class="intro">A local-first travel companion project. Share a starting point, follow a route, and discover travelers whose destination is along the way.</p>
+      <div class="hero-actions">
+        <a class="primary-link" href="#project-status">Explore the project</a>
+        <span class="local-note">Powered by Flask · MySQL integration next</span>
+      </div>
+    </section>
+
+    <section class="route-panel" aria-label="Matching concept example">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">HOW MATCHING WORKS</p>
+          <h2>One route. Different destinations.</h2>
+        </div>
+        <span class="route-tag">SAMPLE ROUTE</span>
+      </div>
+      <div class="route-line">
+        <div class="stop"><span class="dot origin"></span><strong>Dhaka</strong><small>Same starting point</small></div>
+        <div class="track"><span></span></div>
+        <div class="stop matched"><span class="dot"></span><strong>Chattogram</strong><small>Companion destination</small></div>
+        <div class="track"><span></span></div>
+        <div class="stop"><span class="dot end"></span><strong>Cox's Bazar</strong><small>Trip destination</small></div>
+      </div>
+      <p class="match-note">A traveler going to Chattogram can match with someone traveling from Dhaka to Cox's Bazar because Chattogram is a stored stop along that route.</p>
+    </section>
+
+    <section class="status-grid" id="project-status">
+      <article class="status-card">
+        <span class="card-number">01</span>
+        <h3>Local web app</h3>
+        <p>Runs on your computer. No cloud hosting or external database required.</p>
+      </article>
+      <article class="status-card">
+        <span class="card-number">02</span>
+        <h3>MySQL database</h3>
+        <p>Normalized relational schema, constraints, queries, views, indexes and triggers.</p>
+      </article>
+      <article class="status-card">
+        <span class="card-number">03</span>
+        <h3>Route matching</h3>
+        <p>Find compatible trips using locally stored route stops and clear match reasons.</p>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>Travel Companion · DBMS Mini Project</span>
+      <span>Development scaffold · Features are being built incrementally</span>
+    </footer>
+  </main>
+</body>
+</html>

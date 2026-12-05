@@ -1,0 +1,75 @@
+# DBMS Assignment — Traceable Requirements Checklist
+
+**DBMS target:** MySQL 8.0+ (project container: MySQL 8.4)  
+**Source note:** Reopen and verify the exact original assignment handout before treating this inferred checklist as authoritative.  
+**Submission target:** One SQL script, PDF report and live demo (verify wording against handout).
+
+This is a provisional acceptance ledger. Checkboxes require executable artifacts and saved evidence.
+
+## A. Database design
+
+- [x] Initial ERD included in repository.
+- [x] At least 7 meaningful tables (initial schema has 8).
+- [ ] Final 3NF proof with functional dependencies and decomposition.
+- [x] Primary keys and foreign keys defined.
+- [x] NOT NULL, UNIQUE, CHECK and DEFAULT constraints used.
+- [ ] Final data dictionary.
+
+## B. Implementation and sample data
+
+- [x] Modular schema and seed SQL files created.
+- [x] Deterministic fictional seed data drafted.
+- [x] Initial seed counts: users 15, locations 15, trips 15, route stops 39, preferences 15, requests 15, blocks 15, activity logs 130.
+- [ ] Clean MySQL 8.4 execution verified in CI.
+- [ ] Consolidated single runnable SQL submission file.
+
+## C. Queries
+
+- [ ] At least 12 queries and exact required query categories confirmed against handout.
+- [ ] 4+ table joins, INNER JOIN and LEFT JOIN.
+- [ ] Subqueries including correlated and IN/EXISTS examples.
+- [ ] GROUP BY, aggregates, HAVING and ORDER BY evidence.
+- [ ] Purpose and expected output documented.
+
+## D. Views and access control
+
+- [ ] At least 3 views, including sensitive-data masking.
+- [ ] At least 2 users/roles.
+- [ ] GRANT and REVOKE executed and verified.
+
+## E. Indexing
+
+- [x] Initial query-oriented and composite indexes included.
+- [ ] Confirm at least 3 final indexes and justify them.
+- [ ] Capture EXPLAIN before and after index creation; report actual optimizer result.
+
+## F. Triggers
+
+- [ ] Confirm exact trigger count and requirements from handout.
+- [ ] Implement validation trigger using SIGNAL if required.
+- [ ] Implement audit/synchronization AFTER trigger if required.
+- [ ] Positive and negative trigger tests saved.
+
+## G. Report and demo
+
+- [ ] Problem statement, objectives, scope and assumptions.
+- [ ] ERD, data dictionary and 3NF explanation.
+- [ ] Schema, constraints and sample data summary.
+- [ ] Query outputs, views, permissions, indexes and trigger evidence.
+- [ ] App screenshots, limitations, future work, conclusion and references.
+- [ ] Final PDF, live-demo flow and viva notes.
+
+## Portability
+
+- [x] Docker Compose-based same launch command documented for Windows/macOS/Linux.
+- [x] GitHub Actions matrix configured for Windows/macOS/Linux Python tests.
+- [ ] CI results verified.
+- [ ] Physical Docker runs verified on each host OS where available.
+
+## Evidence paths
+
+- database/init/01_schema.sql
+- database/init/02_seed_data.sql
+- docs/ERD.md
+- docs/PLATFORM_SUPPORT.md
+- docs/PROJECT_STATUS.md

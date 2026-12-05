@@ -1,73 +1,70 @@
-# Travel Partner
+# Travel Companion
 
-> A route-aware travel companion matching app — helping people discover compatible travel companions whose journeys overlap.
+Route-aware travel companion discovery: travelers with the same starting point can find others whose destination lies along their planned route.
 
-**Project status:** Planning / pre-development  
-**Repository:** `hasiiib/Travel-Partner`  
-**Last planning update:** 2026-11-27
+**Current deliverable:** Fast, solo-built DBMS mini project  
+**Stack:** Python Flask + MySQL 8.4 + HTML/CSS/JavaScript  
+**Primary run mode:** GitHub Codespaces  
+**Portable demo mode:** Docker Compose on Windows, macOS and Linux
 
-## What is this?
+## Run from GitHub in your browser
 
-Travel Partner is a mobile-app concept for people who want to find other travelers with compatible journeys. The core matching idea is route-aware: users share a starting point and destination, and a potential companion may qualify when their destination lies along the same journey/route — it does **not** have to be exactly the same final destination.
+1. Open this repository on GitHub and select branch feature/local-dbms-web-app.
+2. Select Code → Codespaces → Create codespace.
+3. Wait for the environment to build. Docker Compose starts Flask and MySQL; schema and seed data initialize on the first database-volume creation.
+4. Open forwarded port 5000, labelled Travel Companion Web App.
 
-The exact matching rules, safety controls, and technology choices will be validated before implementation. This repository is the source of truth for product scope, decisions, architecture, costs, and delivery progress.
+This uses GitHub-hosted Codespaces compute. The normal GitHub file-view page does not execute Flask or MySQL. Codespaces availability and usage limits depend on your account and plan.
 
-## Current product direction
+## Run a downloaded copy (Windows / macOS / Linux)
 
-- Mobile app first; Android / Google Play is the initial launch target.
-- Route-aware travel companion discovery.
-- Matching starts with the same starting point; a destination can be a valid point along the route rather than only the identical endpoint.
-- Phone-number OTP and phone verification are **out of initial scope** to avoid early SMS costs. This must be revisited if abuse prevention or trust requirements demand it.
-- No custom domain is planned for the initial mobile-app launch.
-- Prefer free tiers and open alternatives during MVP development, while respecting provider terms, quotas, attribution, and production limits.
-- Google Play developer registration/payment is excluded from the initial operating-cost estimate, as requested.
+Install Docker first:
+- Windows 10/11: Docker Desktop (WSL 2 backend recommended).
+- macOS: Docker Desktop matching Apple Silicon or Intel.
+- Linux: Docker Engine and Docker Compose v2 plugin.
 
-## Read this first
+Then extract/clone the repository, open a terminal in the project folder and run the same command on all three systems:
 
-| Document | What it contains |
-|---|---|
-| [Product specification](docs/PRODUCT_SPEC.md) | Problem, users, features, matching flow, MVP boundaries, safety |
-| [Roadmap](docs/ROADMAP.md) | Phases, milestones, acceptance criteria, current status |
-| [Technical architecture](docs/ARCHITECTURE.md) | Proposed system design, technology evaluation, data model |
-| [Cost plan](docs/COST_PLAN_BD.md) | Bangladesh-focused launch cost assumptions and free-tier strategy |
-| [Decision log](docs/DECISIONS.md) | Confirmed decisions, assumptions, and unresolved questions |
-| [Project status](docs/PROJECT_STATUS.md) | What is done, what is not, and the next actions |
+    docker compose up --build
 
-## Repository structure
+Open http://localhost:5000. Stop with Ctrl+C. The instructor does not need Python or MySQL installed separately. Docker is required.
 
-```
-Travel-Partner/
-├── README.md
-└── docs/
-    ├── PRODUCT_SPEC.md
-    ├── ROADMAP.md
-    ├── ARCHITECTURE.md
-    ├── COST_PLAN_BD.md
-    ├── DECISIONS.md
-    └── PROJECT_STATUS.md
-```
+If ports 5000 or 3306 are already in use, copy .env.example to .env and change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED. Compose reads .env automatically. Never commit a real .env file.
 
-## How to use this repository
+## Database initialization
 
-1. Start with this README.
-2. Read the product specification before changing features.
-3. Check the decision log before changing providers or core behavior.
-4. Update the roadmap and project status whenever work is completed or scope changes.
-5. Record significant product/technical changes in the decision log with date, status, and reason.
-6. Never commit API keys, passwords, service-role keys, signing files, or personal user data.
+On the first run, MySQL automatically executes the SQL files in database/init/:
+- 01_schema.sql — initial normalized schema (8 tables).
+- 02_seed_data.sql — deterministic fictional sample data (130 activity-log rows).
 
-## Planning principles
+MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
 
-- Build a small, testable MVP before adding advanced features.
-- Keep route matching explainable and testable; do not rely on straight-line distance alone when the feature promises route overlap.
-- Design privacy and user safety into the first usable release.
-- Treat free-tier limits as constraints to monitor, not as a promise of unlimited free production hosting.
-- Do not mark a feature complete until its acceptance criteria and tests pass.
+## Project concept
 
-## Current status
+Travelers share the same starting point; final destinations do not need to be identical. A candidate destination can be an intermediate stop along another traveler's route. The academic prototype uses ordered route-stop records in MySQL and does not depend on online map/routing APIs.
 
-The repository has been organized as the planning home for the project. Product and technical details are documented as a baseline; several decisions remain explicitly open and must be validated before implementation. See [Project Status](docs/PROJECT_STATUS.md).
+## Cross-platform policy
 
-## Language
+See docs/PLATFORM_SUPPORT.md. GitHub Actions tests the Python app on Windows, macOS and Linux and tests a clean MySQL 8.4 schema build on Linux. Automated tests are not a claim of manual testing on every host/Docker Desktop version.
 
-Documentation is written in English so that future contributors can use it consistently. Product discussion can continue in Bangla or English.
+## Key documents
+
+- docs/PRODUCT_SPEC.md — scope and features
+- docs/ROADMAP.md — ASAP delivery gates
+- docs/ARCHITECTURE.md — execution and technical design
+- docs/LOCAL_DEVELOPMENT.md — Codespaces and downloaded-copy instructions
+- docs/PLATFORM_SUPPORT.md — OS support policy and portability rules
+- docs/ERD.md — initial ERD and normalization notes
+- docs/DBMS_REQUIREMENTS_CHECKLIST.md — assignment acceptance checklist
+- docs/DECISIONS.md — accepted product decisions
+- docs/PROJECT_STATUS.md — current progress
+- database/README.md — schema initialization and reset warning
+
+## Working rules
+
+- GitHub is the source of truth for source, SQL, docs and progress.
+- Codespaces is the no-local-download browser option; it is cloud compute.
+- Docker Compose is the portable downloaded-repository option.
+- MySQL is the required DBMS; no external database/API is required now.
+- Never commit secrets, real personal data or usable sample passwords.
+- Do not mark assignment requirements complete without executable artifacts and evidence.
