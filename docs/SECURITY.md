@@ -23,7 +23,7 @@
 ## Remaining security work
 
 - The default rate-limit backend is memory:// and is suitable only for this single-process local demo. It resets when the process restarts and is not shared across workers. Configure a shared Redis-compatible storage before multi-worker/public deployment.
-- Review every authorization boundary, including preferences and any future administrative actions.
+- Preferences are private to the authenticated user; review all authorization boundaries and any future administrative actions.
 - Add/maintain integration tests for blocked users, invalid transitions and concurrent seat reservation.
 - Set SESSION_COOKIE_SECURE=1 for HTTPS deployments; local HTTP development keeps it disabled.
 - Review dependency advisories and perform a final security review before any public deployment.
