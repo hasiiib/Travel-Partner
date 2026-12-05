@@ -1,0 +1,53 @@
+{% extends "auth/base.html" %}
+{% block title %}Connection requests · Travel Companion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">TRAVEL CONNECTIONS</p>
+    <h1 class="page-title">Connection requests</h1>
+    <p class="auth-intro">Track requests you've sent and respond to requests for your trips.</p>
+  </div>
+  <a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Browse trips</a>
+</section>
+{% if requests %}
+  <div class="trip-grid">
+    {% for item in requests %}
+      <article class="trip-card">
+        <p class="eyebrow">{{ item.direction|title }} request · #{{ item.request_id }}</p>
+        <h2>{{ item.origin_city }} → {{ item.destination_city }}</h2>
+        <p class="trip-owner">{% if item.direction == 'incoming' %}From {{ item.requester_name }}{% else %}To {{ item.owner_name }}{% endif %}</p>
+        <div class="trip-meta">
+          <span>{{ item.departure_at.strftime('%d %b %Y · %H:%M') }}</span>
+          <span class="status-pill">{{ item.request_status }}</span>
+          <span>{{ item.trip_status }} trip</span>
+        </div>
+        {% if item.message %}<p class="match-note">{{ item.message }}</p>{% endif %}
+        <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=item.trip_id) }}">View trip</a>
+        {% if item.request_status == 'pending' and item.direction == 'incoming' %}
+          <div class="request-actions">
+            <form method="post" action="{{ url_for('connection_requests.accept_request', request_id=item.request_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="primary-link auth-submit" type="submit">Accept and reserve seat</button>
+            </form>
+            <form method="post" action="{{ url_for('connection_requests.decline_request', request_id=item.request_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="danger-button" type="submit">Decline</button>
+            </form>
+          </div>
+        {% elif item.request_status == 'pending' and item.direction == 'outgoing' %}
+          <form method="post" action="{{ url_for('connection_requests.cancel_request', request_id=item.request_id) }}" class="cancel-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="danger-button" type="submit">Cancel request</button>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="auth-card empty-state">
+    <h2>No connection requests yet</h2>
+    <p class="auth-intro">When you request to join a trip or someone requests to join yours, it will appear here.</p>
+    <a class="primary-link" href="{{ url_for('trips.list_trips') }}">Browse open trips</a>
+  </section>
+{% endif %}
+{% endblock %}

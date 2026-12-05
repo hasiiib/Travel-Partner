@@ -4,33 +4,33 @@
 
 ## Database and environment
 
-- [x] Cross-platform Docker/CI foundation.
+- [x] Cross-platform Docker/CI foundation and Windows/macOS/Linux Python CI.
 - [x] Eight-table MySQL schema, fictional seed, constraints and ERD.
-- [x] Route validation, audit triggers and negative/positive tests.
-- [x] 17 core queries, 3 views, roles and composite indexes.
-- [x] EXPLAIN before/after artifact and consolidated SQL clean rebuild.
-- [ ] Final 3NF/rubric alignment against original handout.
+- [x] Route validation, audit triggers and positive/negative integrity tests.
+- [x] 17 core queries, 3 views, roles/grants and composite indexes.
+- [x] EXPLAIN before/after scripts and consolidated SQL clean rebuild verified in CI.
+- [ ] Final 3NF/rubric alignment against the original assignment handout.
 
 ## Application
 
-- [x] Flask/MySQL connection with restricted travel_app_role.
+- [x] Flask/MySQL connection with restricted application role.
 - [x] Registration, login, password hashing, CSRF, sessions and profile.
-- [x] Trip list/detail/create and ordered route stops (CI pending).
-- [x] Owner-only cancellation with integration test (CI pending).
-- [ ] Pass trip-management CI and merge.
-- [x] Route-aware matching page with same origin, candidate destination on the current user's route, 180-minute window and bidirectional block exclusion (CI pending).
-- [ ] Pass matching CI and merge.
-- [ ] Connection request create/respond/cancel.
-- [ ] Block-aware matching and ownership authorization tests.
-- [ ] Login rate limiting and abuse controls.
+- [x] Trip list/detail/create, ordered route stops and owner-only cancellation.
+- [x] Route-aware matching with same origin, candidate destination on the reference route, departure window, availability, active account and bidirectional block filtering.
+- [x] Connection request send/re-send, owner accept/decline and requester cancel implemented.
+- [x] Accepting a request atomically reserves one seat; trip cancellation closes pending requests.
+- [ ] Pass connection-request integration CI and merge.
+- [ ] Login/register rate limiting and account-abuse controls.
+- [ ] Block management UI and final authorization review.
+- [ ] Final responsive/accessibility and manual acceptance pass.
 
 ## Submission
 
 - [ ] Final 3NF/data dictionary and exact rubric checklist.
 - [ ] Final EXPLAIN interpretation and PDF report.
 - [ ] Screenshots, demo flow and viva notes.
-- [ ] Codespaces/physical Docker verification and final privacy/history review.
+- [ ] Codespaces/physical Docker verification and final privacy/dependency review.
 
 ## Scope rules
 
-Preserve same-origin and destination-along-route matching. Keep local-first, cross-platform. No OTP, external maps, payments, cloud DB or Android app in this DBMS phase. Mark complete only after CI and evidence pass.
+Preserve same-origin and destination-along-route matching. Keep local-first and cross-platform. No OTP, external maps, payments, cloud DB, public hosting or Android app in this DBMS phase. Mark work complete only after CI and evidence pass.

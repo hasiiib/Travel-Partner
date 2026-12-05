@@ -1,0 +1,210 @@
+import os
+import re
+import unittest
+
+from app import create_app
+from app.auth import create_user
+from app.db import get_db
+
+
+@unittest.skipUnless(os.getenv("RUN_MYSQL_INTEGRATION") == "1", "MySQL integration test is opt-in")
+class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
+    def test_requester_owner_and_trip_state_transitions(self):
+        owner_email = "ci.request.owner@example.test"
+        requester_email = "ci.request.sender@example.test"
+        other_email = "ci.request.other@example.test"
+        password = "Correct-Horse-Battery-9!"
+        app = create_app({"TESTING": True, "SECRET_KEY": "ci-request-test-secret"})
+
+        with app.app_context():
+            for name, email in (
+                ("CI Request Owner", owner_email),
+                ("CI Request Sender", requester_email),
+                ("CI Request Other", other_email),
+            ):
+                create_user(name, email, password)
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT city, location_id FROM locations WHERE city IN (%s, %s)",
+                    ("Dhaka", "Chattogram"),
+                )
+                locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
+            finally:
+                cursor.close()
+
+        def login(email):
+            client = app.test_client()
+            page = client.get("/auth/login")
+            token = re.search(rb'name="csrf_token" value="([^"]+)"', page.data).group(1).decode()
+            response = client.post(
+                "/auth/login",
+                data={"csrf_token": token, "email": email, "password": password},
+            )
+            self.assertEqual(response.status_code, 302)
+            return client
+
+        def csrf_token(client, path):
+            page = client.get(path)
+            self.assertEqual(page.status_code, 200)
+            match = re.search(rb'name="csrf_token" value="([^"]+)"', page.data)
+            self.assertIsNotNone(match, f"No CSRF form found at {path}")
+            return match.group(1).decode()
+
+        def create_trip(client, note, seats):
+            token = csrf_token(client, "/trips/new")
+            response = client.post(
+                "/trips/new",
+                data={
+                    "csrf_token": token,
+                    "origin_location_id": str(locations["Dhaka"]),
+                    "destination_location_id": str(locations["Chattogram"]),
+                    "stop_1": "",
+                    "stop_2": "",
+                    "stop_3": "",
+                    "departure_at": "2027-09-20T10:00",
+                    "seats_available": str(seats),
+                    "notes": note,
+                },
+            )
+            self.assertEqual(response.status_code, 302)
+            return int(response.headers["Location"].rsplit("/", 1)[-1])
+
+        owner = login(owner_email)
+        requester = login(requester_email)
+        other = login(other_email)
+
+        first_trip = create_trip(owner, "CI request accept flow", 2)
+        sent = requester.post(
+            f"/requests/trips/{first_trip}",
+            data={"csrf_token": csrf_token(requester, f"/trips/{first_trip}"), "message": "Hello, may I join?"},
+        )
+        self.assertEqual(sent.status_code, 302)
+
+        with app.app_context():
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT request_id, request_status FROM connection_requests WHERE trip_id = %s",
+                    (first_trip,),
+                )
+                first_request = cursor.fetchone()
+            finally:
+                cursor.close()
+        self.assertEqual(first_request["request_status"], "pending")
+
+        wrong_owner = other.post(
+            f"/requests/{first_request['request_id']}/accept",
+            data={"csrf_token": csrf_token(other, f"/trips/{first_trip}")},
+        )
+        self.assertEqual(wrong_owner.status_code, 404)
+
+        accepted = owner.post(
+            f"/requests/{first_request['request_id']}/accept",
+            data={"csrf_token": csrf_token(owner, "/requests")},
+        )
+        self.assertEqual(accepted.status_code, 302)
+
+        with app.app_context():
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT seats_available, trip_status FROM trips WHERE trip_id = %s",
+                    (first_trip,),
+                )
+                trip_after_accept = cursor.fetchone()
+                cursor.execute(
+                    "SELECT request_status, responded_at FROM connection_requests WHERE request_id = %s",
+                    (first_request["request_id"],),
+                )
+                request_after_accept = cursor.fetchone()
+            finally:
+                cursor.close()
+        self.assertEqual(trip_after_accept["seats_available"], 1)
+        self.assertEqual(trip_after_accept["trip_status"], "open")
+        self.assertEqual(request_after_accept["request_status"], "accepted")
+        self.assertIsNotNone(request_after_accept["responded_at"])
+
+        second_trip = create_trip(owner, "CI request cancel and decline flow", 1)
+        sent_again = requester.post(
+            f"/requests/trips/{second_trip}",
+            data={"csrf_token": csrf_token(requester, f"/trips/{second_trip}"), "message": ""},
+        )
+        self.assertEqual(sent_again.status_code, 302)
+        with app.app_context():
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT request_id FROM connection_requests WHERE trip_id = %s",
+                    (second_trip,),
+                )
+                second_request_id = cursor.fetchone()["request_id"]
+            finally:
+                cursor.close()
+
+        cancelled = requester.post(
+            f"/requests/{second_request_id}/cancel",
+            data={"csrf_token": csrf_token(requester, "/requests")},
+        )
+        self.assertEqual(cancelled.status_code, 302)
+        resent = requester.post(
+            f"/requests/trips/{second_trip}",
+            data={"csrf_token": csrf_token(requester, f"/trips/{second_trip}"), "message": "Trying again"},
+        )
+        self.assertEqual(resent.status_code, 302)
+        declined = owner.post(
+            f"/requests/{second_request_id}/decline",
+            data={"csrf_token": csrf_token(owner, "/requests")},
+        )
+        self.assertEqual(declined.status_code, 302)
+
+        with app.app_context():
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT request_status, message FROM connection_requests WHERE request_id = %s",
+                    (second_request_id,),
+                )
+                second_state = cursor.fetchone()
+                cursor.execute(
+                    "SELECT COUNT(*) AS total FROM activity_logs WHERE entity_type = 'connection_request' AND entity_id = %s",
+                    (second_request_id,),
+                )
+                audit_count = cursor.fetchone()["total"]
+            finally:
+                cursor.close()
+        self.assertEqual(second_state["request_status"], "declined")
+        self.assertEqual(second_state["message"], "Trying again")
+        self.assertGreaterEqual(audit_count, 4)
+
+        third_trip = create_trip(owner, "CI request trip cancellation", 1)
+        requester.post(
+            f"/requests/trips/{third_trip}",
+            data={"csrf_token": csrf_token(requester, f"/trips/{third_trip}"), "message": ""},
+        )
+        with app.app_context():
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT request_id FROM connection_requests WHERE trip_id = %s",
+                    (third_trip,),
+                )
+                third_request_id = cursor.fetchone()["request_id"]
+            finally:
+                cursor.close()
+        cancelled_trip = owner.post(
+            f"/trips/{third_trip}/cancel",
+            data={"csrf_token": csrf_token(owner, f"/trips/{third_trip}")},
+        )
+        self.assertEqual(cancelled_trip.status_code, 302)
+        with app.app_context():
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT request_status FROM connection_requests WHERE request_id = %s",
+                    (third_request_id,),
+                )
+                third_state = cursor.fetchone()["request_status"]
+            finally:
+                cursor.close()
+        self.assertEqual(third_state, "cancelled")

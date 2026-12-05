@@ -1,0 +1,240 @@
+import mysql.connector
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+
+from .db import get_db
+
+requests_bp = Blueprint("connection_requests", __name__, url_prefix="/requests")
+
+
+def _lock_trip(cursor, trip_id):
+    cursor.execute(
+        """
+        SELECT trip_id, owner_user_id, seats_available, trip_status
+        FROM trips
+        WHERE trip_id = %s
+        FOR UPDATE
+        """,
+        (trip_id,),
+    )
+    return cursor.fetchone()
+
+
+def _has_block(cursor, first_user_id, second_user_id):
+    cursor.execute(
+        """
+        SELECT 1
+        FROM user_blocks
+        WHERE (blocker_user_id = %s AND blocked_user_id = %s)
+           OR (blocker_user_id = %s AND blocked_user_id = %s)
+        LIMIT 1
+        """,
+        (first_user_id, second_user_id, second_user_id, first_user_id),
+    )
+    return cursor.fetchone() is not None
+
+
+@requests_bp.get("")
+@login_required
+def list_requests():
+    cursor = get_db().cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """
+            SELECT cr.request_id, cr.trip_id, cr.requester_user_id,
+                   cr.request_status, cr.message, cr.created_at, cr.responded_at,
+                   requester.full_name AS requester_name,
+                   owner.user_id AS owner_user_id, owner.full_name AS owner_name,
+                   origin.city AS origin_city, destination.city AS destination_city,
+                   t.departure_at, t.trip_status AS trip_status,
+                   CASE WHEN cr.requester_user_id = %s THEN 'outgoing' ELSE 'incoming' END AS direction
+            FROM connection_requests AS cr
+            JOIN trips AS t ON t.trip_id = cr.trip_id
+            JOIN users AS requester ON requester.user_id = cr.requester_user_id
+            JOIN users AS owner ON owner.user_id = t.owner_user_id
+            JOIN locations AS origin ON origin.location_id = t.origin_location_id
+            JOIN locations AS destination ON destination.location_id = t.destination_location_id
+            WHERE cr.requester_user_id = %s OR t.owner_user_id = %s
+            ORDER BY cr.created_at DESC, cr.request_id DESC
+            """,
+            (current_user.user_id, current_user.user_id, current_user.user_id),
+        )
+        requests = cursor.fetchall()
+    finally:
+        cursor.close()
+    return render_template("requests/list.html", requests=requests)
+
+
+@requests_bp.post("/trips/<int:trip_id>")
+@login_required
+def create_request(trip_id):
+    message = request.form.get("message", "").strip()
+    if len(message) > 500:
+        flash("A request message cannot exceed 500 characters.", "error")
+        return redirect(url_for("trips.trip_detail", trip_id=trip_id))
+
+    connection = get_db()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        connection.rollback()
+        connection.start_transaction()
+        trip = _lock_trip(cursor, trip_id)
+        if (
+            trip is None
+            or trip["owner_user_id"] == current_user.user_id
+            or trip["trip_status"] != "open"
+            or trip["seats_available"] < 1
+            or _has_block(cursor, current_user.user_id, trip["owner_user_id"])
+        ):
+            connection.rollback()
+            abort(404)
+
+        cursor.execute(
+            """
+            SELECT request_id, request_status
+            FROM connection_requests
+            WHERE trip_id = %s AND requester_user_id = %s
+            FOR UPDATE
+            """,
+            (trip_id, current_user.user_id),
+        )
+        existing = cursor.fetchone()
+        if existing and existing["request_status"] in ("pending", "accepted"):
+            connection.rollback()
+            abort(409)
+
+        if existing:
+            cursor.execute(
+                """
+                UPDATE connection_requests
+                SET request_status = 'pending', message = %s,
+                    created_at = CURRENT_TIMESTAMP, responded_at = NULL
+                WHERE request_id = %s
+                """,
+                (message or None, existing["request_id"]),
+            )
+        else:
+            cursor.execute(
+                """
+                INSERT INTO connection_requests (trip_id, requester_user_id, message)
+                VALUES (%s, %s, %s)
+                """,
+                (trip_id, current_user.user_id, message or None),
+            )
+        connection.commit()
+    except mysql.connector.Error as exc:
+        connection.rollback()
+        current_app.logger.warning("Connection request creation failed: %s", type(exc).__name__)
+        flash("Your request could not be sent. Please try again.", "error")
+        return redirect(url_for("trips.trip_detail", trip_id=trip_id))
+    finally:
+        cursor.close()
+
+    flash("Your connection request has been sent.", "success")
+    return redirect(url_for("connection_requests.list_requests"))
+
+
+def _change_request_status(request_id, new_status):
+    connection = get_db()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        connection.rollback()
+        connection.start_transaction()
+        cursor.execute(
+            "SELECT trip_id FROM connection_requests WHERE request_id = %s",
+            (request_id,),
+        )
+        reference = cursor.fetchone()
+        if reference is None:
+            connection.rollback()
+            abort(404)
+
+        trip = _lock_trip(cursor, reference["trip_id"])
+        cursor.execute(
+            """
+            SELECT request_id, trip_id, requester_user_id, request_status
+            FROM connection_requests
+            WHERE request_id = %s
+            FOR UPDATE
+            """,
+            (request_id,),
+        )
+        item = cursor.fetchone()
+        if item is None or item["request_status"] != "pending":
+            connection.rollback()
+            abort(404)
+
+        if new_status in ("accepted", "declined"):
+            if trip is None or trip["owner_user_id"] != current_user.user_id:
+                connection.rollback()
+                abort(404)
+            if new_status == "accepted":
+                if trip["trip_status"] != "open" or trip["seats_available"] < 1:
+                    connection.rollback()
+                    abort(409)
+                if _has_block(cursor, current_user.user_id, item["requester_user_id"]):
+                    connection.rollback()
+                    abort(404)
+                remaining = trip["seats_available"] - 1
+                cursor.execute(
+                    """
+                    UPDATE trips
+                    SET seats_available = %s,
+                        trip_status = %s
+                    WHERE trip_id = %s
+                    """,
+                    (remaining, "full" if remaining == 0 else "open", item["trip_id"]),
+                )
+        elif new_status == "cancelled":
+            if item["requester_user_id"] != current_user.user_id:
+                connection.rollback()
+                abort(404)
+        else:
+            connection.rollback()
+            abort(400)
+
+        cursor.execute(
+            """
+            UPDATE connection_requests
+            SET request_status = %s, responded_at = CURRENT_TIMESTAMP
+            WHERE request_id = %s AND request_status = 'pending'
+            """,
+            (new_status, request_id),
+        )
+        if cursor.rowcount != 1:
+            connection.rollback()
+            abort(409)
+        connection.commit()
+    except mysql.connector.Error as exc:
+        connection.rollback()
+        current_app.logger.warning("Connection request update failed: %s", type(exc).__name__)
+        flash("The request could not be updated. Please try again.", "error")
+        return redirect(url_for("connection_requests.list_requests"))
+    finally:
+        cursor.close()
+
+    messages = {
+        "accepted": "Connection request accepted. One seat has been reserved.",
+        "declined": "Connection request declined.",
+        "cancelled": "Your pending request has been cancelled.",
+    }
+    flash(messages[new_status], "success")
+    return redirect(url_for("connection_requests.list_requests"))
+
+
+@requests_bp.post("/<int:request_id>/accept")
+@login_required
+def accept_request(request_id):
+    return _change_request_status(request_id, "accepted")
+
+
+@requests_bp.post("/<int:request_id>/decline")
+@login_required
+def decline_request(request_id):
+    return _change_request_status(request_id, "declined")
+
+
+@requests_bp.post("/<int:request_id>/cancel")
+@login_required
+def cancel_request(request_id):
+    return _change_request_status(request_id, "cancelled")
