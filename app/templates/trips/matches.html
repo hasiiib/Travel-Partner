@@ -26,6 +26,12 @@
         </div>
         <p class="match-note">This destination is on your route at stop {{ match.matched_stop_order }}.</p>
         <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=match.trip_id) }}">View candidate trip</a>
+        <form method="post" action="{{ url_for('connection_requests.create_request', trip_id=match.trip_id) }}" class="request-form compact-request">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="match-message-{{ match.trip_id }}">Message (optional)</label>
+          <textarea id="match-message-{{ match.trip_id }}" name="message" maxlength="500" rows="2"></textarea>
+          <button class="primary-link auth-submit" type="submit">Request to join</button>
+        </form>
       </article>
     {% endfor %}
   </div>

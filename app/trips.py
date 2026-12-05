@@ -195,6 +195,14 @@ def cancel_trip(trip_id):
         if cursor.rowcount != 1:
             connection.rollback()
             abort(404)
+        cursor.execute(
+            """
+            UPDATE connection_requests
+            SET request_status = 'cancelled', responded_at = CURRENT_TIMESTAMP
+            WHERE trip_id = %s AND request_status = 'pending'
+            """,
+            (trip_id,),
+        )
         connection.commit()
     except mysql.connector.Error as exc:
         connection.rollback()

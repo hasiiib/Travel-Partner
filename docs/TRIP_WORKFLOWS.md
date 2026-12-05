@@ -1,21 +1,39 @@
-# Trip Management Workflow
+# Trip and Connection Workflows
 
-## Implemented
+## Trip management
 
 - Authenticated users can browse open trips and view trip details.
 - A trip owner can create a trip with a starting point, final destination and up to three ordered intermediate stops.
 - Trip and all route-stop rows are inserted in one database transaction.
 - Route locations cannot repeat; origin and destination must differ.
-- Departure must be in the future; seats must be 1–20; notes are limited to 500 characters.
+- Departure must be in the future; seats are 1–20; notes are limited to 500 characters.
 - The owner is taken from the authenticated session, never from form input.
 - Only the owner can cancel a trip. Other users receive a 404 response to avoid disclosing ownership/existence details.
+- Cancelling a trip changes its pending connection requests to cancelled in the same transaction.
 
-## Route order
+## Route matching
 
-The form has explicit stop_1, stop_2 and stop_3 fields. The backend compacts the selected stops and inserts origin first, intermediate stops in field order, and destination last. MySQL triggers validate endpoint and stop-order invariants.
+- The searching trip is the reference route.
+- Candidate trips must share its origin.
+- A candidate's final destination must occur as an intermediate or destination stop on the searching user's ordered route.
+- Both trips must be open and have available seats; candidate owners must be active and cannot be the searching user.
+- Departures must be within ±180 minutes.
+- Blocks in either direction exclude a match.
+- The page explains the matched stop; it does not calculate real roads or arbitrary geographic overlap.
+
+## Connection requests
+
+- A traveler can send a request from an open trip detail page or a route-match result.
+- The request message is optional and limited to 500 characters.
+- A traveler cannot request their own trip; full/cancelled trips and either-direction blocks are rejected.
+- The requester can cancel a pending request; only the trip owner can accept or decline it.
+- Re-sending is allowed after a prior request was declined or cancelled; accepted requests cannot be duplicated.
+- Accepting locks the trip row, verifies the request and seat availability, changes the request to accepted and reserves exactly one seat in one transaction.
+- The trip becomes full when its final available seat is reserved.
+- Request status changes are audited by MySQL triggers.
 
 ## Current limitations
 
 - Estimated arrival times are not entered yet.
 - Trip editing is not implemented; cancellation is the current lifecycle action.
-- Companion matching and connection requests are the next application gate.
+- Notifications, chat and payment are out of scope for this local DBMS phase.
