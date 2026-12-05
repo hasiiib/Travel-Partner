@@ -18,7 +18,8 @@
 - [x] Trip list/detail/create and ordered route stops (CI pending).
 - [x] Owner-only cancellation with integration test (CI pending).
 - [ ] Pass trip-management CI and merge.
-- [ ] Route-aware companion matching with same origin and destination-on-route rule.
+- [x] Route-aware matching page with same origin, candidate destination on the current user's route, 180-minute window and bidirectional block exclusion (CI pending).
+- [ ] Pass matching CI and merge.
 - [ ] Connection request create/respond/cancel.
 - [ ] Block-aware matching and ownership authorization tests.
 - [ ] Login rate limiting and abuse controls.

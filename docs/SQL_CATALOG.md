@@ -62,3 +62,8 @@ These are database roles, not application login accounts. The application must a
 ## Consolidated submission
 
 The complete clean-run SQL package is `database/submission/travel_companion_submission.sql`. It includes schema, fictional seed data, validation/audit triggers, views, roles/grants and indexes in execution order. See `docs/SUBMISSION_SQL.md` before running it.
+
+
+## Application route matching
+
+The Flask matching page follows Q01: the current user's trip is the reference route; a candidate must share its origin, and the candidate's final destination must occur as an intermediate or destination stop on the current user's ordered route. It filters non-open/full trips, inactive owners, self-matches, departures outside ±180 minutes and blocks in either direction.

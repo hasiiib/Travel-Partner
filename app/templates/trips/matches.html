@@ -1,0 +1,40 @@
+{% extends "auth/base.html" %}
+{% block title %}Route matches · Travel Companion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">ROUTE-AWARE DISCOVERY</p>
+    <h1 class="page-title">Trips along your route</h1>
+    <p class="auth-intro">Same starting point, with the other traveler's final destination on your ordered route.</p>
+  </div>
+  <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">Back to your trip</a>
+</section>
+<section class="match-explainer">
+  <strong>Your trip: {{ trip.origin_city }} → {{ trip.destination_city }}</strong>
+  <p>Matches share your starting point and depart within 180 minutes of your trip. Their final destination must appear as an intermediate or final stop on your route.</p>
+</section>
+{% if matches %}
+  <div class="trip-grid">
+    {% for match in matches %}
+      <article class="trip-card">
+        <p class="eyebrow">MATCHED AT YOUR STOP {{ match.matched_stop_order }}</p>
+        <h2>Destination: {{ match.matched_destination }}</h2>
+        <p class="trip-owner">Hosted by {{ match.candidate_name }}</p>
+        <div class="trip-meta">
+          <span>{{ match.departure_at.strftime('%d %b %Y · %H:%M') }}</span>
+          <span>{{ match.seats_available }} seat(s)</span>
+        </div>
+        <p class="match-note">This destination is on your route at stop {{ match.matched_stop_order }}.</p>
+        <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=match.trip_id) }}">View candidate trip</a>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="auth-card empty-state">
+    <h2>No route matches yet</h2>
+    <p class="auth-intro">No open trip currently meets the same-origin, destination-on-your-route and departure-window rules.</p>
+    <a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Browse all open trips</a>
+  </section>
+{% endif %}
+<p class="form-hint">Connection requests are the next feature and are not available from this page yet.</p>
+{% endblock %}
