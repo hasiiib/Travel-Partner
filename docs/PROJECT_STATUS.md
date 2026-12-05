@@ -22,14 +22,14 @@
 - [x] Updated project scope and roadmap for the DBMS web-app deliverable.
 - [x] Added initial Flask application scaffold.
 - [x] Added automated Python test workflow.
-- [ ] Verify workflow run on GitHub Actions.
+- [x] Verify workflow run on GitHub Actions (first run passed).
 - [ ] Run application locally on developer machine.
 
 ## Current implementation status
 
 | Component | Status | Evidence / next action |
 |---|---|---|
-| Flask starter app | In progress | Run locally and verify routes |
+| Flask starter app | Scaffolded; CI smoke tests pass | Run on developer machine and verify routes |
 | MySQL connection layer | Not started | Add after local MySQL setup |
 | ERD and 3NF | Not started | Week 2 |
 | Schema and constraints | Not started | Week 3 |
