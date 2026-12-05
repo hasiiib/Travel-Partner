@@ -157,7 +157,7 @@ BEGIN
     IF NEW.trip_status = 'open' AND NEW.seats_available = 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'An open trip must have at least one available seat';
     END IF;
-END$
+END$$
 
 CREATE TRIGGER trg_trips_validate_bu
 BEFORE UPDATE ON trips
@@ -169,7 +169,7 @@ BEGIN
     IF NEW.trip_status = 'open' AND NEW.seats_available = 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'An open trip must have at least one available seat';
     END IF;
-END$
+END$$
 
 CREATE TRIGGER trg_user_blocks_validate_bi
 BEFORE INSERT ON user_blocks
@@ -178,7 +178,7 @@ BEGIN
     IF NEW.blocker_user_id = NEW.blocked_user_id THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'A user cannot block themselves';
     END IF;
-END$
+END$$
 
 CREATE TRIGGER trg_user_blocks_validate_bu
 BEFORE UPDATE ON user_blocks
@@ -187,6 +187,6 @@ BEGIN
     IF NEW.blocker_user_id = NEW.blocked_user_id THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'A user cannot block themselves';
     END IF;
-END$
+END$$
 
 DELIMITER ;
