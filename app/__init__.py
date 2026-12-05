@@ -10,6 +10,7 @@ from flask_wtf.csrf import CSRFProtect
 from .auth import auth_bp, load_user
 from .connection_requests import requests_bp
 from .db import get_db, init_app as init_db_app
+from .extensions import limiter
 from .trips import trips_bp
 
 csrf = CSRFProtect()
@@ -29,6 +30,9 @@ def create_app(test_config=None) -> Flask:
         SESSION_COOKIE_SECURE=os.getenv("SESSION_COOKIE_SECURE", "0") == "1",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
         MAX_CONTENT_LENGTH=1 * 1024 * 1024,
+        RATELIMIT_ENABLED=os.getenv("RATELIMIT_ENABLED", "1") == "1",
+        RATELIMIT_STORAGE_URI=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
+        RATELIMIT_HEADERS_ENABLED=True,
         DB_HOST=os.getenv("DB_HOST", "127.0.0.1"),
         DB_PORT=int(os.getenv("DB_PORT", "3306")),
         DB_NAME=os.getenv("DB_NAME", "travel_companion"),
@@ -41,6 +45,7 @@ def create_app(test_config=None) -> Flask:
 
     init_db_app(app)
     csrf.init_app(app)
+    limiter.init_app(app)
     login_manager.init_app(app)
     login_manager.user_loader(load_user)
     app.register_blueprint(auth_bp)
@@ -58,6 +63,10 @@ def create_app(test_config=None) -> Flask:
             "frame-ancestors 'none'; object-src 'none'",
         )
         return response
+
+    @app.errorhandler(429)
+    def rate_limit_exceeded(_error):
+        return render_template("errors/429.html"), 429
 
     @app.get("/")
     def home():

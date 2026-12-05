@@ -11,6 +11,7 @@ services:
       FLASK_DEBUG: "0"
       FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:-}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-0}
+      RATELIMIT_STORAGE_URI: ${RATELIMIT_STORAGE_URI:-memory://}
       DB_HOST: db
       DB_PORT: 3306
       DB_NAME: travel_companion

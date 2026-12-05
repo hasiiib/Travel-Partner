@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Current gate:** Connection-request lifecycle verification, then abuse controls and remaining authorization
+**Current gate:** Authentication abuse controls and remaining authorization
 
 ## Completed
 
@@ -12,16 +12,17 @@
 - [x] Consolidated SQL submission passes a clean MySQL rebuild in CI.
 - [x] Trip list/detail/create, ordered route stops and owner-only cancellation.
 - [x] Route-aware matching: same origin, candidate final destination on the searching user's ordered route, ±180-minute window, available trips, active owners, self-match exclusion and bidirectional block exclusion.
-- [x] Python CI passes on Windows, macOS and Ubuntu; MySQL 8.4 integration suite passes.
+- [x] Connection request send/re-send, owner accept/decline and requester cancellation.
+- [x] Accepting a request reserves one seat atomically; trip cancellation cancels pending requests in the same transaction.
+- [x] Python CI passes on Windows, macOS and Ubuntu; MySQL 8.4 integration suite passes for authentication, trips, matching and connection requests.
 
 ## Current application work
 
-- [x] Connection request send, re-send after declined/cancelled, owner accept/decline and requester cancellation implemented.
-- [x] Accepting a request reserves one seat atomically; trip becomes full at zero seats.
-- [x] Cancelling a trip cancels all pending requests in the same transaction.
-- [x] Ownership checks, block checks, CSRF forms and activity-log trigger coverage added.
-- [ ] Pass connection-request CI and merge.
-- [ ] Login/register rate limiting and account-abuse controls.
+- [x] Login POST rate limit: 5 attempts per minute per remote IP.
+- [x] Registration POST rate limit: 3 attempts per hour per remote IP.
+- [x] HTTP 429 response and unit tests for both limits.
+- [ ] Pass rate-limit CI and merge.
+- [ ] Configure shared rate-limit storage only if/when deploying multi-worker/publicly.
 - [ ] Complete block management UI and privacy controls; matching/request checks already honor either block direction.
 - [ ] Review all trip/request state transitions and authorization boundaries.
 
