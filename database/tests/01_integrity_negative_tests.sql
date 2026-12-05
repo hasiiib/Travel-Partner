@@ -18,6 +18,8 @@ BEGIN
                 VALUES (1, 1, 1, '2027-02-01 08:00:00', 1, 'open');
             WHEN 'same_trip_endpoints_update' THEN
                 UPDATE trips SET destination_location_id = origin_location_id WHERE trip_id = 1;
+            WHEN 'trip_endpoint_change_after_stops' THEN
+                UPDATE trips SET destination_location_id = 2 WHERE trip_id = 1;
             WHEN 'open_trip_no_seats' THEN
                 INSERT INTO trips (owner_user_id, origin_location_id, destination_location_id, departure_at, seats_available, trip_status)
                 VALUES (1, 1, 2, '2027-02-01 08:00:00', 0, 'open');
@@ -39,16 +41,24 @@ BEGIN
                 INSERT INTO trip_stops (trip_id, location_id, stop_order, stop_type)
                 VALUES (1, 4, 99, 'destination');
             WHEN 'wrong_update_recipient' THEN
-                UPDATE connection_requests
-                   SET recipient_user_id = 3
-                 WHERE request_id = 1;
+                UPDATE connection_requests SET recipient_user_id = 3 WHERE request_id = 1;
             WHEN 'wrong_update_stop' THEN
-                UPDATE trip_stops
-                   SET stop_type = 'destination'
-                 WHERE trip_stop_id = 2;
+                UPDATE trip_stops SET stop_type = 'destination' WHERE trip_stop_id = 2;
+            WHEN 'delete_origin_stop' THEN
+                DELETE FROM trip_stops WHERE trip_stop_id = 1;
+            WHEN 'retype_origin_stop' THEN
+                UPDATE trip_stops SET stop_type = 'intermediate', location_id = 11, stop_order = 2
+                 WHERE trip_stop_id = 1;
+            WHEN 'intermediate_after_destination' THEN
+                INSERT INTO trip_stops (trip_id, location_id, stop_order, stop_type)
+                VALUES (1, 11, 5, 'intermediate');
+            WHEN 'destination_before_intermediate' THEN
+                INSERT INTO trip_stops (trip_id, location_id, stop_order, stop_type)
+                VALUES (1, 3, 2, 'destination');
+            WHEN 'move_intermediate_after_destination' THEN
+                UPDATE trip_stops SET stop_order = 5 WHERE trip_stop_id = 2;
             ELSE
-                SIGNAL SQLSTATE '45000'
-                    SET MESSAGE_TEXT = 'Unknown integrity test case';
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Unknown integrity test case';
         END CASE;
     END;
 
@@ -62,6 +72,7 @@ DELIMITER ;
 
 CALL assert_integrity_rejection('same_trip_endpoints');
 CALL assert_integrity_rejection('same_trip_endpoints_update');
+CALL assert_integrity_rejection('trip_endpoint_change_after_stops');
 CALL assert_integrity_rejection('open_trip_no_seats');
 CALL assert_integrity_rejection('self_block');
 CALL assert_integrity_rejection('self_block_update');
@@ -71,6 +82,11 @@ CALL assert_integrity_rejection('wrong_origin_stop');
 CALL assert_integrity_rejection('wrong_destination_stop');
 CALL assert_integrity_rejection('wrong_update_recipient');
 CALL assert_integrity_rejection('wrong_update_stop');
+CALL assert_integrity_rejection('delete_origin_stop');
+CALL assert_integrity_rejection('retype_origin_stop');
+CALL assert_integrity_rejection('intermediate_after_destination');
+CALL assert_integrity_rejection('destination_before_intermediate');
+CALL assert_integrity_rejection('move_intermediate_after_destination');
 
 DROP PROCEDURE assert_integrity_rejection;
-SELECT 'All 11 negative integrity tests were rejected as expected.' AS test_result;
+SELECT 'All 17 negative integrity tests were rejected as expected.' AS test_result;
