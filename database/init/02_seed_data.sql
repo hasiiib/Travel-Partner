@@ -68,22 +68,22 @@ INSERT IGNORE INTO travel_preferences (preference_id,user_id,travel_style,luggag
 (10,10,'social','medium','email'),(11,11,'quiet','small','in_app'),(12,12,'flexible','large','in_app'),
 (13,13,'social','medium','email'),(14,14,'quiet','large','in_app'),(15,15,'flexible','small','email');
 
-INSERT IGNORE INTO connection_requests (request_id,trip_id,requester_user_id,recipient_user_id,request_status,message,created_at) VALUES
-(1,1,2,1,'pending','I am travelling along part of your route.','2026-12-01 10:00:00'),
-(2,2,1,2,'accepted','Can we coordinate the trip?','2026-12-01 11:00:00'),
-(3,3,4,3,'declined','Looking for a travel companion.','2026-12-02 09:00:00'),
-(4,4,5,4,'pending','Would like to join your route.','2026-12-02 10:00:00'),
-(5,5,3,5,'cancelled','Plans changed.','2026-12-02 11:00:00'),
-(6,6,1,6,'pending','Are you accepting companions?','2026-12-03 08:00:00'),
-(7,7,8,7,'accepted','Interested in sharing the journey.','2026-12-03 09:00:00'),
-(8,8,9,8,'pending','Please let me know your plan.','2026-12-03 10:00:00'),
-(9,9,10,9,'declined','Can I travel with you?','2026-12-03 11:00:00'),
-(10,10,11,10,'pending','I have a similar destination.','2026-12-04 08:00:00'),
-(11,11,12,11,'accepted','Can we coordinate departure?','2026-12-04 09:00:00'),
-(12,12,13,12,'pending','I would like to connect.','2026-12-04 10:00:00'),
-(13,13,14,13,'cancelled','I cannot make this trip.','2026-12-04 11:00:00'),
-(14,14,15,14,'pending','Is there a seat available?','2026-12-05 08:00:00'),
-(15,15,1,15,'declined','Interested in joining.','2026-12-05 09:00:00');
+INSERT IGNORE INTO connection_requests (request_id,trip_id,requester_user_id,request_status,message,created_at) VALUES
+(1,1,2,'pending','I am travelling along part of your route.','2026-12-01 10:00:00'),
+(2,2,1,'accepted','Can we coordinate the trip?','2026-12-01 11:00:00'),
+(3,3,4,'declined','Looking for a travel companion.','2026-12-02 09:00:00'),
+(4,4,5,'pending','Would like to join your route.','2026-12-02 10:00:00'),
+(5,5,3,'cancelled','Plans changed.','2026-12-02 11:00:00'),
+(6,6,1,'pending','Are you accepting companions?','2026-12-03 08:00:00'),
+(7,7,8,'accepted','Interested in sharing the journey.','2026-12-03 09:00:00'),
+(8,8,9,'pending','Please let me know your plan.','2026-12-03 10:00:00'),
+(9,9,10,'declined','Can I travel with you?','2026-12-03 11:00:00'),
+(10,10,11,'pending','I have a similar destination.','2026-12-04 08:00:00'),
+(11,11,12,'accepted','Can we coordinate departure?','2026-12-04 09:00:00'),
+(12,12,13,'pending','I would like to connect.','2026-12-04 10:00:00'),
+(13,13,14,'cancelled','I cannot make this trip.','2026-12-04 11:00:00'),
+(14,14,15,'pending','Is there a seat available?','2026-12-05 08:00:00'),
+(15,15,1,'declined','Interested in joining.','2026-12-05 09:00:00');
 
 INSERT IGNORE INTO user_blocks (block_id,blocker_user_id,blocked_user_id,reason) VALUES
 (1,1,6,'Seed example'),(2,2,7,'Seed example'),(3,3,8,'Seed example'),

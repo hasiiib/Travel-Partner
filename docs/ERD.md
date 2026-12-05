@@ -1,6 +1,6 @@
 # Initial ERD and Relational Design
 
-This executable relational model preserves the route-aware product rule: two travelers share an origin, and one traveler's destination may be an intermediate stop on the other's planned route. Exact time compatibility and match ranking belong in the matching query/service layer.
+The model supports travelers with the same starting point where one traveler's destination may be a stop along another's planned route.
 
 ## Entity relationship diagram
 
@@ -14,7 +14,6 @@ erDiagram
     LOCATIONS ||--o{ TRIP_STOPS : stop
     TRIPS ||--o{ CONNECTION_REQUESTS : receives
     USERS ||--o{ CONNECTION_REQUESTS : sends
-    USERS ||--o{ CONNECTION_REQUESTS : receives
     USERS ||--o{ USER_BLOCKS : blocks
     USERS ||--o{ USER_BLOCKS : blocked
     USERS o|--o{ ACTIVITY_LOGS : performs
@@ -33,7 +32,7 @@ erDiagram
 | user_blocks | Directional block relationship |
 | activity_logs | Application event history |
 
-## Initial route-match conditions
+## Route-match conditions
 
 1. Both trips have the same origin location.
 2. The trips belong to different users.
@@ -41,30 +40,26 @@ erDiagram
 4. Both trips are open and departure dates are compatible.
 5. Neither user has blocked the other.
 
-The final query must make the host/candidate direction explicit and avoid duplicate pairs.
+## Normalization notes
 
-## 3NF notes
+- Each table has a declared primary key.
+- User attributes are stored only in users; other relations refer to user IDs.
+- Location descriptions are stored in locations; trips and route stops refer to location IDs.
+- Preferences are a one-to-one extension of users.
+- Connection requests store the trip and requester only. The recipient is derived from trips.owner_user_id through trip_id; it is not redundantly stored.
+- Route stops, blocks, requests and activity events are separate relationship/event relations.
 
-- Each table has a single-column primary key.
-- User attributes depend on user_id; email is an alternate candidate key.
-- Location attributes depend on location_id; city/region/country is also unique.
-- Trip attributes depend on trip_id; owner and endpoints are references rather than duplicated names.
-- A route position is identified by trip_id and stop_order. Unique constraints prevent duplicate order values and duplicate locations on one route.
-- Preferences are separated as a one-to-one user extension.
-- Requests, blocks and logs are separate relationship/event tables; names, emails and location names are not copied into them.
-
-The final report must include functional-dependency notation and any decomposition explanation required by the instructor's original assignment handout. This design note is not a substitute for the final report.
+See docs/DATA_DICTIONARY.md for the draft data dictionary, functional dependencies and 3NF review. Final decomposition evidence must follow the original assignment handout.
 
 ## Database integrity rules
 
-- Trip origin and destination must differ.
-- An open trip must have at least one available seat.
-- A trip's origin stop must be first and match `trips.origin_location_id`.
-- A trip's destination stop must match `trips.destination_location_id`; only one origin and one destination stop are allowed.
-- Intermediate stops must appear after the origin and before the destination, and cannot repeat either endpoint.
+- Trip origin and destination must differ; open trips must have at least one available seat.
+- A trip's origin stop must be first and match trips.origin_location_id.
+- A trip's destination stop must match trips.destination_location_id; only one origin and destination stop are allowed.
+- Intermediate stops must be after the origin and before the destination, and cannot repeat either endpoint.
 - Existing route endpoints cannot be deleted or retyped individually.
-- Trip endpoints cannot be changed after route-stop rows exist; create a new trip if endpoints must change.
-- A connection request cannot target the requester themselves; its recipient must own the referenced trip.
+- Trip endpoints cannot change after route-stop rows exist.
+- A connection requester cannot be the trip owner; the trip owner is the derived recipient.
 - A user cannot block themselves.
 
-The route and request rules are enforced by BEFORE INSERT/UPDATE triggers; endpoint deletion is guarded by a BEFORE DELETE trigger. The MySQL 8.4 CI job installs these triggers and runs negative tests. Application logic must still create a complete route atomically and ensure estimated arrival times are chronologically sensible.
+The MySQL 8.4 CI job installs validation triggers and runs negative tests. The application must still create each trip and its complete route atomically and validate chronological arrival times.

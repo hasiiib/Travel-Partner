@@ -27,8 +27,8 @@
 
 - [x] Initial 8-table relational model and ERD.
 - [x] Primary/foreign keys, uniqueness and check constraints.
-- [ ] Confirm exact original assignment handout and finalize requirements.
-- [ ] Finalize functional dependencies and data dictionary.
+- [x] Draft data dictionary and functional dependencies.
+- [ ] Confirm exact original assignment handout and finalize normalization proof.
 - [ ] Review every relationship and referential action.
 
 ## Gate 3 — Complete MySQL database
@@ -37,9 +37,9 @@
 - [x] At least 15 rows in core entity tables and 130 activity-log rows in seed design.
 - [x] Ordered route-stop representation for destination-on-route matching.
 - [x] Trip, route-stop, request and block validation triggers merged and tested in MySQL 8.4.
-- [x] Eleven negative SQL integrity tests passed in CI.
-- [x] Protect route endpoints from individual deletion/retyping and preserve stop order (implementation added; CI pending).
-- [ ] Pass CI for route-completeness hardening and merge it.
+- [x] Seventeen negative SQL integrity tests passed in CI.
+- [x] Normalize connection requests by deriving the recipient from the trip owner (implementation added; CI pending).
+- [ ] Pass CI for normalized request schema and merge it.
 - [ ] Add assignment-specific query, view, role, index/EXPLAIN and remaining trigger scripts.
 - [ ] Consolidate all SQL into one final submission script.
 

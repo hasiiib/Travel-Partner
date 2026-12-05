@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Mode:** ASAP delivery, single developer  
-**Current gate:** Database route completeness and DBMS deliverables
+**Current gate:** Data dictionary, normalization proof and DBMS deliverables
 
 ## Confirmed direction
 
@@ -27,16 +27,15 @@
 - [x] Flask secret key is environment-backed with a random local fallback; Docker debug mode is disabled by default.
 - [x] Baseline HTTP security headers, cookie settings, request-size limit and unit tests.
 - [x] Database integrity PR #5 merged after all CI jobs passed.
-- [x] MySQL validation triggers enforce distinct trip endpoints, route-stop endpoint matching, connection-request ownership, and no self-request/self-block.
-- [x] Eleven negative SQL tests passed in MySQL 8.4 CI.
+- [x] Route-completeness PR #6 merged; all 17 negative SQL tests passed in MySQL 8.4 CI.
+- [x] MySQL triggers enforce trip endpoint validity, route-stop order/completeness, connection-request ownership and no self-block.
 
-## Current database route-completeness work
+## Current database design work
 
-- [x] Protect route endpoints from individual deletion or retyping.
-- [x] Keep intermediate stops before the destination.
-- [x] Prevent trip endpoints from changing after route stops exist.
-- [x] Add negative tests for route deletion, retyping and stop ordering.
-- [ ] Verify route-completeness branch in CI and merge it.
+- [x] Remove duplicated connection-request recipient; derive recipient from trip owner.
+- [x] Draft data dictionary and functional dependencies.
+- [ ] Verify normalization changes and seed data in CI.
+- [ ] Finalize 3NF proof and dictionary against exact assignment handout.
 
 ## Not yet verified or implemented
 
@@ -44,7 +43,6 @@
 - [ ] Rewrite existing commit history to remove personal author metadata (requires explicit approval because it rewrites repository history).
 - [ ] Create/open a real Codespace and confirm automatic port forwarding.
 - [ ] Run Docker Compose manually on physical Windows, macOS and Linux hosts.
-- [ ] Finalize functional dependencies and data dictionary against the exact assignment handout.
 - [ ] Flask-MySQL connection and application workflows.
 - [ ] Authentication, password hashing, CSRF and authorization.
 - [ ] Required queries, views, roles, indexes/EXPLAIN evidence and final report.
@@ -57,9 +55,9 @@
 | Cross-platform Python CI | Passed |
 | Initial MySQL schema and seed | Passed MySQL 8.4 CI |
 | Security/privacy baseline | Merged; all CI jobs passed |
-| Database integrity baseline | Merged; all 11 negative SQL tests passed in MySQL 8.4 |
-| Route completeness | Implemented on feature branch; CI pending |
-| ERD / 3NF | Initial draft; final review pending |
+| Database integrity and route completeness | Merged; all 17 negative SQL tests passed |
+| Connection request normalization | Implemented on feature branch; CI pending |
+| ERD / 3NF | Draft functional dependencies and data dictionary added; final rubric review pending |
 | Codespaces / Docker Compose | Configured; runtime not yet physically verified |
 | Flask-MySQL integration | Pending |
 | Trips / matching / requests | Pending |
@@ -69,9 +67,9 @@
 
 ## Next actions
 
-1. Pass CI for route completeness and merge it.
+1. Pass CI for the normalized request schema and merge it.
 2. Confirm the original assignment rubric and finalize the DBMS acceptance checklist.
-3. Complete data dictionary, functional dependencies, query/view/access-control/index/trigger evidence.
+3. Complete query/view/access-control/index/trigger evidence and consolidated SQL package.
 4. Integrate Flask with MySQL and implement secure application workflows.
 
 ## Progress policy

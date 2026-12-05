@@ -177,17 +177,12 @@ BEFORE INSERT ON connection_requests
 FOR EACH ROW
 BEGIN
     DECLARE v_trip_owner BIGINT UNSIGNED;
-
-    SELECT owner_user_id INTO v_trip_owner
-      FROM trips WHERE trip_id = NEW.trip_id;
-
-    IF NEW.requester_user_id = NEW.recipient_user_id THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'A user cannot send a connection request to themselves';
+    SELECT owner_user_id INTO v_trip_owner FROM trips WHERE trip_id = NEW.trip_id;
+    IF v_trip_owner IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Referenced trip does not exist';
     END IF;
-    IF v_trip_owner IS NULL OR NEW.recipient_user_id <> v_trip_owner THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Connection request recipient must own the referenced trip';
+    IF NEW.requester_user_id = v_trip_owner THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'A trip owner cannot request to join their own trip';
     END IF;
 END$$
 
@@ -196,17 +191,12 @@ BEFORE UPDATE ON connection_requests
 FOR EACH ROW
 BEGIN
     DECLARE v_trip_owner BIGINT UNSIGNED;
-
-    SELECT owner_user_id INTO v_trip_owner
-      FROM trips WHERE trip_id = NEW.trip_id;
-
-    IF NEW.requester_user_id = NEW.recipient_user_id THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'A user cannot send a connection request to themselves';
+    SELECT owner_user_id INTO v_trip_owner FROM trips WHERE trip_id = NEW.trip_id;
+    IF v_trip_owner IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Referenced trip does not exist';
     END IF;
-    IF v_trip_owner IS NULL OR NEW.recipient_user_id <> v_trip_owner THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Connection request recipient must own the referenced trip';
+    IF NEW.requester_user_id = v_trip_owner THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'A trip owner cannot request to join their own trip';
     END IF;
 END$$
 
