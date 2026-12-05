@@ -36,6 +36,8 @@ CREATE TABLE IF NOT EXISTS trips (
  CONSTRAINT fk_trips_origin FOREIGN KEY (origin_location_id) REFERENCES locations(location_id) ON UPDATE CASCADE ON DELETE RESTRICT,
  CONSTRAINT fk_trips_destination FOREIGN KEY (destination_location_id) REFERENCES locations(location_id) ON UPDATE CASCADE ON DELETE RESTRICT,
  CONSTRAINT chk_trip_seats CHECK (seats_available <= 20),
+ CONSTRAINT chk_trip_distinct_endpoints CHECK (origin_location_id <> destination_location_id),
+ CONSTRAINT chk_open_trip_has_seat CHECK (trip_status <> 'open' OR seats_available > 0),
  INDEX idx_trips_origin_departure_status (origin_location_id,departure_at,trip_status),
  INDEX idx_trips_owner_departure (owner_user_id,departure_at)
 ) ENGINE=InnoDB;
@@ -53,6 +55,11 @@ CREATE TABLE IF NOT EXISTS trip_stops (
  CONSTRAINT uq_trip_stop_order UNIQUE (trip_id,stop_order),
  CONSTRAINT uq_trip_stop_location UNIQUE (trip_id,location_id),
  CONSTRAINT chk_trip_stop_order CHECK (stop_order >= 1),
+ CONSTRAINT chk_trip_stop_type_order CHECK (
+  (stop_type <> 'origin' OR stop_order = 1) AND
+  (stop_type <> 'intermediate' OR stop_order > 1) AND
+  (stop_type <> 'destination' OR stop_order > 1)
+ ),
  INDEX idx_trip_stops_location_trip (location_id,trip_id)
 ) ENGINE=InnoDB;
 
@@ -82,6 +89,7 @@ CREATE TABLE IF NOT EXISTS connection_requests (
  CONSTRAINT fk_requests_requester FOREIGN KEY (requester_user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
  CONSTRAINT fk_requests_recipient FOREIGN KEY (recipient_user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
  CONSTRAINT uq_trip_request_pair UNIQUE (trip_id,requester_user_id,recipient_user_id),
+ CONSTRAINT chk_request_distinct_users CHECK (requester_user_id <> recipient_user_id),
  INDEX idx_requests_recipient_status (recipient_user_id,request_status,created_at)
 ) ENGINE=InnoDB;
 
@@ -94,7 +102,8 @@ CREATE TABLE IF NOT EXISTS user_blocks (
  PRIMARY KEY (block_id),
  CONSTRAINT fk_blocks_blocker FOREIGN KEY (blocker_user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE,
  CONSTRAINT fk_blocks_blocked FOREIGN KEY (blocked_user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE,
- CONSTRAINT uq_user_block_pair UNIQUE (blocker_user_id,blocked_user_id)
+ CONSTRAINT uq_user_block_pair UNIQUE (blocker_user_id,blocked_user_id),
+ CONSTRAINT chk_block_no_self CHECK (blocker_user_id <> blocked_user_id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS activity_logs (

@@ -11,7 +11,7 @@
 - [x] Disable debug mode by default in Compose.
 - [x] Add baseline response headers, safe cookie defaults and request-size limit.
 - [x] Add unit tests for security defaults.
-- [ ] Pass CI and merge the baseline.
+- [x] Pass CI on Windows, macOS, Ubuntu and MySQL 8.4; merge to main.
 - [ ] Decide whether to rewrite historical commits containing personal author metadata.
 
 ## Gate 1 — Runnable environment and portability
@@ -36,8 +36,11 @@
 - [x] Initial ordered schema and seed scripts.
 - [x] At least 15 rows in core entity tables and 130 activity-log rows in seed design.
 - [x] Ordered route-stop representation for destination-on-route matching.
-- [ ] Validate final scripts on MySQL 8.4 after database changes.
-- [ ] Add assignment-specific query, view, role, index/EXPLAIN and trigger scripts.
+- [x] Declarative integrity constraints for trips, requests and blocks.
+- [x] BEFORE INSERT/UPDATE triggers validate route stops and request ownership.
+- [x] Negative SQL tests added for invalid inserts and updates.
+- [ ] Pass CI for the integrity changes and merge them.
+- [ ] Add assignment-specific query, view, role, index/EXPLAIN and remaining trigger scripts.
 - [ ] Consolidate all SQL into one final submission script.
 
 ## Gate 4 — Working web application
