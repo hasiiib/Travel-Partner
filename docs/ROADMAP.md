@@ -38,9 +38,10 @@
 - [x] Ordered route-stop representation for destination-on-route matching.
 - [x] Trip, route-stop, request and block validation triggers merged and tested in MySQL 8.4.
 - [x] Seventeen negative SQL integrity tests passed in CI.
-- [x] Normalize connection requests by deriving the recipient from the trip owner (implementation added; CI pending).
-- [ ] Pass CI for normalized request schema and merge it.
-- [ ] Add assignment-specific query, view, role, index/EXPLAIN and remaining trigger scripts.
+- [x] Normalize connection requests by deriving the recipient from the trip owner; schema, seed and integrity tests passed MySQL 8.4 CI.
+- [x] Draft 17 core SQL queries, 3 privacy-aware views and 2 least-privilege roles (CI pending).
+- [ ] Verify the query/view/role pack in CI and merge it.
+- [ ] Add assignment-specific index/EXPLAIN and remaining trigger evidence.
 - [ ] Consolidate all SQL into one final submission script.
 
 ## Gate 4 — Working web application

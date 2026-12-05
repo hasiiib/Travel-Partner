@@ -25,17 +25,17 @@ This is a provisional acceptance ledger. Checkboxes require executable artifacts
 
 ## C. Queries
 
-- [ ] At least 12 queries and exact required query categories confirmed against handout.
-- [ ] 4+ table joins, INNER JOIN and LEFT JOIN.
-- [ ] Subqueries including correlated and IN/EXISTS examples.
-- [ ] GROUP BY, aggregates, HAVING and ORDER BY evidence.
-- [ ] Purpose and expected output documented.
+- [x] Draft 17-query pack implemented; exact required count/categories still need confirmation against handout.
+- [x] 4+ table joins, INNER JOIN and LEFT JOIN included in the draft pack.
+- [x] Correlated, IN and EXISTS/NOT EXISTS subqueries included in the draft pack.
+- [x] GROUP BY, aggregates, HAVING and ORDER BY included in the draft pack.
+- [x] Query purposes documented in docs/SQL_CATALOG.md; sample output evidence pending.
 
 ## D. Views and access control
 
-- [ ] At least 3 views, including sensitive-data masking.
-- [ ] At least 2 users/roles.
-- [ ] GRANT and REVOKE executed and verified.
+- [x] Three privacy-aware views drafted, including active profile masking; CI verification pending.
+- [x] Two MySQL roles drafted; exact assignment requirement may specify users rather than roles.
+- [x] GRANT and REVOKE statements drafted; CI verification pending.
 
 ## E. Indexing
 
