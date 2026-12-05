@@ -78,3 +78,25 @@ This file preserves important project decisions and their reasons. New decisions
 ## Change process
 
 For each significant decision, add an ID, date, status, decision, reason, consequences and revisit trigger. Mark superseded decisions explicitly rather than deleting history.
+
+
+### D-010 — ASAP delivery instead of a fixed 12-week schedule
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Use dependency-based delivery gates and prioritize the fastest complete, tested DBMS submission. The 12-week plan is no longer the execution schedule.
+- **Reason:** The project is being completed by one student with implementation support from the assistant.
+- **Implication:** Keep all assignment requirements; reduce optional polish and avoid artificial week boundaries.
+
+### D-011 — GitHub Codespaces for browser-based execution
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Provide a Codespaces dev-container configuration with Flask and MySQL Compose services so the app can be run from the repository without installing the project stack locally.
+- **Reason:** The user wants to work from GitHub in a browser without downloading the repository.
+- **Caveat:** Codespaces uses GitHub-hosted compute; the normal GitHub repository page does not execute a Flask backend. Availability and billing depend on the user's GitHub account/plan.
+
+### D-012 — Docker Compose for instructor handoff
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Include Dockerfile and Compose configuration so a downloaded repository can start Flask and MySQL together with one command.
+- **Reason:** The instructor should not need separate Python or MySQL installation.
+- **Caveat:** Docker Desktop or Docker Engine + Compose is still required on the presentation computer.
