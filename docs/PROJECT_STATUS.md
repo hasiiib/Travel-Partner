@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Mode:** ASAP delivery, single developer  
-**Current gate:** Consolidated SQL submission and final rubric alignment
+**Current gate:** Flask/MySQL integration and secure authentication
 
 ## Confirmed direction
 
@@ -33,6 +33,7 @@
 
 - [x] Build one consolidated SQL script from schema, seed, triggers, views, roles and indexes.
 - [x] Extend CI to drop/rebuild a clean database from the consolidated script and rerun tests.
+- [x] Add restricted travel_app_role and revoke broad direct privileges from travel_app.
 - [ ] Verify consolidated-submission branch in CI and merge.
 - [ ] Confirm the original assignment handout and finalize the provisional rubric checklist.
 
@@ -41,7 +42,7 @@
 - [ ] Rewrite existing commit history to remove personal author metadata (requires explicit approval because it rewrites repository history).
 - [ ] Create/open a real Codespace and confirm automatic port forwarding.
 - [ ] Run Docker Compose manually on physical Windows, macOS and Linux hosts.
-- [ ] Flask-MySQL connection and application workflows.
+- [x] Flask/MySQL connection module and /health/db endpoint implemented; integration test pending.
 - [ ] Authentication, password hashing, CSRF and authorization.
 - [ ] Final 3NF report, EXPLAIN interpretation, PDF/demo/viva evidence.
 
@@ -57,19 +58,19 @@
 | 3 views and 2 roles | Merged; masking and grants verified in CI |
 | Audit triggers | Merged; positive and negative trigger tests passed |
 | Actor/date composite index | Merged; EXPLAIN evidence artifact generated |
-| Consolidated SQL submission | Implemented on feature branch; CI pending |
+| Consolidated SQL submission | Merged; clean rebuild CI passed |
 | ERD / data dictionary | Drafted; assignment rubric review pending |
 | Codespaces / Docker Compose | Configured; runtime not physically verified |
-| Flask-MySQL integration | Pending |
+| Flask-MySQL connection | Implemented on feature branch; CI pending |
 | Trips / matching / requests UI | Pending |
 | Final report/demo/viva | Pending |
 
 ## Next actions
 
-1. Pass CI for the consolidated SQL script and merge it.
-2. Confirm the original assignment rubric and close any remaining required items.
-3. Interpret EXPLAIN output and finish the final report/evidence package.
-4. Integrate Flask with MySQL and implement secure application workflows.
+1. Pass CI for restricted app-role connectivity and merge it.
+2. Implement secure registration/login, CSRF and authorization workflows.
+3. Confirm the original assignment rubric and finish final report/evidence.
+4. Verify Docker Compose and Codespaces on real runtimes.
 
 ## Progress policy
 

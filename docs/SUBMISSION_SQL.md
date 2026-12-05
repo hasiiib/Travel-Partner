@@ -15,7 +15,7 @@
 
 ## Run on a clean database
 
-The script is intended for a clean MySQL instance. It does not drop an existing database. Do not run it over an already initialized copy because triggers and the performance index are created without duplicate-object guards.
+The script is intended for a clean MySQL instance. It does not drop an existing database. Do not run it over an already initialized copy because triggers and the performance index are created without duplicate-object guards. The `travel_app` account must exist before the script runs; Docker Compose creates it from MYSQL_USER/MYSQL_PASSWORD.
 
 With MySQL installed on the host:
 

@@ -46,8 +46,8 @@
 
 ## Gate 4 — Working web application
 
-- [ ] Flask/MySQL integration.
-- [ ] Authentication and profile management.
+- [x] Flask/MySQL connection module, restricted app role and /health/db integration check (CI pending).
+- [ ] Authentication and profile management (next backend gate).
 - [ ] Create/list/update/cancel trips and manage route stops.
 - [ ] Search route-compatible companions with match explanations.
 - [ ] Send/respond to connection requests.

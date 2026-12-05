@@ -21,7 +21,8 @@
 
 ## Database rules for upcoming backend work
 
-- The web application must use the restricted `travel_app` account, never MySQL root.
+- The web application uses the restricted `travel_app` account with the `travel_app_role`; direct database-wide bootstrap grants are revoked. Never use MySQL root from Flask.
+- The app role can read password hashes for authentication but the backend must never expose them in responses or logs.
 - Use parameterized SQL for all user-controlled values.
 - Hash passwords with a purpose-built password hashing algorithm; never encrypt or store plaintext passwords.
 - Enforce ownership checks and authorization in server-side code, not only in the UI.
