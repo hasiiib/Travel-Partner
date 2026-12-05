@@ -1,0 +1,21 @@
+{% extends "auth/base.html" %}
+{% block title %}Edit trip · Travel Companion{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">TRIP MANAGEMENT</p>
+  <h1 class="auth-title">Edit trip details</h1>
+  <p class="auth-intro">Your route stays fixed after creation. You can update departure time, available seats and notes while no connection request has been accepted.</p>
+  <form method="post" class="auth-form preferences-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="departure-at">Departure date and time</label>
+    <input id="departure-at" name="departure_at" type="datetime-local" value="{{ trip.departure_at.strftime('%Y-%m-%dT%H:%M') }}" required>
+    <label for="seats-available">Available seats (0–20)</label>
+    <input id="seats-available" name="seats_available" type="number" min="0" max="20" value="{{ trip.seats_available }}" required>
+    <p class="form-hint">Set seats to 0 to mark the trip as full. If the departure changes or the trip becomes full, pending requests are cancelled.</p>
+    <label for="trip-notes">Trip notes (optional)</label>
+    <textarea id="trip-notes" name="notes" maxlength="500" rows="4">{{ trip.notes or '' }}</textarea>
+    <button class="primary-link auth-submit" type="submit">Save trip changes</button>
+  </form>
+  <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">Cancel editing</a>
+</section>
+{% endblock %}
