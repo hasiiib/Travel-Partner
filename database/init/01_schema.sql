@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS trips (
  CONSTRAINT fk_trips_origin FOREIGN KEY (origin_location_id) REFERENCES locations(location_id) ON UPDATE CASCADE ON DELETE RESTRICT,
  CONSTRAINT fk_trips_destination FOREIGN KEY (destination_location_id) REFERENCES locations(location_id) ON UPDATE CASCADE ON DELETE RESTRICT,
  CONSTRAINT chk_trip_seats CHECK (seats_available <= 20),
+ CONSTRAINT chk_open_trip_has_seat CHECK (trip_status <> 'open' OR seats_available > 0),
  INDEX idx_trips_origin_departure_status (origin_location_id,departure_at,trip_status),
  INDEX idx_trips_owner_departure (owner_user_id,departure_at)
 ) ENGINE=InnoDB;
@@ -53,6 +54,11 @@ CREATE TABLE IF NOT EXISTS trip_stops (
  CONSTRAINT uq_trip_stop_order UNIQUE (trip_id,stop_order),
  CONSTRAINT uq_trip_stop_location UNIQUE (trip_id,location_id),
  CONSTRAINT chk_trip_stop_order CHECK (stop_order >= 1),
+ CONSTRAINT chk_trip_stop_type_order CHECK (
+  (stop_type <> 'origin' OR stop_order = 1) AND
+  (stop_type <> 'intermediate' OR stop_order > 1) AND
+  (stop_type <> 'destination' OR stop_order > 1)
+ ),
  INDEX idx_trip_stops_location_trip (location_id,trip_id)
 ) ENGINE=InnoDB;
 
