@@ -1,71 +1,50 @@
 # Fast-Track Delivery Roadmap
 
-**Mode:** ASAP, single developer  
-**Updated:** 2026-12-06  
-**Schedule:** Dependency-based; preserve all confirmed assignment requirements.
+**Mode:** ASAP, single developer · **Updated:** 2026-12-06
 
-## Gate 0 — Privacy and security baseline
+## Gate 0 — Security and environment
 
-- [x] Review Git ignore and Docker build exclusions for local secrets.
-- [x] Move Flask secret key out of source code.
-- [x] Disable debug mode by default in Compose.
-- [x] Add baseline response headers, safe cookie defaults and request-size limit.
-- [x] Add unit tests for security defaults.
-- [x] Pass CI on Windows, macOS, Ubuntu and MySQL 8.4; merge to main.
-- [ ] Decide whether to rewrite historical commits containing personal author metadata.
+- [x] Cross-platform Docker/CI foundation.
+- [x] Environment-backed Flask secret and secure response defaults.
+- [x] Restricted MySQL application role.
+- [x] Request-scoped Flask/MySQL connection verified in CI.
+- [x] Password-hashed registration/login and CSRF-protected forms (CI pending).
+- [ ] Add login rate limiting and abuse controls.
+- [ ] Verify real Codespaces and physical Docker runs.
 
-## Gate 1 — Runnable environment and portability
+## Gate 1 — Database and DBMS evidence
 
-- [x] Flask starter and smoke tests.
-- [x] Codespaces dev-container and Docker Compose services.
-- [x] Document Windows/macOS/Linux prerequisites and identical launch command.
-- [x] Add UTF-8/LF rules, configurable ports and first-run SQL initialization.
-- [x] Foundation CI passed on Windows, macOS and Linux; clean MySQL build passed.
-- [ ] Verify real Codespaces and physical-host Docker runs.
+- [x] Eight-table schema, fictional seed data and ERD.
+- [x] Ordered route stops and route integrity triggers.
+- [x] 17 negative SQL integrity tests.
+- [x] 17 core queries, 3 views and 2 academic roles.
+- [x] Request audit triggers and composite index; EXPLAIN artifact captured.
+- [x] Consolidated SQL script passes clean MySQL 8.4 rebuild.
+- [ ] Confirm exact assignment handout and finalize 3NF/report requirements.
 
-## Gate 2 — ERD and 3NF design
+## Gate 2 — Core application
 
-- [x] Initial 8-table relational model and ERD.
-- [x] Primary/foreign keys, uniqueness and check constraints.
-- [x] Draft data dictionary and functional dependencies.
-- [ ] Confirm exact original assignment handout and finalize normalization proof.
-- [ ] Review every relationship and referential action.
+- [x] Account registration/login/session/logout/profile implemented (CI pending).
+- [x] CSRF protection on POST forms.
+- [ ] Pass end-to-end authentication CI and merge.
+- [ ] Per-user authorization for every protected operation.
+- [ ] Create, list, update and cancel trips.
+- [ ] Manage ordered route stops.
+- [ ] Route-aware companion search with explainable match reasons.
+- [ ] Send/respond/cancel connection requests.
+- [ ] Block users and prevent blocked matches.
+- [ ] Integration and security tests.
 
-## Gate 3 — Complete MySQL database
+## Gate 3 — Submission
 
-- [x] Initial ordered schema and seed scripts.
-- [x] At least 15 rows in core entity tables and 130 activity-log rows in seed design.
-- [x] Ordered route-stop representation for destination-on-route matching.
-- [x] Trip, route-stop, request and block validation triggers merged and tested.
-- [x] Seventeen negative SQL integrity tests passed in MySQL 8.4 CI.
-- [x] Connection-request recipient normalized and derived from trip owner.
-- [x] Seventeen core SQL queries, three privacy-aware views and two least-privilege roles merged and CI-verified.
-- [x] Add request audit triggers and actor/date composite index; positive tests and EXPLAIN artifact passed MySQL 8.4 CI.
-- [ ] Confirm assignment-specific query/view/role/index/trigger expectations.
-- [x] Consolidated SQL submission script created; clean rebuild CI pending.
+- [ ] Final 3NF proof and data dictionary against handout.
+- [ ] Final EXPLAIN interpretation and SQL evidence.
+- [ ] PDF report, screenshots, demo flow and viva notes.
+- [ ] Final repository privacy/history review and release tag.
 
-## Gate 4 — Working web application
+## Scope rules
 
-- [x] Flask/MySQL connection module, restricted app role and /health/db integration check (CI pending).
-- [ ] Authentication and profile management (next backend gate).
-- [ ] Create/list/update/cancel trips and manage route stops.
-- [ ] Search route-compatible companions with match explanations.
-- [ ] Send/respond to connection requests.
-- [ ] Block/report and authorization validation.
-- [ ] Integration tests.
-
-## Gate 5 — DBMS evidence and submission
-
-- [ ] Interpret EXPLAIN before/after evidence and justify indexes.
-- [ ] Finalize 3NF proof and data dictionary against handout.
-- [ ] Generate final PDF report and screenshots.
-- [ ] Prepare demo and viva notes.
-- [ ] Tag final submission commit.
-
-## Priority rules
-
-1. Confirmed assignment requirements outrank optional visual polish.
-2. Preserve same-origin / destination-along-route matching.
-3. Keep one Docker-based runtime for Windows, macOS and Linux.
-4. Do not mark an item complete until it is implemented, tested and documented.
-5. No cloud integrations, OTP, external maps or mobile app work in this phase.
+- Preserve same-origin and destination-along-route matching.
+- Keep the project local-first and cross-platform.
+- No OTP, external maps, payments, cloud DB or Android app in this DBMS phase.
+- Do not mark a feature complete until tests and evidence pass.
