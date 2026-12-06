@@ -39,7 +39,7 @@
 - [x] Add a bounded Dhaka-area OSM extract script with ODbL attribution, data timestamp and checksum.
 - [x] Implement local Nominatim, OSRM and TileServer GL adapters/services; target-hardware resource measurement remains pending.
 - [x] Add backward-compatible trip-route geometry and geocoded-location migrations for existing databases; canonical place IDs and coordinates are stored.
-- [x] Implement Geoapify geocoding/routing adapter and ordered route calculation; caching and offline adapter remain pending.
+- [x] Implement Geoapify geocoding/routing adapter and ordered route calculation; caching remains pending and the local Nominatim/OSRM adapter is implemented.
 - [x] Integrate persisted hosted GeoJSON with symmetric destination-on-route matching in live trip search; return match direction and route offset.
 - [ ] Test Natun Bazar → Badda against Natun Bazar → Rampura, including a route that bypasses Badda.
 - [ ] Add Dhaka road edge-case tests: river crossings, parallel roads, one-way roads, route direction and corridor threshold.
