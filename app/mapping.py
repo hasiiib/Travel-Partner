@@ -4,6 +4,7 @@ from flask import Blueprint, current_app, jsonify, request
 from flask_login import login_required
 
 from .db import get_db
+from .dhaka_scope import is_dhaka_point
 from .extensions import limiter
 from .mapping_service import (
     MappingProviderError,
@@ -41,21 +42,21 @@ def create_location():
         if query:
             results = geocode_address(query, limit=1)
             if not results:
-                return jsonify({"error": "No matching Bangladesh place was found."}), 404
+                return jsonify({"error": "No matching Dhaka place was found."}), 404
             place = results[0]
         else:
             place = reverse_geocode(payload.get("lat"), payload.get("lon"))
 
         country = place.get("country") or "Bangladesh"
         if country.strip().lower() not in {"bangladesh", "বাংলাদেশ"}:
-            return jsonify({"error": "Only Bangladesh locations are supported in this release."}), 400
+            return jsonify({"error": "Only Dhaka locations are supported in this release."}), 400
 
         label = " ".join(str(place.get("label") or "").split())
         if not label:
             return jsonify({"error": "The selected place has no readable address."}), 400
         latitude, longitude = float(place["lat"]), float(place["lon"])
-        if not (20.5 <= latitude <= 26.7 and 88.0 <= longitude <= 92.8):
-            return jsonify({"error": "Choose a place inside Bangladesh."}), 400
+        if not is_dhaka_point(latitude, longitude):
+            return jsonify({"error": "Choose a place inside the Dhaka service area."}), 400
         place_id = str(place.get("place_id") or f"coord:{latitude:.6f}:{longitude:.6f}")[:128]
         city = str(place.get("city") or label)[:100]
 
@@ -104,8 +105,14 @@ def route():
     payload = request.get_json(silent=True) or {}
     if not isinstance(payload, dict):
         return jsonify({"error": "Send a JSON object containing route waypoints."}), 400
+    waypoints = payload.get("waypoints")
+    if not isinstance(waypoints, list) or len(waypoints) < 2:
+        return jsonify({"error": "Choose at least two Dhaka route points."}), 400
     try:
-        result = route_geojson(payload.get("waypoints"), payload.get("mode", "drive"))
+        for point in waypoints:
+            if not isinstance(point, dict) or not is_dhaka_point(point.get("lat"), point.get("lon")):
+                return jsonify({"error": "Every route point must be inside the Dhaka service area."}), 400
+        result = route_geojson(waypoints, payload.get("mode", "drive"))
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except MappingProviderError as exc:
