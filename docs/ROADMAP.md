@@ -33,8 +33,8 @@
 - [x] Selected Geoapify as the primary online demo provider for tiles, geocoding and routing; Dhaka quality/latency acceptance remains pending.
 - [x] Documented symmetric matching: with the same origin, either destination can qualify when it lies along the other traveler's directed road route.
 - [x] Added and cross-platform tested a pure-Python directed polyline projection helper with symmetric same-origin checks; it is a geometry foundation, not yet connected to trip search or routing providers.
-- [ ] Prototype Geoapify Dhaka geocoding, route geometry and map tiles; verify coverage, current free quota, credit cost, attribution, privacy and rate limits.
-- [ ] Compare an alternative hosted provider and select the online default only after tests.
+- [ ] Integrate Geoapify Dhaka geocoding, route geometry and raster map tiles; verify coverage, current free quota/credit cost, attribution, privacy, rate limits and latency.
+- [ ] Keep a documented provider replacement path; compare an alternative only if Geoapify fails acceptance tests.
 - [ ] Confirm Dhaka offline extract boundary/buffer and developer machine Docker memory/disk budget.
 - [ ] Build Dhaka-area OSM extract and verify OSM/ODbL attribution and data-refresh process.
 - [ ] Prototype local Nominatim, OSRM and map-tile serving; record resource usage.
