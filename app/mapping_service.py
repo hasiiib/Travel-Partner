@@ -71,7 +71,7 @@ def _normalize_nominatim_result(item):
         return None
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         return None
-    if not (20.5 <= lat <= 26.7 and 88.0 <= lon <= 92.8):
+    if not is_dhaka_point(lat, lon):
         return None
     country = address.get("country") or "Bangladesh"
     if str(country).strip().lower() not in {"bangladesh", "বাংলাদেশ"}:
@@ -149,7 +149,7 @@ def reverse_geocode(latitude, longitude):
             normalized = normalize(item)
             if normalized:
                 return normalized
-    raise MappingProviderError("No Bangladesh address was found at that map point.")
+    raise MappingProviderError("No Dhaka address was found at that map point.")
 
 
 def route_geojson(waypoints, mode="drive"):
@@ -170,7 +170,7 @@ def route_geojson(waypoints, mode="drive"):
             raise ValueError("Route coordinates must be valid numbers.")
         if not math.isfinite(lat) or not math.isfinite(lon):
             raise ValueError("Route coordinates must be finite numbers.")
-        if not (20.5 <= lat <= 26.7 and 88.0 <= lon <= 92.8):
+        if not is_dhaka_point(lat, lon):
             raise ValueError("All route points must be inside Bangladesh.")
         normalized.append((lat, lon))
 
