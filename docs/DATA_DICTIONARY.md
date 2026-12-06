@@ -134,6 +134,7 @@ Indexes: `(created_at, event_type)`, `(entity_type, entity_id)`.
 - connection_requests: `request_id → trip_id, requester_user_id, request_status, message, created_at, responded_at`; also `(trip_id, requester_user_id) → request_status, message, created_at, responded_at`.
 - user_blocks: `block_id → blocker_user_id, blocked_user_id, reason, created_at`; also `(blocker_user_id, blocked_user_id) → reason, created_at`.
 - activity_logs: `log_id → actor_user_id, event_type, entity_type, entity_id, details, created_at`.
+- trip_route_geometry: `trip_id → provider, profile, geometry_json, distance_m, duration_s, calculated_at`; trip_id is the one-to-one key and foreign key to trips.
 
 ## 3NF review (draft)
 
@@ -144,7 +145,5 @@ Indexes: `(created_at, event_type)`, `(entity_type, entity_id)`.
 - Connection-request recipient identity is derived from the trip owner rather than duplicated in connection_requests.
 - Route stops, blocks, requests and activity events are separate relationship/event relations.
 - No non-key descriptive attribute is intentionally used to determine another non-key descriptive attribute within its table.
-
-- trip_route_geometry: `trip_id → provider, profile, geometry_json, distance_m, duration_s, calculated_at`; trip_id is the one-to-one key and foreign key to trips.
 
 The final submission must include any decomposition/table-by-table proof specifically requested by the instructor's original handout.
