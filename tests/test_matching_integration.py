@@ -31,6 +31,7 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
                     ("CI Match Badda", 23.7800, 90.4300),
                     ("CI Match Rampura", 23.7600, 90.4200),
                     ("CI Match Gulshan", 23.7900, 90.4100),
+                    ("CI Match Tejgaon", 23.7700, 90.3900),
                 ]
                 for city, lat, lon in test_places:
                     cursor.execute(
@@ -41,8 +42,8 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
                         (city, city + ", Dhaka, Bangladesh", lat, lon, "ci-match-" + city.lower().replace(" ","-")),
                     )
                 cursor.execute(
-                    "SELECT city, location_id FROM locations WHERE city IN (%s,%s,%s,%s)",
-                    ("CI Match Dhaka", "CI Match Badda", "CI Match Rampura", "CI Match Gulshan"),
+                    "SELECT city, location_id FROM locations WHERE city IN (%s,%s,%s,%s,%s)",
+                    ("CI Match Dhaka", "CI Match Badda", "CI Match Rampura", "CI Match Gulshan", "CI Match Tejgaon"),
                 )
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
                 cursor.execute("SELECT user_id, email FROM users WHERE email IN (%s, %s)", (owner_email, candidate_email))
@@ -109,6 +110,12 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
                 locations["CI Match Rampura"],
                 "2027-08-20T10:30",
             )
+            bypass_trip_id = create_trip(
+                candidate_client,
+                locations["CI Match Dhaka"],
+                locations["CI Match Tejgaon"],
+                "2027-08-20T10:45",
+            )
 
         app.config["MAP_PROVIDER"] = "local"
         with patch("app.trips.route_geojson", side_effect=fake_route):
@@ -147,6 +154,12 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
         self.assertIn(b'class="route-map trip-map"', detail.data)
         self.assertIn(b'data-route-geometry=', detail.data)
         self.assertIn(f"/trips/{candidate_trip_id}".encode(), results.data)
+        self.assertNotIn(f"/trips/{bypass_trip_id}".encode(), results.data)
+
+        browse = owner_client.get("/trips")
+        self.assertEqual(browse.status_code, 200)
+        self.assertIn(f"/trips/{candidate_trip_id}".encode(), browse.data)
+        self.assertNotIn(f"/trips/{bypass_trip_id}".encode(), browse.data)
 
         denied = candidate_client.get(matches_url)
         self.assertEqual(denied.status_code, 404)
