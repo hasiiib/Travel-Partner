@@ -6,9 +6,7 @@
   <p class="eyebrow">PLAN YOUR JOURNEY</p>
   <h1 class="auth-title">Create a trip</h1>
   <p class="auth-intro">Choose a starting point, final destination and up to three ordered intermediate stops. Preview the actual road route before saving.</p>
-  {% if not locations %}
-    <p class="flash flash-warning">No locations are available. Seed the database before creating a trip.</p>
-  {% else %}
+  {% if not locations %}<p class="form-hint">No saved Dhaka places yet. Search a place or select a point on the map to add your pickup and drop-off.</p>{% endif %}
   <form method="post" class="auth-form trip-form" id="trip-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="origin_location_id">Starting point</label>
@@ -94,7 +92,6 @@
     <p class="form-hint">Stops are saved in the order shown. A location cannot be repeated in one route. The map preview uses saved locations and any custom addresses or map points you add.</p>
     <button class="primary-link auth-submit" type="submit">Save trip and route</button>
   </form>
-  {% endif %}
 </section>
 {% endblock %}
 {% block scripts %}
