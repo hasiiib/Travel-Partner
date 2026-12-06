@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Current gate:** Trip-edit verification and remaining authorization review  
-**Mapping status:** Geoapify backend, Leaflet preview, route persistence and symmetric live geometry matching implemented; arbitrary address selection, Dhaka acceptance and offline services pending
+**Mapping status:** Geoapify backend, Leaflet preview, canonical address/map-point selection, route persistence and symmetric live geometry matching implemented; Dhaka acceptance and offline services pending
 
 ## Completed
 
@@ -32,7 +32,7 @@
 
 - [x] Dhaka is the initial geographic scope.
 - [x] Users choose readable saved locations; map geocoding and route coordinates stay internal.
-- [ ] Allow arbitrary address search and map-point selection with canonical location persistence.
+- [x] Allow Bangladesh address search and map-point selection with canonical location persistence.
 - [x] Hybrid direction documented: optional hosted APIs behind adapters plus local offline OSM/Nominatim/OSRM/Planetiler/TileServer GL.
 - [x] Geoapify identified as the first hosted prototype candidate; current free quota, Dhaka coverage, attribution, privacy and terms still require verification.
 - [x] Matching is symmetric: with the same origin, either destination may be a point along the other traveler's directed road route. Natun Bazar → Badda can match Natun Bazar → Rampura only if that selected road route passes through/near Badda.
