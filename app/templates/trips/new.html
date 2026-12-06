@@ -15,7 +15,7 @@
     <select id="origin_location_id" name="origin_location_id" class="route-location" required>
       <option value="">Choose starting point</option>
       {% for location in locations %}
-        <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('origin_location_id') == location.location_id|string %}selected{% endif %}>{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
+        <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('origin_location_id') == location.location_id|string %}selected{% endif %}>{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
       {% endfor %}
     </select>
     {% for stop_number in (1, 2, 3) %}
@@ -23,7 +23,7 @@
       <select id="stop_{{ stop_number }}" name="stop_{{ stop_number }}" class="route-location">
         <option value="">No stop</option>
         {% for location in locations %}
-          <option value="{{ location.location_id }}" {% if request.form.get('stop_' ~ stop_number|string) == location.location_id|string %}selected{% endif %}>{{ location.city }}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}</option>
+          <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('stop_' ~ stop_number|string) == location.location_id|string %}selected{% endif %}>{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
         {% endfor %}
       </select>
     {% endfor %}
@@ -31,7 +31,7 @@
     <select id="destination_location_id" name="destination_location_id" class="route-location" required>
       <option value="">Choose final destination</option>
       {% for location in locations %}
-        <option value="{{ location.location_id }}" {% if request.form.get('destination_location_id') == location.location_id|string %}selected{% endif %}>{{ location.city }}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}</option>
+        <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('destination_location_id') == location.location_id|string %}selected{% endif %}>{{ location.city }}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}</option>
       {% endfor %}
     </select>
 
