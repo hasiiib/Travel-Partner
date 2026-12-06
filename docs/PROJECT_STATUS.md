@@ -1,7 +1,8 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Current gate:** Trip-edit verification and remaining authorization review
+**Current gate:** Trip-edit verification and remaining authorization review  
+**Mapping status:** Architecture accepted; Dhaka service feasibility and implementation not started
 
 ## Completed
 
@@ -26,6 +27,17 @@
 - [ ] Pass trip-edit integration CI and merge.
 - [ ] Review all trip/request/block/preference state transitions and authorization boundaries.
 - [ ] Complete report/administrator moderation workflows if required by the verified assignment handout.
+
+## Mapping decision and status
+
+- [x] Dhaka is the initial geographic scope.
+- [x] Users work with addresses/place names and map selection; coordinates are stored and used internally, not manually entered.
+- [x] Target architecture: Leaflet + OpenStreetMap data + self-hosted Nominatim + self-hosted OSRM + self-hosted Dhaka map tiles.
+- [x] Matching is symmetric: with the same origin, either destination may be a point along the other traveler's directed road route. Natun Bazar → Badda can match Natun Bazar → Rampura only if that selected road route passes through/near Badda.
+- [ ] Verify Dhaka extract boundary, Docker resource budget and self-hosted service feasibility.
+- [ ] Implement geocoding, routing, route geometry persistence, map UI and route-corridor matching.
+
+No mapping service is currently integrated. The existing academic matching implementation still uses stored ordered route-stop records; the road-based design is planned.
 
 ## Remaining submission work
 
