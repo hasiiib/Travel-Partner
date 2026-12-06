@@ -13,6 +13,16 @@
   const searchResults = document.getElementById("location-search-results");
   const mapTarget = document.getElementById("map-target");
   const csrf = form.querySelector('input[name="csrf_token"]')?.value || "";
+  const vehicleMode = document.getElementById("vehicle_mode");
+  const ownVehicle = form.querySelector('input[name="offering_own_vehicle"]');
+  function syncVehicleOwnership() {
+    if (!vehicleMode || !ownVehicle) return;
+    const passengerOnly = ["rickshaw", "bus"].includes(vehicleMode.value);
+    ownVehicle.disabled = passengerOnly;
+    if (passengerOnly) ownVehicle.checked = false;
+  }
+  vehicleMode?.addEventListener("change", syncVehicleOwnership);
+  syncVehicleOwnership();
   const map = L.map(mapElement, { scrollWheelZoom: false, maxBoundsViscosity: 1 }).setView([23.7806, 90.4070], 12);
   const dhakaBounds = L.latLngBounds([23.6691869360, 90.3289078340], [23.9006933880, 90.5119809920]);
   map.setMaxBounds(dhakaBounds.pad(0.04));
