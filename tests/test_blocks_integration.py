@@ -20,9 +20,21 @@ class BlockManagementMySQLIntegrationTests(unittest.TestCase):
             create_user("CI Blocking Traveler", blocker_email, password)
             cursor = get_db().cursor(dictionary=True)
             try:
+                test_places = [
+                    ("CI Block Dhaka", 23.7800, 90.4000),
+                    ("CI Block Badda", 23.7800, 90.4300),
+                ]
+                for city, lat, lon in test_places:
+                    cursor.execute(
+                        """INSERT INTO locations
+                           (city,region,country,display_name,latitude,longitude,provider,provider_place_id)
+                           VALUES (%s,'Dhaka','Bangladesh',%s,%s,%s,'test',%s)
+                           ON DUPLICATE KEY UPDATE latitude=VALUES(latitude),longitude=VALUES(longitude)""",
+                        (city,city + ", Dhaka, Bangladesh",lat,lon,"ci-block-" + city.lower().replace(" ","-")),
+                    )
                 cursor.execute(
-                    "SELECT city, location_id FROM locations WHERE city IN (%s, %s)",
-                    ("Dhaka", "Chattogram"),
+                    "SELECT city, location_id FROM locations WHERE city IN (%s,%s)",
+                    ("CI Block Dhaka", "CI Block Badda"),
                 )
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
                 cursor.execute(
@@ -58,8 +70,8 @@ class BlockManagementMySQLIntegrationTests(unittest.TestCase):
             "/trips/new",
             data={
                 "csrf_token": new_trip_token,
-                "origin_location_id": str(locations["Dhaka"]),
-                "destination_location_id": str(locations["Chattogram"]),
+                "origin_location_id": str(locations["CI Block Dhaka"]),
+                "destination_location_id": str(locations["CI Block Badda"]),
                 "stop_1": "",
                 "stop_2": "",
                 "stop_3": "",
