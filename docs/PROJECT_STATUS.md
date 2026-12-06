@@ -42,7 +42,7 @@
 - [ ] Integrate the geometry helper with persisted hosted/local route geometry, road-snapped destinations and live trip search.
 - [ ] Support arbitrary address/map-point selection and persist canonical places; current preview uses the existing saved location list.
 
-No geocoder, router or map tile service is currently integrated. The current trip-search query still uses stored ordered route-stop records. The new pure geometry helper is merged but is not yet used by live trips.
+Geoapify geocoding/routing endpoints and a Leaflet/OpenStreetMap map preview are integrated in the app. The trip preview currently geocodes the existing saved-location list; route geometry is not yet persisted. The current trip-search query still uses stored ordered route-stop records. The pure geometry helper is merged but is not yet used by live trips.
 
 ## Remaining submission work
 
