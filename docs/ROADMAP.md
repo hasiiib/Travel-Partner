@@ -25,6 +25,24 @@
 - [ ] Review authorization and lifecycle edge cases; complete any assignment-required admin/report workflows.
 - [ ] Final responsive/accessibility and manual acceptance pass.
 
+## Mapping and real road-route matching — Dhaka-first
+
+**Accepted direction:** open-source and self-hostable services; users search/select readable addresses, while coordinates remain internal.
+
+- [x] Documented target stack: Leaflet, OpenStreetMap data, self-hosted Nominatim, self-hosted OSRM, self-hosted Dhaka map tiles and application-owned route matching.
+- [x] Documented symmetric matching: with the same origin, either destination can qualify when it lies along the other traveler's directed road route.
+- [ ] Confirm Dhaka service boundary/buffer and developer machine Docker memory/disk budget.
+- [ ] Build Dhaka-area OSM extract and verify OSM/ODbL attribution and data-refresh process.
+- [ ] Prototype self-hosted Nominatim, OSRM and map-tile serving; record resource usage.
+- [ ] Design backward-compatible MySQL migration for canonical addresses, internal coordinates and route geometry metadata.
+- [ ] Implement provider adapters, route calculation/caching and map selection UI.
+- [ ] Implement directed route-corridor matching and explain proposed join/leave point.
+- [ ] Test Natun Bazar → Badda against Natun Bazar → Rampura, including a route that bypasses Badda.
+- [ ] Add Dhaka road edge-case tests: river crossings, parallel roads, one-way roads, route direction and corridor threshold.
+- [ ] Complete manual map/matching acceptance before expanding beyond Dhaka.
+
+See [MAPPING_AND_ROUTE_MATCHING.md](MAPPING_AND_ROUTE_MATCHING.md) for architecture, data model, algorithm, service boundaries, phases and references.
+
 ## Submission
 
 - [ ] Final 3NF/data dictionary and exact rubric checklist.
@@ -34,4 +52,4 @@
 
 ## Scope rules
 
-Preserve same-origin and destination-along-route matching. Keep local-first and cross-platform. No OTP, external maps, payments, cloud DB, public hosting or Android app in this DBMS phase. Mark work complete only after CI and evidence pass.
+Preserve same-origin and destination-along-route matching. Keep local-first and cross-platform. No OTP, external paid map APIs, payments, cloud DB, public hosting or Android app in this DBMS phase. Dhaka mapping services are planned to be self-hosted; public OSM demo endpoints are not production dependencies. Mark work complete only after CI and evidence pass.
