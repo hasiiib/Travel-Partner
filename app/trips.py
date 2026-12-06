@@ -85,6 +85,8 @@ def list_trips():
                    owner.full_name AS owner_name,
                    COALESCE(origin.display_name,origin.city) AS origin_city,
                    COALESCE(destination.display_name,destination.city) AS destination_city,
+                   origin.latitude AS origin_lat,origin.longitude AS origin_lon,
+                   destination.latitude AS destination_lat,destination.longitude AS destination_lon,
                    own_route.geometry_json AS route_geometry
             FROM trips t
             JOIN users owner ON owner.user_id=t.owner_user_id AND owner.account_status='active'
