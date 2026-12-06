@@ -30,6 +30,7 @@ docker compose ps
 ```
 
 6. Open [http://localhost:5000](http://localhost:5000).
+7. Before the demo, run `bash scripts/check_geoapify.sh` to verify that the configured key can geocode two Dhaka places and calculate a driving route. The script prints only route metrics, never the key.
 
 ### Existing database
 
