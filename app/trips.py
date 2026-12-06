@@ -15,7 +15,7 @@ trips_bp = Blueprint("trips", __name__, url_prefix="/trips")
 def load_locations():
     cursor = get_db().cursor(dictionary=True)
     try:
-        cursor.execute("SELECT location_id, city, region, country FROM locations ORDER BY country, region, city")
+        cursor.execute("SELECT location_id, city, region, country, display_name, latitude, longitude FROM locations ORDER BY country, region, city")
         return cursor.fetchall()
     finally:
         cursor.close()
@@ -31,6 +31,9 @@ def _build_route_geometry(route_location_ids, locations):
     waypoints = []
     for location_id in route_location_ids:
         location = by_id[location_id]
+        if location.get("latitude") is not None and location.get("longitude") is not None:
+            waypoints.append({"lat": float(location["latitude"]), "lon": float(location["longitude"])})
+            continue
         address = ", ".join(
             part for part in (location["city"], location.get("region"), location["country"]) if part
         )
@@ -68,7 +71,7 @@ def list_trips():
         cursor.execute(
             """
             SELECT t.trip_id, t.owner_user_id, owner.full_name AS owner_name,
-                   origin.city AS origin_city, destination.city AS destination_city,
+                   COALESCE(origin.display_name, origin.city) AS origin_city, COALESCE(destination.display_name, destination.city) AS destination_city,
                    t.departure_at, t.seats_available, t.trip_status
             FROM trips AS t
             JOIN users AS owner ON owner.user_id = t.owner_user_id
@@ -222,7 +225,7 @@ def trip_detail(trip_id):
         cursor.execute(
             """
             SELECT ts.stop_order, ts.stop_type, ts.estimated_arrival,
-                   l.city, l.region, l.country
+                   COALESCE(l.display_name, l.city) AS city, l.region, l.country
             FROM trip_stops AS ts
             JOIN locations AS l ON l.location_id = ts.location_id
             WHERE ts.trip_id = %s
@@ -445,7 +448,7 @@ def trip_matches(trip_id):
                        candidate_owner.full_name AS candidate_name,
                        candidate.origin_location_id,
                        candidate.destination_location_id,
-                       matched_location.city AS destination_city,
+                       COALESCE(matched_location.display_name, matched_location.city) AS destination_city,
                        candidate.departure_at,
                        candidate.seats_available,
                        candidate_route.geometry_json AS route_geometry
