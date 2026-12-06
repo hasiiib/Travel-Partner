@@ -13,12 +13,12 @@ from werkzeug.utils import secure_filename
 from .db import get_db
 
 profile_bp = Blueprint("profile", __name__)
-PHONE_RE = re.compile(r"^\\+8801[3-9]\\d{8}$")
+PHONE_RE = re.compile(r"^\+8801[3-9]\d{8}$")
 GENDERS = {"", "woman", "man", "non_binary", "prefer_not_to_say"}
 BLOOD_GROUPS = {"", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"}
 
 def normalize_bd_phone(raw):
-    value = re.sub(r"[\\s()-]", "", (raw or "").strip())
+    value = re.sub(r"[\s()-]", "", (raw or "").strip())
     if value.startswith("00880"):
         value = "+880" + value[5:]
     elif value.startswith("8801"):
@@ -32,8 +32,8 @@ def normalize_bd_phone(raw):
 def _photo_extension(upload):
     header = upload.stream.read(16)
     upload.stream.seek(0)
-    if header.startswith(b"\\xff\\xd8\\xff"): return ".jpg"
-    if header.startswith(b"\\x89PNG\\r\\n\\x1a\\n"): return ".png"
+    if header.startswith(b"\xff\xd8\xff"): return ".jpg"
+    if header.startswith(b"\x89PNG\r\n\x1a\n"): return ".png"
     if header.startswith(b"RIFF") and header[8:12] == b"WEBP": return ".webp"
     raise ValueError("Profile photo must be a valid JPG, PNG or WEBP image.")
 
