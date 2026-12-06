@@ -30,14 +30,16 @@ A downloaded ZIP/clone runs with docker compose up --build on a computer with Do
 | Layer | Technology | Role |
 |---|---|---|
 | Browser map | Leaflet | Map, search-result pins, route line and waypoints |
-| Geographic source | OpenStreetMap | Road network and place data |
-| Geocoder | Self-hosted Nominatim | Address search and reverse lookup |
-| Road router | Self-hosted OSRM | Directed road route and geometry |
-| Map tiles | Planetiler + TileServer GL + Dhaka MBTiles | Build and serve local Leaflet-compatible map tiles |
+| Geographic source | OpenStreetMap and provider datasets | Road network and place data |
+| Online map tiles | Configurable hosted tile provider; Geoapify/MapTiler candidates | Map display when internet is available |
+| Offline map tiles | Planetiler + TileServer GL + Dhaka MBTiles | Local Leaflet-compatible tiles |
+| Online geocoder/router | Configurable hosted provider; Geoapify is first prototype candidate | Address lookup and road route geometry |
+| Offline geocoder | Self-hosted Nominatim | Local address search and reverse lookup |
+| Offline router | Self-hosted OSRM | Local directed road route and geometry |
 | Matching | Python application service | Same-origin, symmetric destination-on-route corridor test |
 | Storage | MySQL migration + route metadata | Canonical places, internal coordinates and route calculation records |
 
-This is planned architecture, not a claim that services are already integrated. Public OSM tile, Nominatim and OSRM demo servers are not production dependencies. OpenStreetMap data is openly available under licence conditions, but self-hosting requires storage, memory, CPU and data maintenance.
+This is planned architecture, not a claim that services are already integrated. The online provider is optional and must be selected only after Dhaka coverage, terms, quotas, attribution, privacy and latency tests. The offline services remain the fallback for fully local execution.
 
 ## Mapping request flow
 
@@ -45,19 +47,19 @@ This is planned architecture, not a claim that services are already integrated. 
 User enters address or selects a point on Leaflet
         |
         v
-Flask backend -> internal Nominatim (resolve address / reverse lookup)
+Configured geocoder adapter (hosted online OR local Nominatim)
         |
         v
 Canonical location + internal coordinates
         |
         v
-Flask backend -> internal OSRM (ordered road route)
+Configured router adapter (hosted online OR local OSRM)
         |
         v
-Persist route geometry + engine/profile/data version + distance/duration
+Persist route geometry + provider/engine/profile/data version + distance/duration
         |
         v
-Leaflet displays route from our configured tile service
+Leaflet displays route from hosted tiles OR local TileServer GL
         |
         v
 Python matching checks both destinations against the other directed route
@@ -74,24 +76,26 @@ Forms use readable place names/addresses. Coordinates are necessary internally b
 - Use road snapping, distance-to-polyline and along-route progress; do not use straight-line distance alone.
 - Retain existing trip status, time-window, seat, self-match and bidirectional block filters.
 
-Detailed algorithm, Dhaka data preparation, service setup phases and test cases are maintained in docs/MAPPING_AND_ROUTE_MATCHING.md.
+Detailed algorithm, Dhaka data preparation, hosted provider evaluation, service boundaries and test cases are maintained in docs/MAPPING_AND_ROUTE_MATCHING.md.
 
 ## Database model direction
 
-Existing entities include users, locations, routes/route_stops, trips, travel_preferences, connection_requests, blocks and activity_logs. Any mapping migration must preserve current location IDs and ordered route stops. Proposed additions include canonical place metadata, latitude/longitude, route geometry and routing-engine metadata. Migration design and normalization review are required before schema changes.
+Existing entities include users, locations, routes/route_stops, trips, travel_preferences, connection_requests, blocks and activity_logs. Any mapping migration must preserve current location IDs and ordered route stops. Proposed additions include canonical place metadata, latitude/longitude, route geometry and routing-provider metadata. Migration design and normalization review are required before schema changes.
 
 ## Configuration and safety
 
-- Use environment variables for database and internal service connection settings.
+- Use environment variables for database and mapping-provider configuration.
 - Compose credentials are development-only placeholders.
 - Never use MySQL root from Flask.
 - Store password hashes only.
 - Use parameterized SQL.
 - Keep secrets out of Git.
 - Create least-privilege database users for GRANT/REVOKE demonstration.
-- Keep geocoder/router/tile services on the private Docker network; expose only the web app port in the local demo.
+- Keep local geocoder/router/tile services on the private Docker network; expose only the web app port in the local demo.
 - Do not send names, phone numbers or profile data to mapping services.
-- Keep OSM attribution and comply with ODbL plus tile/style licences.
+- Never silently switch from local to an external geocoder or vice versa; the selected mode must be explicit.
+- Restrict browser-visible map keys by domain/referrer where supported.
+- Keep OSM attribution and comply with ODbL plus hosted-provider tile/style/API licences.
 
 ## Deferred
 

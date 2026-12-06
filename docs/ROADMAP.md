@@ -27,22 +27,25 @@
 
 ## Mapping and real road-route matching — Dhaka-first
 
-**Accepted direction:** open-source and self-hostable services; users search/select readable addresses, while coordinates remain internal.
+**Accepted direction:** hybrid hosted-online and local-offline. Users search/select readable addresses; coordinates remain internal. Provider selection is configurable and must not be hard-coded.
 
-- [x] Documented target stack: Leaflet, OpenStreetMap data, self-hosted Nominatim, self-hosted OSRM, self-hosted Dhaka map tiles and application-owned route matching.
+- [x] Documented target architecture: Leaflet, provider adapters, optional hosted geocoding/routing/tiles, and local offline OSM + Nominatim + OSRM + Planetiler/TileServer GL.
+- [x] Documented Geoapify as a hosted prototype candidate with free-tier quota/attribution caveats; not yet approved as the production provider.
 - [x] Documented symmetric matching: with the same origin, either destination can qualify when it lies along the other traveler's directed road route.
-- [x] Added and cross-platform tested a pure-Python directed polyline projection helper with symmetric same-origin checks; it is a geometry foundation, not yet connected to trip search or OSRM.
-- [ ] Confirm Dhaka service boundary/buffer and developer machine Docker memory/disk budget.
+- [x] Added and cross-platform tested a pure-Python directed polyline projection helper with symmetric same-origin checks; it is a geometry foundation, not yet connected to trip search or routing providers.
+- [ ] Prototype Geoapify Dhaka geocoding, route geometry and map tiles; verify coverage, current free quota, credit cost, attribution, privacy and rate limits.
+- [ ] Compare an alternative hosted provider and select the online default only after tests.
+- [ ] Confirm Dhaka offline extract boundary/buffer and developer machine Docker memory/disk budget.
 - [ ] Build Dhaka-area OSM extract and verify OSM/ODbL attribution and data-refresh process.
-- [ ] Prototype self-hosted Nominatim, OSRM and map-tile serving; record resource usage.
-- [ ] Design backward-compatible MySQL migration for canonical addresses, internal coordinates and route geometry metadata.
-- [ ] Implement provider adapters, route calculation/caching and map selection UI.
-- [ ] Integrate the geometry matcher with OSRM route geometry and road-snapped destination coordinates; explain the proposed join/leave point.
+- [ ] Prototype local Nominatim, OSRM and map-tile serving; record resource usage.
+- [ ] Design backward-compatible MySQL migration for canonical addresses, internal coordinates and route geometry/provider metadata.
+- [ ] Implement provider adapters, route calculation/caching and online/offline configuration.
+- [ ] Integrate the geometry matcher with hosted/local route geometry and road-snapped destination coordinates; explain the proposed join/leave point.
 - [ ] Test Natun Bazar → Badda against Natun Bazar → Rampura, including a route that bypasses Badda.
 - [ ] Add Dhaka road edge-case tests: river crossings, parallel roads, one-way roads, route direction and corridor threshold.
 - [ ] Complete manual map/matching acceptance before expanding beyond Dhaka.
 
-See [MAPPING_AND_ROUTE_MATCHING.md](MAPPING_AND_ROUTE_MATCHING.md) for architecture, data model, algorithm, service boundaries, phases and references.
+See [MAPPING_AND_ROUTE_MATCHING.md](MAPPING_AND_ROUTE_MATCHING.md) for architecture, provider evaluation, data model, algorithm, service boundaries, phases and references.
 
 ## Submission
 
@@ -53,4 +56,4 @@ See [MAPPING_AND_ROUTE_MATCHING.md](MAPPING_AND_ROUTE_MATCHING.md) for architect
 
 ## Scope rules
 
-Preserve same-origin and destination-along-route matching. Keep local-first and cross-platform. No OTP, external paid map APIs, payments, cloud DB, public hosting or Android app in this DBMS phase. Dhaka mapping services are planned to be self-hosted; public OSM demo endpoints are not production dependencies. Mark work complete only after CI and evidence pass.
+Preserve same-origin and destination-along-route matching. Keep local-first and cross-platform. No OTP, external paid map APIs without approval, payments, cloud DB, public hosting or Android app in this DBMS phase. Hosted free mapping APIs may be used only after documented quota, coverage, privacy, attribution and terms checks; local offline Dhaka data remains a supported target. Mark work complete only after CI and evidence pass.

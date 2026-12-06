@@ -6,7 +6,7 @@ Route-aware travel companion discovery: travelers with the same starting point c
 **Stack:** Python Flask + MySQL 8.4 + HTML/CSS/JavaScript  
 **Primary run mode:** GitHub Codespaces  
 **Portable demo mode:** Docker Compose on Windows, macOS and Linux  
-**Mapping direction:** Dhaka-first; open-source and self-hostable services (planned, not yet integrated)
+**Mapping direction:** Dhaka-first; hybrid hosted-online and local-offline services (planned, not yet integrated)
 
 ## Run from GitHub in your browser
 
@@ -52,15 +52,13 @@ Travelers share the same starting point; final destinations do not need to be id
 
 Dhaka is the first geographic scope. Users search readable addresses or select points on the map; they do not type coordinates. The application resolves and stores coordinates internally for routing and route matching.
 
-Target open-source/self-hostable stack:
-- Leaflet — interactive browser map.
-- OpenStreetMap — road and place data.
-- Nominatim — self-hosted address search and reverse geocoding.
-- OSRM — self-hosted road routing and route geometry.
-- Planetiler + TileServer GL — build Dhaka MBTiles from OSM data and serve our own Leaflet-compatible map tiles.
-- Python application logic — symmetric destination-along-route matching.
+We will support two configurable modes:
+- **Online:** optional hosted map tiles, geocoding and routing APIs. Geoapify is the first prototype candidate because its published free plan lists 3,000 credits/day and up to 5 requests/second, but it has limited commercial use, attribution requirements and no stated free-plan SLA. Dhaka coverage, current terms and reliability must be tested before selection.
+- **Offline/local:** Leaflet + local Dhaka OSM data + Nominatim + OSRM + Planetiler/TileServer GL. Download the data and required software/images once; after setup, the local app can run without an internet connection.
 
-These mapping services are planned and are not yet integrated. Self-hosting requires disk, memory, CPU, data refresh and licence/attribution management. Public OSM demo endpoints are not unlimited free production services. See docs/MAPPING_AND_ROUTE_MATCHING.md for architecture, algorithm, service flow, delivery phases and references.
+Hosted API keys and service URLs will be configuration, never hard-coded or committed. Online and offline modes must be explicit; the app must not silently send address searches to an external provider. The Python matching algorithm remains our own and works with route geometry from either mode.
+
+See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. These mapping services are planned and are not yet integrated.
 
 ## Security and privacy
 
