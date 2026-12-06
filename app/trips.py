@@ -210,11 +210,15 @@ def trip_detail(trip_id):
             """
             SELECT t.trip_id, t.owner_user_id, owner.full_name AS owner_name,
                    COALESCE(origin.display_name, origin.city) AS origin_city, COALESCE(destination.display_name, destination.city) AS destination_city,
-                   t.departure_at, t.seats_available, t.trip_status, t.notes
+                   t.departure_at, t.seats_available, t.trip_status, t.notes,
+                   route.geometry_json AS route_geometry,
+                   route.distance_m AS route_distance_m,
+                   route.duration_s AS route_duration_s
             FROM trips AS t
             JOIN users AS owner ON owner.user_id = t.owner_user_id
             JOIN locations AS origin ON origin.location_id = t.origin_location_id
             JOIN locations AS destination ON destination.location_id = t.destination_location_id
+            LEFT JOIN trip_route_geometry AS route ON route.trip_id = t.trip_id
             WHERE t.trip_id = %s
             """,
             (trip_id,),
@@ -222,6 +226,12 @@ def trip_detail(trip_id):
         trip = cursor.fetchone()
         if trip is None:
             abort(404)
+        try:
+            trip["route_geometry_data"] = (
+                _decode_route_geometry(trip["route_geometry"]) if trip["route_geometry"] else None
+            )
+        except (TypeError, ValueError, json.JSONDecodeError):
+            trip["route_geometry_data"] = None
         cursor.execute(
             """
             SELECT ts.stop_order, ts.stop_type, ts.estimated_arrival,
@@ -517,8 +527,9 @@ def trip_matches(trip_id):
                     if overlap.projection.route_length_m else 0
                 )
                 match = dict(candidate)
-                match.pop("route_geometry", None)
                 match.pop("destination_location_id", None)
+                match["route_geometry_data"] = candidate_geometry
+                match["match_point"] = list(overlap.leave_point)
                 match["route_offset_m"] = distance
                 match["route_progress_percent"] = progress
                 if overlap.destination_owner == "B":
@@ -551,4 +562,5 @@ def trip_matches(trip_id):
         trip=my_trip,
         matches=matches,
         route_ready=bool(my_trip["route_geometry"]),
+        own_route_geometry=my_geometry if my_trip["route_geometry"] and "my_geometry" in locals() else None,
     )
