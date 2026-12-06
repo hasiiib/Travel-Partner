@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Current gate:** Trip-edit verification and remaining authorization review  
-**Mapping status:** Hybrid architecture documented; pure geometry matcher merged; hosted/local mapping services and application integration pending
+**Mapping status:** Geoapify selected as online demo default; pure geometry matcher merged; provider/UI integration and Dhaka acceptance pending
 
 ## Completed
 
@@ -33,11 +33,11 @@
 - [x] Dhaka is the initial geographic scope.
 - [x] Users work with addresses/place names and map selection; coordinates are stored and used internally, not manually entered.
 - [x] Hybrid direction documented: optional hosted APIs behind adapters plus local offline OSM/Nominatim/OSRM/Planetiler/TileServer GL.
-- [x] Geoapify identified as the first hosted prototype candidate; current free quota, Dhaka coverage, attribution, privacy and terms still require verification.
+- [x] Geoapify selected as the primary online demo provider for tiles, geocoding and routing. Its Free plan currently lists 3,000 credits/day and up to 5 requests/second; map tiles cost 0.25 credits each, geocoding is generally 1 credit/request and routing is charged per waypoint pair. Attribution is mandatory; the free plan has best-effort support, not an uptime SLA. Dhaka route quality still requires live acceptance tests.
 - [x] Matching is symmetric: with the same origin, either destination may be a point along the other traveler's directed road route. Natun Bazar → Badda can match Natun Bazar → Rampura only if that selected road route passes through/near Badda.
 - [x] Added a pure-Python Dhaka-scale directed polyline projection helper and symmetric same-origin overlap function, with unit tests for corridor, route direction, endpoints and invalid geometry. Merged after Windows/macOS/Ubuntu and MySQL CI passed.
 - [ ] Verify Dhaka offline extract boundary, Docker resource budget and local service feasibility.
-- [ ] Test hosted geocoding/routing/tile coverage and select provider only after quota/terms/quality checks.
+- [ ] Integrate Geoapify geocoding/routing/tiles and pass Dhaka address/road-route acceptance tests; retain explicit offline mode.
 - [ ] Integrate the geometry helper with hosted/local route geometry, road-snapped destinations, MySQL persistence, map UI and trip search.
 
 No geocoder, router or map tile service is currently integrated. The current trip-search query still uses stored ordered route-stop records. The new pure geometry helper is merged but is not yet used by live trips.
