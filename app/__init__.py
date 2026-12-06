@@ -71,7 +71,7 @@ def create_app(test_config=None) -> Flask:
             "frame-ancestors 'none'; object-src 'none'; "
             "script-src 'self' https://unpkg.com; "
             "style-src 'self' https://unpkg.com 'unsafe-inline'; "
-            "img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; "
+            "img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com http://localhost:8080 http://127.0.0.1:8080; "
             "connect-src 'self'",
         )
         return response
