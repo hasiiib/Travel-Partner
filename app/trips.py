@@ -209,7 +209,7 @@ def trip_detail(trip_id):
         cursor.execute(
             """
             SELECT t.trip_id, t.owner_user_id, owner.full_name AS owner_name,
-                   origin.city AS origin_city, destination.city AS destination_city,
+                   COALESCE(origin.display_name, origin.city) AS origin_city, COALESCE(destination.display_name, destination.city) AS destination_city,
                    t.departure_at, t.seats_available, t.trip_status, t.notes
             FROM trips AS t
             JOIN users AS owner ON owner.user_id = t.owner_user_id
@@ -421,8 +421,8 @@ def trip_matches(trip_id):
         cursor.execute(
             """
             SELECT t.trip_id, t.origin_location_id, t.destination_location_id,
-                   t.departure_at, origin.city AS origin_city,
-                   destination.city AS destination_city,
+                   t.departure_at, COALESCE(origin.display_name, origin.city) AS origin_city,
+                   COALESCE(destination.display_name, destination.city) AS destination_city,
                    route.geometry_json AS route_geometry
             FROM trips AS t
             JOIN locations AS origin ON origin.location_id = t.origin_location_id
