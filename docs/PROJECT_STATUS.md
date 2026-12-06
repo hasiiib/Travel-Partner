@@ -40,6 +40,7 @@
 - [ ] Verify Dhaka offline extract boundary, Docker resource budget and local service feasibility.
 - [ ] Test hosted geocoding/routing/tile coverage and select provider only after quota/terms/quality checks.
 - [x] Add Leaflet map and Geoapify route preview to trip creation; browser does not receive the server API key.
+- [x] Show saved route geometry on trip details and compare both road routes plus destination point on match cards.
 - [x] Persist Geoapify road geometry/provider/profile/distance/duration for new trips and use the geometry matcher in live trip search.
 - [x] Add Bangladesh address search and confirmed Leaflet map-point selection; persist reusable canonical place IDs and coordinates.
 
