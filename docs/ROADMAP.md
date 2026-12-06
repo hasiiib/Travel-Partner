@@ -36,8 +36,8 @@
 - [ ] Prototype Geoapify Dhaka geocoding, route geometry and map tiles; verify coverage, current free quota, credit cost, attribution, privacy and rate limits.
 - [ ] Compare an alternative hosted provider and select the online default only after tests.
 - [ ] Confirm Dhaka offline extract boundary/buffer and developer machine Docker memory/disk budget.
-- [ ] Build Dhaka-area OSM extract and verify OSM/ODbL attribution and data-refresh process.
-- [ ] Prototype local Nominatim, OSRM and map-tile serving; record resource usage.
+- [x] Add a bounded Dhaka-area OSM extract script with ODbL attribution, data timestamp and checksum.
+- [x] Implement local Nominatim, OSRM and TileServer GL adapters/services; target-hardware resource measurement remains pending.
 - [x] Add backward-compatible trip-route geometry and geocoded-location migrations for existing databases; canonical place IDs and coordinates are stored.
 - [x] Implement Geoapify geocoding/routing adapter and ordered route calculation; caching and offline adapter remain pending.
 - [x] Integrate persisted hosted GeoJSON with symmetric destination-on-route matching in live trip search; return match direction and route offset.
