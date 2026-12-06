@@ -171,7 +171,7 @@ def route_geojson(waypoints, mode="drive"):
         if not math.isfinite(lat) or not math.isfinite(lon):
             raise ValueError("Route coordinates must be finite numbers.")
         if not is_dhaka_point(lat, lon):
-            raise ValueError("All route points must be inside Bangladesh.")
+            raise ValueError("All route points must be inside the Dhaka service area.")
         normalized.append((lat, lon))
 
     provider = current_app.config.get("MAP_PROVIDER", "geoapify")
