@@ -19,7 +19,7 @@ def _request_json(url, params):
     query = urlencode(params)
     request = Request(
         f"{url}?{query}",
-        headers={"Accept": "application/json", "User-Agent": "TravelCompanion/1.0"},
+        headers={"Accept": "application/json", "User-Agent": current_app.config.get("LOCAL_NOMINATIM_USER_AGENT", "TravelCompanion/1.0")},
     )
     try:
         with urlopen(request, timeout=8) as response:
