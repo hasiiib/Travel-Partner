@@ -131,6 +131,12 @@ jobs:
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/03_performance_index_test.sql
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.users')" -ge 15
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.connection_requests')" -eq 15
+      - name: Apply and re-run Dhaka ride/profile migration
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261208_dhaka_rides_and_profiles.sql
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261208_dhaka_rides_and_profiles.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='trips' AND column_name IN ('vehicle_mode','offering_own_vehicle','fare_type','fare_total_paisa','owner_share_percent')")" -eq 5
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name='user_profiles'")" -eq 1
       - name: Verify Flask MySQL connectivity with restricted app role
         env:
           DB_HOST: 127.0.0.1
