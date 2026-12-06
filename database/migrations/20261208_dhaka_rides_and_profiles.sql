@@ -1,5 +1,6 @@
 -- Safe, additive and repeatable migration. Never drops or recreates existing user data.
 USE travel_companion;
+CREATE ROLE IF NOT EXISTS 'travel_app_role';
 CREATE TABLE IF NOT EXISTS user_profiles (
  user_id BIGINT UNSIGNED NOT NULL,
  phone VARCHAR(20) NULL, date_of_birth DATE NULL, gender VARCHAR(30) NULL,
