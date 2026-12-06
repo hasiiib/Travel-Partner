@@ -128,3 +128,43 @@ The mapping milestone additionally requires self-hosted Dhaka geocoding, routing
 ## 10. Future product direction
 
 After DBMS submission, the project may evolve into a deployed web app and later an Android app. Cloud database, OTP, live GPS, production hosting, payments and public-scale operations remain separate future decisions.
+
+
+## 11. Dhaka-only ride-sharing and vehicle offers
+
+The initial release geography is Dhaka, Bangladesh only. This scope applies to origin, destination, ordered waypoints, map pin selection, geocoding results and browse/search. Enforce the boundary on the server, not only by hiding map controls. A point outside the configured Dhaka service boundary must be rejected with a clear message. Store the boundary as versioned configuration/data so it can be reviewed and updated.
+
+### Map-first place selection
+
+Users can search a place in Bangla or English and choose a suggestion, or place/move a pin on the map. The UI should show a reverse-geocoded readable label and let the user confirm it. Latitude/longitude remain internal. Suggestions should include all relevant place categories available in the configured Dhaka dataset, such as neighborhoods, roads, institutions, universities, hospitals, markets and landmarks. Search completeness depends on source data and provider coverage; do not claim that every possible place is indexed. Keep provider selection explicit and do not silently send queries to another provider.
+
+### Transport modes and ownership
+
+Supported modes: rickshaw, auto-rickshaw, car, bus and bike. Separate the transport mode from the offer/ownership model. A traveler using a rickshaw or bus is a passenger and must not be asked to claim ownership of that vehicle. For modes where a personal vehicle offer is supported, ask whether the user is offering seats in their own vehicle. Do not assume every trip creator is a driver.
+
+### Free rides and fare sharing
+
+A trip may be offered free or with a fare offer in Bangladeshi taka (BDT). For paid shared rides, the owner specifies their percentage of the total fare; the remaining percentage is divided equally among the passengers. Example: owner 60%, two passengers 20% each. Percentages must be numeric, bounded 0–100, and sum to exactly 100% after passenger allocation. Define deterministic BDT rounding and ensure displayed shares sum to the total. A free ride has zero fare and no fare split. Do not process payments in this project scope.
+
+### Browse Trips eligibility
+
+Browse Trips must not become a generic list of all active trips. A result must first satisfy the existing hard route rule: same canonical starting point and at least one destination lying along/near the other trip's directed road route, checked symmetrically. Then apply compatible vehicle mode, departure window, seat availability, active account, self-exclusion and bidirectional block rules. A vehicle or time match must never compensate for a route mismatch. Display the join/leave point and a concise match explanation.
+
+## 12. Expanded profile and privacy
+
+Add editable profile sections for:
+- Basic: profile photo, full name, date of birth (optional), gender (optional), email and phone.
+- Address: present and permanent address (optional).
+- Education/work: university or institution, department, student ID (optional), batch/graduation year and occupation (optional).
+- Emergency: blood group, emergency contact name, relationship and phone.
+- About/preferences: short bio and existing travel preferences.
+
+Phone number is contact information only; phone OTP/verification remains disabled unless separately approved. Do not imply an unverified number is verified. All additional fields are optional unless a field is technically required for a specific workflow.
+
+Blood group, emergency contact, phone, precise addresses and student identifiers are sensitive. Keep them private by default; provide per-field visibility/consent only where there is a clear product need. Never expose emergency details in browse cards or public profile pages. Restrict access server-side and test authorization. Profile photos require file size/type validation, safe generated filenames, storage outside executable/static paths where feasible, and upload authorization.
+
+## 13. Input normalization and validation
+
+Apply normalization consistently on both client and server; server-side validation is authoritative. Safe deterministic normalization may include trimming surrounding whitespace, collapsing repeated spaces in names/addresses, lowercasing email addresses, and normalizing accepted Bangladesh phone formats to a single canonical representation. Preserve the user's display form where useful.
+
+Validate email and phone syntax, dates/times, positive or zero BDT fare as applicable, integer seat counts, percentages, image MIME/type/size and Dhaka geographic bounds. Reject malformed, ambiguous or semantically invalid input with field-specific messages. Never silently invent missing information, change a location to a different place, or auto-correct an ambiguous value. Use parameterized SQL and database constraints for critical invariants. Add tests for client bypass and direct API/form submissions.
