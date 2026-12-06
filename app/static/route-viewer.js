@@ -34,10 +34,9 @@
       if (!ownRoute) throw new Error("No saved road route is available.");
 
       const map = L.map(element, { scrollWheelZoom: false });
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      }).addTo(map);
+      const tileUrl = element.dataset.tileUrl || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+      const tileAttribution = element.dataset.tileAttribution || '&copy; OpenStreetMap contributors';
+      L.tileLayer(tileUrl, { maxZoom: 19, attribution: tileAttribution }).addTo(map);
 
       const bounds = L.latLngBounds([]);
       const ownCoordinates = coordinates(ownRoute);
