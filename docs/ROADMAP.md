@@ -21,7 +21,7 @@
 - [x] Connection request send/re-send, owner accept/decline and requester cancel; seat reservation is transactional.
 - [x] Block/unblock controls from trip details and personal blocked-users list.
 - [x] Private travel preference editing for travel style, luggage size and preferred contact channel.
-- [ ] Pass trip-edit integration CI and merge.
+- [x] Pass trip-edit integration CI and merge.
 - [ ] Review authorization and lifecycle edge cases; complete any assignment-required admin/report workflows.
 - [ ] Final responsive/accessibility and manual acceptance pass.
 
