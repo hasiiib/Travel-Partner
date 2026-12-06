@@ -11,7 +11,7 @@ Compose MySQL executes SQL files in database/init/ only when its data volume is 
 - 06_performance_indexes.sql adds the actor/date composite activity-log index.
 - `database/migrations/20261206_add_trip_route_geometry.sql` upgrades an existing pre-route-geometry database; apply it once as a MySQL administrator. Fresh databases already get the table from 01_schema.sql.
 - database/submission/travel_companion_submission.sql combines all six initialization scripts into one clean-run submission file.
-- The current model contains 9 related tables, including one-to-one `trip_route_geometry` records for provider-calculated road routes.
+- The current model contains 9 related tables, including geocoded canonical `locations` and one-to-one `trip_route_geometry` records for provider-calculated road routes.
 - activity_logs is seeded with 130 records.
 
 The CI workflow creates an empty MySQL 8.4 database, applies schema and seed files, installs validation/audit triggers, runs positive and negative trigger tests, creates views and roles, verifies their privileges, executes the core query pack, captures EXPLAIN evidence before/after the actor/date index, and rebuilds a clean database from the consolidated submission script.
