@@ -15,7 +15,7 @@
     <select id="origin_location_id" name="origin_location_id" class="route-location" required>
       <option value="">Choose starting point</option>
       {% for location in locations %}
-        <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('origin_location_id') == location.location_id|string %}selected{% endif %}>{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
+        <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('origin_location_id') == location.location_id|string %}selected{% endif %}>{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
       {% endfor %}
     </select>
     {% for stop_number in (1, 2, 3) %}
@@ -31,7 +31,7 @@
     <select id="destination_location_id" name="destination_location_id" class="route-location" required>
       <option value="">Choose final destination</option>
       {% for location in locations %}
-        <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('destination_location_id') == location.location_id|string %}selected{% endif %}>{{ location.city }}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}</option>
+        <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('destination_location_id') == location.location_id|string %}selected{% endif %}>{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
       {% endfor %}
     </select>
 
@@ -74,7 +74,7 @@
     <input id="seats_available" name="seats_available" type="number" min="1" max="20" value="{{ request.form.get('seats_available', '1') }}" required>
     <label for="notes">Trip notes (optional)</label>
     <textarea id="notes" name="notes" rows="3" maxlength="500">{{ request.form.get('notes', '') }}</textarea>
-    <p class="form-hint">Stops are saved in the order shown. A location cannot be repeated in one route. The map preview is based on the selected saved locations.</p>
+    <p class="form-hint">Stops are saved in the order shown. A location cannot be repeated in one route. The map preview uses saved locations and any custom addresses or map points you add.</p>
     <button class="primary-link auth-submit" type="submit">Save trip and route</button>
   </form>
   {% endif %}
