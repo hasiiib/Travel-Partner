@@ -3,6 +3,7 @@ from flask import Blueprint, abort, current_app, flash, redirect, render_templat
 from flask_login import current_user, login_required
 
 from .db import get_db
+from .route_eligibility import has_compatible_trip
 
 requests_bp = Blueprint("connection_requests", __name__, url_prefix="/requests")
 
@@ -94,6 +95,10 @@ def create_request(trip_id):
         ):
             connection.rollback()
             abort(404)
+        if not has_compatible_trip(cursor, trip_id, current_user.user_id):
+            connection.rollback()
+            flash("You can request only a trip compatible with one of your active Dhaka road routes.", "error")
+            return redirect(url_for("trips.trip_detail", trip_id=trip_id))
 
         cursor.execute(
             """
@@ -181,6 +186,9 @@ def _change_request_status(request_id, new_status):
                 if _has_block(cursor, current_user.user_id, item["requester_user_id"]):
                     connection.rollback()
                     abort(404)
+                if not has_compatible_trip(cursor, item["trip_id"], item["requester_user_id"]):
+                    connection.rollback()
+                    abort(409)
                 remaining = trip["seats_available"] - 1
                 cursor.execute(
                     """
