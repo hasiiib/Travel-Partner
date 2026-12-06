@@ -86,6 +86,7 @@ See docs/PLATFORM_SUPPORT.md. GitHub Actions tests the Python app on Windows, ma
 - docs/SQL_CATALOG.md — query, view, role and performance catalogue
 - docs/SUBMISSION_SQL.md — clean-run instructions for the consolidated SQL package
 - docs/SECURITY.md — security and privacy baseline
+- docs/PRESENTATION_GUIDE.md — setup, repeatable live demo, DBMS talking points and known limitations
 - database/README.md — schema, seed and trigger initialization
 
 ## Working rules
