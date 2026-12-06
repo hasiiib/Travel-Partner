@@ -498,6 +498,7 @@ def trip_matches(trip_id):
         cursor.close()
 
     matches = []
+    my_geometry = None
     if my_trip["route_geometry"]:
         try:
             my_geometry = _decode_route_geometry(my_trip["route_geometry"])
@@ -561,6 +562,6 @@ def trip_matches(trip_id):
         "trips/matches.html",
         trip=my_trip,
         matches=matches,
-        route_ready=bool(my_trip["route_geometry"]),
-        own_route_geometry=my_geometry if my_trip["route_geometry"] and "my_geometry" in locals() else None,
+        route_ready=bool(my_geometry),
+        own_route_geometry=my_geometry,
     )
