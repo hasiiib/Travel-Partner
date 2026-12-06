@@ -40,9 +40,9 @@ The product must support both hosted APIs and a fully local Dhaka fallback. A ho
 
 | Need | Online option | Offline/local option | Responsibility |
 |---|---|---|---|
-| Interactive map | Hosted vector/raster tiles (provider adapter) | Leaflet + local TileServer GL tiles | Browser map, pins, route line and stops |
-| Address search / reverse geocoding | Hosted geocoding API (initial candidate: Geoapify) | Local Nominatim | Resolve addresses and map-selected points |
-| Road routing | Hosted routing API (initial candidate: Geoapify; verify Dhaka coverage) | Local OSRM | Road route geometry, distance and duration |
+| Interactive map | Geoapify/OpenStreetMap hosted tiles for demo | Leaflet + local TileServer GL tiles | Browser map, pins, route line and stops |
+| Address search / reverse geocoding | Geoapify hosted geocoding (demo default) | Local Nominatim | Resolve addresses and map-selected points |
+| Road routing | Geoapify hosted routing (demo default; live coverage acceptance pending) | Local OSRM | Road route geometry, distance and duration |
 | Road/place source | Provider data / OpenStreetMap-derived data | Dhaka-area OpenStreetMap extract | Underlying geographic data |
 | Route matching | Travel Companion Python service | Same Python service | Decide whether either destination lies along the other directed road route |
 
@@ -50,7 +50,7 @@ Leaflet remains the browser map library. Python owns matching regardless of whic
 
 ### Hosted-provider selection rules
 
-Geoapify is the first candidate to prototype because its published free plan currently lists 3,000 credits/day, up to 5 requests/second, geocoding and routing API products, and limited commercial use with required attribution. Its pricing FAQ says simple Geocoding, Places and Routing requests generally cost one credit each. These are quota limits, not a guaranteed uptime commitment; the free plan lists best-effort support, while the published 99.5% SLA applies to paid plans. Re-check current terms, actual route coverage in Dhaka, API costs per operation, attribution and privacy before launch.
+Geoapify is selected as the hosted demo default after reviewing its published pricing, API documentation and attribution requirements. Its free plan is best-effort and has no uptime SLA. Re-check current quotas, terms and actual Dhaka address/route coverage before any public launch; the live smoke-check script is provided, but no real provider call has been made in CI.
 
 MapTiler may be evaluated for map tiles, but its published free plan is for testing, personal or non-commercial use and must not be assumed suitable for a public commercial launch. LocationIQ is another candidate to evaluate, subject to its current rate limits, backlink/attribution and commercial-use conditions. No provider is approved solely because it advertises a free tier.
 
@@ -65,13 +65,13 @@ Selection gates:
 
 ### Offline fallback and local data
 
-The offline target remains a bounded Dhaka dataset:
+The implemented offline profile uses a bounded Dhaka dataset: 
 - OpenStreetMap PBF extract clipped to Dhaka plus a practical buffer.
 - Nominatim database for local address search and reverse geocoding.
 - OSRM road graph for local route calculation.
 - Planetiler-generated Dhaka vector MBTiles served by TileServer GL for Leaflet-compatible tiles.
 
-Use the same documented OSM snapshot for router and tile generation where practical. Record data date, source URL, processing steps, checksum and licence/attribution. Do not download or bundle a full-planet dataset. The exact Dhaka service boundary and buffer must be recorded before generating production-like extracts.
+Use the same documented OSM snapshot for router and tile generation where practical. Record data date, source URL, processing steps, checksum and licence/attribution. Do not download or bundle a full-planet dataset. The initial extract boundary is recorded in data/README.md (west 90.05, south 23.45, east 90.70, north 24.20); validate or adjust it after real route-coverage testing.
 
 **Important distinction:** Running the local fallback on a laptop is local development/offline execution, not public hosting. When the laptop is off, other people cannot access that local instance over the internet. A public multi-user deployment would require a separately reachable server or hosted service.
 
@@ -85,7 +85,7 @@ Public OSM tile servers, public Nominatim and public OSRM demo endpoints are not
 
 1. User enters/selects origin, destination and optional ordered waypoints using address search or the map.
 2. Backend resolves and validates each point.
-3. Configured routing adapter calculates the road route through the ordered points using the initial travel profile.
+3. The selected routing adapter (Geoapify online or OSRM local) calculates the road route through the ordered points; the local OSRM profile currently supports driving only.
 4. Save route geometry and routing metadata, not just a straight line between endpoints.
 5. Display returned road geometry on Leaflet with origin, destination and waypoint markers.
 
@@ -118,18 +118,18 @@ Exact saved waypoint matches should remain a clear positive case. A destination 
 
 ### Implemented hosted and local mapping adapters
 
-The backend now has an environment-configured Geoapify adapter (`app/mapping_service.py`) and authenticated endpoints:
+The backend now has environment-configured Geoapify and local Nominatim/OSRM adapters (`app/mapping_service.py`) and authenticated endpoints:
 - `GET /api/map/geocode?q=...` searches Bangladesh addresses and returns readable labels with internal latitude/longitude.
 - `POST /api/map/route` accepts 2–5 ordered `{lat, lon}` points and returns GeoJSON route geometry plus distance/duration summary.
-- Geocoding and routing use backend-only API key configuration, bounded timeouts, input validation and per-user rate limits. The server key is never embedded in browser code.
-- Routing currently supports `drive`, `walk` and `bicycle`; intermediate points use `pass_through` so route direction remains continuous.
+- Geoapify uses backend-only API-key configuration; local mode calls private Compose-network Nominatim/OSRM services without a hosted key. Both modes use bounded timeouts, input validation and per-user rate limits. The server key is never embedded in browser code.
+- Geoapify supports `drive`, `walk` and `bicycle`; local OSRM currently supports driving only. Trip creation uses driving routes. Geoapify intermediate points use `pass_through` so route direction remains continuous.
 - The API adapter has unit tests for input validation and provider response handling. Real provider calls and Dhaka coverage have not yet been verified in this environment.
 
-The authenticated POST route endpoint requires a CSRF token. When Geoapify is configured, trip creation uses stored coordinates for custom canonical places and geocodes legacy saved locations as needed, calculates the ordered driving route before opening the database transaction, and atomically saves its GeoJSON geometry and provider/profile/distance/duration metadata in `trip_route_geometry` with the trip.
+The authenticated POST route endpoint requires a CSRF token. When the selected provider is configured, trip creation uses stored coordinates for custom canonical places and geocodes legacy saved locations as needed, calculates the ordered driving route before opening the database transaction, and atomically saves its GeoJSON geometry and provider/profile/distance/duration metadata in `trip_route_geometry` with the trip.
 
 ### Implemented Leaflet trip route preview
 
-The trip creation page renders a Leaflet map with OpenStreetMap tiles and attribution. Users can choose saved places, search Bangladesh addresses, or click and confirm a map point. Custom places are forward/reverse geocoded on the backend and stored once by provider place ID with readable label and internal coordinates. The browser never receives the Geoapify server key. The map preview draws the ordered driving route and displays provider distance/time. The public OSM tile service is suitable only for a small demo and must follow its usage policy.
+The trip creation page renders a Leaflet map with a configurable tile source and attribution. Leaflet assets are bundled locally in the Docker image; online mode uses OpenStreetMap tiles and offline mode uses local TileServer GL tiles. Users can choose saved places, search Bangladesh addresses, or click and confirm a map point. Custom places are forward/reverse geocoded on the backend and stored once by provider place ID with readable label and internal coordinates. The browser never receives the Geoapify server key. The map preview draws the ordered driving route and displays provider distance/time. The public OSM tile service is suitable only for a small demo and must follow its usage policy.
 
 ### Implemented geometry matching integration
 
@@ -176,37 +176,39 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [x] Record Dhaka-first scope and address/map selection flow.
 - [x] Record hybrid hosted-online and local-offline architecture.
 - [x] Define symmetric destination-along-road-route matching with the Natun Bazar example.
-- [x] Identify Geoapify as a hosted prototype candidate, not an approved permanent dependency.
-- [ ] Run the bounded extract and measure resource/disk usage on the target 8 GB/24 GB machines.
+- [x] Review published Geoapify pricing/attribution/API docs and select it as the hosted demo default behind a replaceable adapter; live Dhaka acceptance remains pending.
+- [x] Add reproducible bounded Dhaka PBF, OSRM and Planetiler preparation scripts with checksum/licence metadata.
+- [ ] Run the extract/import and measure resource/disk usage on the target 8 GB/24 GB machines.
 
 ### Phase M1 — Provider and data feasibility
-- [ ] Prototype Geoapify geocoding, Dhaka road routing and map tiles; verify coverage, quotas, attribution, terms and latency.
-- [ ] Compare at least one alternative hosted provider before selecting the online default.
+- [x] Integrate Geoapify geocoding, road routing and Leaflet map preview behind backend endpoints.
+- [ ] Run live Dhaka coverage, latency and launch-time quota/terms acceptance.
+- [ ] Evaluate an alternative hosted provider before any production-scale launch; Geoapify remains replaceable behind an adapter.
 - [x] Add a bounded Dhaka-area OSM extract script with buffer, metadata, checksum and attribution.
 - [x] Add self-hosted Nominatim Compose import/search/reverse lookup adapter.
 - [x] Add self-hosted OSRM MLD route generation and route geometry adapter.
 - [x] Add Planetiler MBTiles generation and TileServer GL Compose service with local Leaflet assets.
-- [ ] Measure Docker memory, disk, startup time and geocode/route latency.
-- [ ] Document reproducible data-build commands and licences.
+- [ ] Measure Docker memory, disk, startup time and geocode/route latency on target hardware.
+- [x] Document reproducible data-build commands, source snapshot/checksum and ODbL attribution.
 
 ### Phase M2 — Database and backend
 - [x] Add a one-to-one trip route-geometry table and migration, plus canonical geocoded location fields and migration.
 - [x] Add route geometry and routing metadata persistence, plus a migration for existing databases.
-- [x] Add Geoapify geocoding/routing adapter and authenticated JSON endpoints; keep provider-specific logic out of trip/matching views.
-- [x] Implement ordered Geoapify route calculation, geometry validation and persistence; route caching remains pending.
+- [x] Add Geoapify and local Nominatim/OSRM geocoding/routing adapters and authenticated JSON endpoints; keep provider-specific logic out of trip/matching views.
+- [x] Implement ordered Geoapify/local driving route calculation, geometry validation and persistence; route caching remains pending.
 - [x] Implement pure-Python directed polyline projection and symmetric same-origin overlap helper with unit tests.
 - [x] Integrate stored GeoJSON with the symmetric matcher and live trip search; return match direction and approximate route offset.
 - [x] Add GeoJSON conversion, symmetric/bypassed-road tests and MySQL matching/block integration tests; Dhaka-specific parallel-road/one-way acceptance remains pending.
 
 ### Phase M3 — User interface
-- [x] Add Leaflet map and Geoapify road-route preview for saved and custom locations.
+- [x] Add Leaflet map and configurable Geoapify/local road-route preview for saved and custom locations.
 - [x] Add Bangladesh address search and map-point selection with canonical location persistence.
 - [x] Support selecting and confirming a point on the map.
 - [x] Show saved road route, origin, destination and ordered waypoints on trip details.
 - [x] Compare both road routes and highlight the matched destination point on match cards.
 - [x] Explain which destination matches which route and show approximate route offset.
 - [ ] Show the road-snapped join/leave point on the map.
-- [ ] Show a clear message when online services are unavailable and offline data has not been installed.
+- [ ] Improve explicit setup/error guidance when the selected provider is unavailable or offline data has not yet been imported.
 
 ### Phase M4 — Dhaka acceptance and later expansion
 - [ ] Test representative Dhaka routes, including river crossings and one-way/parallel roads.
