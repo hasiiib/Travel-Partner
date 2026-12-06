@@ -51,6 +51,8 @@ def _normalize_geocode_result(item):
         return None
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         return None
+    if not (20.5 <= lat <= 26.7 and 88.0 <= lon <= 92.8):
+        return None
     return {
         "label": item.get("formatted") or item.get("address_line1") or "Selected place",
         "lat": lat, "lon": lon, "place_id": item.get("place_id"),
@@ -66,6 +68,8 @@ def _normalize_nominatim_result(item):
     except (KeyError, TypeError, ValueError):
         return None
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    if not (20.5 <= lat <= 26.7 and 88.0 <= lon <= 92.8):
         return None
     country = address.get("country") or "Bangladesh"
     if str(country).strip().lower() not in {"bangladesh", "বাংলাদেশ"}:
@@ -164,8 +168,8 @@ def route_geojson(waypoints, mode="drive"):
             raise ValueError("Route coordinates must be valid numbers.")
         if not math.isfinite(lat) or not math.isfinite(lon):
             raise ValueError("Route coordinates must be finite numbers.")
-        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-            raise ValueError("Route coordinates are outside valid bounds.")
+        if not (20.5 <= lat <= 26.7 and 88.0 <= lon <= 92.8):
+            raise ValueError("All route points must be inside Bangladesh.")
         normalized.append((lat, lon))
 
     provider = current_app.config.get("MAP_PROVIDER", "geoapify")
