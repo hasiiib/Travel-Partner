@@ -9,7 +9,7 @@ Compose MySQL executes SQL files in database/init/ only when its data volume is 
 - 04_views.sql creates three privacy-aware views.
 - 05_roles_and_grants.sql creates readonly, trip-manager and restricted application roles; it revokes broad bootstrap privileges from the Compose/CI `travel_app` account.
 - 06_performance_indexes.sql adds the actor/date composite activity-log index.
-- `database/migrations/20261206_add_trip_route_geometry.sql` upgrades an existing pre-route-geometry database; apply it once as a MySQL administrator. Fresh databases already get the table from 01_schema.sql.
+- `database/migrations/20261206_add_trip_route_geometry.sql` upgrades an existing pre-route-geometry database; apply it once as a MySQL administrator. `database/migrations/20261207_add_geocoded_locations.sql` adds address labels, coordinates and provider place IDs to existing locations. Fresh databases already get both structures from 01_schema.sql.
 - database/submission/travel_companion_submission.sql combines all six initialization scripts into one clean-run submission file.
 - The current model contains 9 related tables, including geocoded canonical `locations` and one-to-one `trip_route_geometry` records for provider-calculated road routes.
 - activity_logs is seeded with 130 records.
