@@ -59,6 +59,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y mysql-client
+      - name: Test geocoded-location migration against a legacy schema
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "CREATE DATABASE travel_companion; CREATE ROLE IF NOT EXISTS 'travel_app_role'; CREATE TABLE travel_companion.locations (location_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, city VARCHAR(100) NOT NULL, region VARCHAR(100) NULL, country VARCHAR(100) NOT NULL DEFAULT 'Bangladesh', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (location_id), CONSTRAINT uq_locations_city_region_country UNIQUE (city,region,country)) ENGINE=InnoDB"
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261207_add_geocoded_locations.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='locations' AND column_name IN ('display_name','latitude','longitude','provider','provider_place_id')")" -eq 5
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DROP DATABASE travel_companion; DROP ROLE 'travel_app_role'"
       - name: Build schema from clean database
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/01_schema.sql
       - name: Load deterministic seed data
