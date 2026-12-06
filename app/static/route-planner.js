@@ -104,10 +104,13 @@
 
       routeLayer.addData(payload);
       points.forEach(({ place, point }, index) => {
-        const marker = L.marker([point.lat, point.lon]).bindPopup(
-          "<strong>" + place.role + "</strong><br>" + place.label
-        );
-        marker.addTo(markerLayer);
+        const popup = document.createElement("div");
+        const heading = document.createElement("strong");
+        heading.textContent = place.role;
+        const label = document.createElement("div");
+        label.textContent = place.label;
+        popup.append(heading, label);
+        L.marker([point.lat, point.lon]).bindPopup(popup).addTo(markerLayer);
       });
       const bounds = routeLayer.getBounds();
       if (bounds.isValid()) map.fitBounds(bounds.pad(0.12));
