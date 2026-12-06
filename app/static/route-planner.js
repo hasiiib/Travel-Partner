@@ -7,6 +7,10 @@
 
   const status = document.getElementById("route-status");
   const summary = document.getElementById("route-summary");
+  const locationStatus = document.getElementById("location-add-status");
+  const addressInput = document.getElementById("location-search-query");
+  const addAddressButton = document.getElementById("add-address");
+  const mapTarget = document.getElementById("map-target");
   const csrf = form.querySelector('input[name="csrf_token"]')?.value || "";
   const map = L.map(mapElement, { scrollWheelZoom: false }).setView([23.7806, 90.4070], 11);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -25,16 +29,25 @@
   function selectedWaypoints() {
     return [...form.querySelectorAll(".route-location")]
       .filter((select) => select.value)
-      .map((select) => ({
-        id: select.value,
-        label: select.options[select.selectedIndex].text.trim(),
-        role: select.id === "origin_location_id"
-          ? "Starting point"
-          : select.id === "destination_location_id" ? "Final destination" : "Intermediate stop"
-      }));
+      .map((select) => {
+        const option = select.options[select.selectedIndex];
+        const hasPoint = option.dataset.lat !== "" && option.dataset.lon !== ""
+          && option.dataset.lat !== undefined && option.dataset.lon !== undefined;
+        return {
+          id: select.value,
+          label: option.text.trim(),
+          point: hasPoint ? { lat: Number(option.dataset.lat), lon: Number(option.dataset.lon) } : null,
+          role: select.id === "origin_location_id"
+            ? "Starting point"
+            : select.id === "destination_location_id" ? "Final destination" : "Intermediate stop"
+        };
+      });
   }
 
   async function geocode(place) {
+    if (place.point && Number.isFinite(place.point.lat) && Number.isFinite(place.point.lon)) {
+      return place.point;
+    }
     if (geocodeCache.has(place.id)) return geocodeCache.get(place.id);
     const response = await fetch("/api/map/geocode?q=" + encodeURIComponent(place.label), {
       headers: { "Accept": "application/json" },
@@ -47,6 +60,78 @@
     geocodeCache.set(place.id, point);
     return point;
   }
+
+  async function saveLocation(payload) {
+    const targetId = mapTarget.value;
+    const target = document.getElementById(targetId);
+    if (!target) throw new Error("Choose which trip point this place should replace.");
+    locationStatus.textContent = "Resolving and saving the selected Bangladesh place…";
+    const response = await fetch("/api/map/locations", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-CSRFToken": csrf
+      },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "The selected place could not be saved.");
+
+    let option = [...target.options].find((item) => item.value === String(result.location_id));
+    if (!option) {
+      option = document.createElement("option");
+      option.value = String(result.location_id);
+      target.append(option);
+    }
+    option.textContent = result.label;
+    option.dataset.lat = String(result.lat);
+    option.dataset.lon = String(result.lon);
+    target.value = String(result.location_id);
+    geocodeCache.set(String(result.location_id), { lat: result.lat, lon: result.lon });
+    locationStatus.textContent = "Saved " + result.label + " and selected it as " + mapTarget.options[mapTarget.selectedIndex].text + ".";
+    window.clearTimeout(refreshTimer);
+    refreshRoute();
+  }
+
+  addAddressButton?.addEventListener("click", async () => {
+    const query = addressInput.value.trim();
+    if (!query) {
+      locationStatus.textContent = "Enter an address or landmark first.";
+      return;
+    }
+    addAddressButton.disabled = true;
+    try {
+      await saveLocation({ query });
+      addressInput.value = "";
+    } catch (error) {
+      locationStatus.textContent = error.message;
+    } finally {
+      addAddressButton.disabled = false;
+    }
+  });
+
+  map.on("click", (event) => {
+    const popup = document.createElement("div");
+    const message = document.createElement("p");
+    message.textContent = "Use this map point as " + mapTarget.options[mapTarget.selectedIndex].text + "?";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary-link";
+    button.textContent = "Confirm this point";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      map.closePopup();
+      try {
+        await saveLocation({ lat: event.latlng.lat, lon: event.latlng.lng });
+      } catch (error) {
+        locationStatus.textContent = error.message;
+      }
+    });
+    popup.append(message, button);
+    L.popup().setLatLng(event.latlng).setContent(popup).openOn(map);
+  });
 
   function formatDistance(metres) {
     const value = Number(metres);
@@ -70,7 +155,7 @@
     summary.textContent = "";
 
     if (places.length < 2) {
-      status.textContent = "Choose a starting point and destination to preview the road route.";
+      status.textContent = "Choose a starting point and destination to preview the road route. You can search or click the map to add places.";
       return;
     }
     if (places.length > 5) {
@@ -103,7 +188,7 @@
       if (sequence !== requestSequence) return;
 
       routeLayer.addData(payload);
-      points.forEach(({ place, point }, index) => {
+      points.forEach(({ place, point }) => {
         const popup = document.createElement("div");
         const heading = document.createElement("strong");
         heading.textContent = place.role;
@@ -118,10 +203,10 @@
       const duration = payload.summary?.duration_s;
       summary.textContent = "Road distance: " + formatDistance(distance) + " · Estimated driving time: " + formatDuration(duration);
       summary.hidden = false;
-      status.textContent = "Road route calculated for the selected locations.";
+      status.textContent = "Road route calculated for the selected locations. Click the map to add or replace a point.";
     } catch (error) {
       if (sequence !== requestSequence) return;
-      status.textContent = error.message + " You can still review your selected locations, but no route preview is available.";
+      status.textContent = error.message + " You can still save the trip, but route preview is unavailable.";
     }
   }
 
