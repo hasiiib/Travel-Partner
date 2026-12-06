@@ -25,9 +25,21 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
                 create_user(name, email, password)
             cursor = get_db().cursor(dictionary=True)
             try:
+                test_places = [
+                    ("CI Trip Edit Dhaka", 23.7800, 90.4000),
+                    ("CI Trip Edit Badda", 23.7800, 90.4300),
+                ]
+                for city, lat, lon in test_places:
+                    cursor.execute(
+                        """INSERT INTO locations
+                           (city,region,country,display_name,latitude,longitude,provider,provider_place_id)
+                           VALUES (%s,'Dhaka','Bangladesh',%s,%s,%s,'test',%s)
+                           ON DUPLICATE KEY UPDATE latitude=VALUES(latitude),longitude=VALUES(longitude)""",
+                        (city,city + ", Dhaka, Bangladesh",lat,lon,"ci-trip-edit-" + city.lower().replace(" ","-")),
+                    )
                 cursor.execute(
-                    "SELECT city, location_id FROM locations WHERE city IN (%s, %s)",
-                    ("Dhaka", "Chattogram"),
+                    "SELECT city, location_id FROM locations WHERE city IN (%s,%s)",
+                    ("CI Trip Edit Dhaka", "CI Trip Edit Badda"),
                 )
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
             finally:
@@ -55,8 +67,8 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
                 "/trips/new",
                 data={
                     "csrf_token": token(client, "/trips/new"),
-                    "origin_location_id": str(locations["Dhaka"]),
-                    "destination_location_id": str(locations["Chattogram"]),
+                    "origin_location_id": str(locations["CI Trip Edit Dhaka"]),
+                    "destination_location_id": str(locations["CI Trip Edit Badda"]),
                     "stop_1": "",
                     "stop_2": "",
                     "stop_3": "",
