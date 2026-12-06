@@ -32,7 +32,7 @@ The script asks for your Geoapify key without echoing it, creates a private loca
 
 The script never uploads your key. Never paste it into source code, a URL, screenshots or GitHub, and never commit `.env`; it is ignored by Git and excluded from the Docker build context. For an existing clone, run `bash scripts/quickstart.sh` from the repository directory.
 
-If ports 5000 or 3306 are already in use, change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED in .env. Trip creation now previews a Geoapify road route on Leaflet and, when the key is configured, saves its geometry for route-based matching. The profile editor stores private optional details and serves profile photos only to the signed-in owner. Fare amounts are stored in paisa; the owner's percentage is applied first and the remainder is divided among accepted passengers. The browser never receives the server geocoding/routing key.
+If ports 5000 or 3306 are already in use, change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED in .env. Trip creation now previews a Geoapify road route on Leaflet and, when the key is configured, saves its geometry for route-based matching. The profile editor stores private optional details and serves profile photos only to the signed-in owner. Photos persist in the ignored local `instance/private_uploads` directory mounted into the web container; this folder is excluded from Git and Docker build context. Fare amounts are stored in paisa; the owner's percentage is applied first and the remainder is divided among accepted passengers. The browser never receives the server geocoding/routing key.
 
 ## Database initialization
 
