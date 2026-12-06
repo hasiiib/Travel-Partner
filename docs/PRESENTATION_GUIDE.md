@@ -125,7 +125,7 @@ GitHub Actions also validates Python on Ubuntu, Windows and macOS, MySQL 8.4 cle
 - No live Dhaka-wide route-coverage acceptance has been completed; parallel roads, bridges, one-way streets and corridor distance still need field testing.
 - The default 250 m matching corridor is a prototype setting, not a proven universal threshold.
 - The OSM public tile endpoint is for a small demo and must be used under its published usage policy.
-- The local/offline Nominatim + OSRM + vector-tile stack is documented as a future resilience milestone, not yet an integrated offline mode.
+- A bounded Dhaka offline profile is implemented with Nominatim, OSRM, Planetiler, TileServer GL and bundled Leaflet assets. It still requires the local data-preparation pipeline to be run and hardware/coverage acceptance; do not claim it has been validated until those checks are complete.
 - OTP/phone verification, payments and public production hosting are not part of this presentation build.
 - Existing trips created before route geometry was saved need a route recalculation before they can participate in geometry matching.
 
