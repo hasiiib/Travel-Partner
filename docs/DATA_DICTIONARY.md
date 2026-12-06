@@ -24,9 +24,14 @@
 | city | VARCHAR(100) | No | | City/locality |
 | region | VARCHAR(100) | Yes | | Administrative region |
 | country | VARCHAR(100) | No | DEFAULT Bangladesh | Country |
+| display_name | VARCHAR(255) | Yes | | Full formatted address or readable place name |
+| latitude | DECIMAL(10,7) | Yes | Paired with longitude | Internal geocoded latitude |
+| longitude | DECIMAL(10,7) | Yes | Paired with latitude | Internal geocoded longitude |
+| provider | VARCHAR(30) | Yes | | Geocoding provider, when known |
+| provider_place_id | VARCHAR(128) | Yes | UNIQUE with provider | Provider canonical place identifier |
 | created_at | TIMESTAMP | No | DEFAULT CURRENT_TIMESTAMP | Creation time |
 
-Unique index: `(city, region, country)`. Because region is nullable, MySQL permits multiple NULL values under a unique index; this is a practical duplicate guard, not an unconditional alternate candidate key.
+Unique indexes: `(city, region, country)` and `(provider, provider_place_id)`. Provider metadata is nullable for legacy seeded locations. Coordinates must either both be NULL or both be present. User-selected Geoapify places are deduplicated by provider/place ID.
 
 ### trips
 
@@ -127,7 +132,7 @@ Indexes: `(created_at, event_type)`, `(entity_type, entity_id)`.
 ## Functional dependencies
 
 - users: `user_id → full_name, email, password_hash, account_status, created_at`; email is also unique.
-- locations: `location_id → city, region, country, created_at`.
+- locations: `location_id → city, region, country, display_name, latitude, longitude, provider, provider_place_id, created_at`; `(provider, provider_place_id)` is also unique when present.
 - trips: `trip_id → owner_user_id, origin_location_id, destination_location_id, departure_at, seats_available, trip_status, notes, created_at`.
 - trip_stops: `trip_stop_id → trip_id, location_id, stop_order, stop_type, estimated_arrival`; also `(trip_id, stop_order) → location_id, stop_type, estimated_arrival`.
 - travel_preferences: `preference_id → user_id, travel_style, luggage_size, preferred_contact, updated_at`; user_id is unique.
