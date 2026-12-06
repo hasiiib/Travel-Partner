@@ -12,7 +12,9 @@
   const addAddressButton = document.getElementById("add-address");
   const mapTarget = document.getElementById("map-target");
   const csrf = form.querySelector('input[name="csrf_token"]')?.value || "";
-  const map = L.map(mapElement, { scrollWheelZoom: false }).setView([23.7806, 90.4070], 11);
+  const map = L.map(mapElement, { scrollWheelZoom: false, maxBoundsViscosity: 1 }).setView([23.7806, 90.4070], 12);
+  const dhakaBounds = L.latLngBounds([23.6691869360, 90.3289078340], [23.9006933880, 90.5119809920]);
+  map.setMaxBounds(dhakaBounds.pad(0.04));
   const tileUrl = mapElement.dataset.tileUrl || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
   const tileAttribution = mapElement.dataset.tileAttribution || '&copy; OpenStreetMap contributors';
   L.tileLayer(tileUrl, { maxZoom: 19, attribution: tileAttribution }).addTo(map);
@@ -64,7 +66,7 @@
     const targetId = mapTarget.value;
     const target = document.getElementById(targetId);
     if (!target) throw new Error("Choose which trip point this place should replace.");
-    locationStatus.textContent = "Resolving and saving the selected Bangladesh place…";
+    locationStatus.textContent = "Resolving and saving the selected Dhaka place…";
     const response = await fetch("/api/map/locations", {
       method: "POST",
       credentials: "same-origin",
