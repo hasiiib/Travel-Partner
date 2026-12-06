@@ -443,6 +443,7 @@ def trip_matches(trip_id):
                 SELECT candidate.trip_id,
                        candidate.owner_user_id,
                        candidate_owner.full_name AS candidate_name,
+                       candidate.origin_location_id,
                        candidate.destination_location_id,
                        matched_location.city AS destination_city,
                        candidate.departure_at,
@@ -497,7 +498,7 @@ def trip_matches(trip_id):
                     overlaps = match_route_geometries(
                         my_trip["origin_location_id"],
                         my_geometry,
-                        my_trip["origin_location_id"],
+                        candidate["origin_location_id"],
                         candidate_geometry,
                         corridor_m=current_app.config.get("ROUTE_MATCH_CORRIDOR_M", 250),
                     )
