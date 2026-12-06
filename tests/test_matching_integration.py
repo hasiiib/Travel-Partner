@@ -75,6 +75,43 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
             "2027-08-20T10:30",
         )
 
+        # Supply deterministic road geometry: Chattogram is an intermediate
+        # vertex on the owner's Dhaka -> Cox's Bazar road route.
+        owner_geometry = {
+            "type": "LineString",
+            "coordinates": [
+                [90.4000, 23.7800],
+                [91.1800, 23.4600],
+                [91.8000, 22.3500],
+                [92.0000, 21.4300],
+            ],
+        }
+        candidate_geometry = {
+            "type": "LineString",
+            "coordinates": [
+                [90.4000, 23.7800],
+                [91.8000, 22.3500],
+            ],
+        }
+        with app.app_context():
+            connection = get_db()
+            cursor = connection.cursor()
+            try:
+                cursor.executemany(
+                    """
+                    INSERT INTO trip_route_geometry
+                        (trip_id, provider, profile, geometry_json, distance_m, duration_s)
+                    VALUES (%s, 'test', 'drive', %s, 1000, 120)
+                    """,
+                    [
+                        (owner_trip_id, __import__("json").dumps(owner_geometry)),
+                        (candidate_trip_id, __import__("json").dumps(candidate_geometry)),
+                    ],
+                )
+                connection.commit()
+            finally:
+                cursor.close()
+
         matches_url = f"/trips/{owner_trip_id}/matches"
         results = owner_client.get(matches_url)
         self.assertEqual(results.status_code, 200)
