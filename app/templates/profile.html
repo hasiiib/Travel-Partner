@@ -2,19 +2,29 @@
 {% block title %}My profile · Travel Companion{% endblock %}
 {% block content %}
 <section class="auth-card profile-card">
-  <p class="eyebrow">YOUR ACCOUNT</p>
-  <h1 class="auth-title">Welcome, {{ current_user.full_name }}.</h1>
-  <p class="auth-intro">Manage your account, trip plans and travel preferences from here.</p>
-  <dl class="profile-details">
-    <div><dt>Full name</dt><dd>{{ current_user.full_name }}</dd></div>
-    <div><dt>Email</dt><dd>{{ current_user.email }}</dd></div>
-    <div><dt>Account status</dt><dd>{{ current_user.account_status }}</dd></div>
-  </dl>
-  <div class="profile-actions">
-    <a class="primary-link" href="{{ url_for('trips.create_trip') }}">Create a trip</a>
-    <a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Browse trips</a>
-    <a class="secondary-link" href="{{ url_for('preferences.edit_preferences') }}">Edit travel preferences</a>
-  </div>
-  <a class="secondary-link" href="/">Back to home</a>
+  <p class="eyebrow">PRIVATE PROFILE</p><h1 class="auth-title">Your profile</h1>
+  <p class="auth-intro">These details are private to your account. Phone is contact information only; OTP verification is disabled.</p>
+  {% if profile.profile_photo_path %}<img src="{{ url_for('profile.profile_photo') }}" alt="Your profile photo" width="112" height="112" style="border-radius:50%;object-fit:cover">{% endif %}
+  <form method="post" enctype="multipart/form-data" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="profile_photo">Profile photo (JPG/PNG/WEBP, max 2 MB)</label><input id="profile_photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp">
+    <label for="phone">Phone number</label><input id="phone" name="phone" type="tel" value="{{ profile.phone or '' }}" placeholder="01XXXXXXXXX">
+    <label for="date_of_birth">Date of birth</label><input id="date_of_birth" name="date_of_birth" type="date" value="{{ profile.date_of_birth.isoformat() if profile.date_of_birth else '' }}">
+    <label for="gender">Gender (optional)</label><select id="gender" name="gender"><option value="">Not specified</option>{% for value,label in [('woman','Woman'),('man','Man'),('non_binary','Non-binary'),('prefer_not_to_say','Prefer not to say')] %}<option value="{{ value }}" {% if profile.gender == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <label for="present_address">Present address (private)</label><input id="present_address" name="present_address" maxlength="255" value="{{ profile.present_address or '' }}">
+    <label for="permanent_address">Permanent address (private)</label><input id="permanent_address" name="permanent_address" maxlength="255" value="{{ profile.permanent_address or '' }}">
+    <label for="institution">University / Institution</label><input id="institution" name="institution" maxlength="160" value="{{ profile.institution or '' }}">
+    <label for="department">Department</label><input id="department" name="department" maxlength="120" value="{{ profile.department or '' }}">
+    <label for="student_id">Student ID (private)</label><input id="student_id" name="student_id" maxlength="80" value="{{ profile.student_id or '' }}">
+    <label for="batch_year">Batch / graduation year</label><input id="batch_year" name="batch_year" type="number" min="1950" max="2034" value="{{ profile.batch_year or '' }}">
+    <label for="occupation">Occupation</label><input id="occupation" name="occupation" maxlength="120" value="{{ profile.occupation or '' }}">
+    <label for="blood_group">Blood group (private)</label><select id="blood_group" name="blood_group"><option value="">Not specified</option>{% for value in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}<option value="{{ value }}" {% if profile.blood_group == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
+    <label for="emergency_contact_name">Emergency contact name (private)</label><input id="emergency_contact_name" name="emergency_contact_name" maxlength="100" value="{{ profile.emergency_contact_name or '' }}">
+    <label for="emergency_contact_phone">Emergency contact phone (private)</label><input id="emergency_contact_phone" name="emergency_contact_phone" type="tel" value="{{ profile.emergency_contact_phone or '' }}">
+    <label for="emergency_contact_relationship">Relationship</label><input id="emergency_contact_relationship" name="emergency_contact_relationship" maxlength="60" value="{{ profile.emergency_contact_relationship or '' }}">
+    <label for="bio">About me</label><textarea id="bio" name="bio" maxlength="500" rows="4">{{ profile.bio or '' }}</textarea>
+    <button class="primary-link auth-submit" type="submit">Save private profile</button>
+  </form>
+  <div class="profile-actions"><a class="primary-link" href="{{ url_for('trips.create_trip') }}">Create a trip</a><a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Browse compatible trips</a><a class="secondary-link" href="{{ url_for('preferences.edit_preferences') }}">Travel preferences</a></div>
 </section>
 {% endblock %}
