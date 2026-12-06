@@ -21,6 +21,20 @@ CREATE TABLE IF NOT EXISTS users (
  PRIMARY KEY (user_id), CONSTRAINT uq_users_email UNIQUE (email)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS user_profiles (
+ user_id BIGINT UNSIGNED NOT NULL,
+ phone VARCHAR(20) NULL, date_of_birth DATE NULL, gender VARCHAR(30) NULL,
+ present_address VARCHAR(255) NULL, permanent_address VARCHAR(255) NULL,
+ institution VARCHAR(160) NULL, department VARCHAR(120) NULL, student_id VARCHAR(80) NULL,
+ batch_year SMALLINT UNSIGNED NULL, occupation VARCHAR(120) NULL, blood_group VARCHAR(5) NULL,
+ emergency_contact_name VARCHAR(100) NULL, emergency_contact_phone VARCHAR(20) NULL,
+ emergency_contact_relationship VARCHAR(60) NULL, bio VARCHAR(500) NULL,
+ profile_photo_path VARCHAR(255) NULL,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY (user_id),
+ CONSTRAINT fk_user_profiles_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS locations (
  location_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  city VARCHAR(100) NOT NULL,
@@ -596,6 +610,7 @@ GRANT SELECT ON travel_companion.v_public_active_profiles TO 'travel_trip_manage
 -- The Compose/CI MYSQL_USER account is created before initialization.
 -- Remove its broad bootstrap database grants, then give it only this role.
 GRANT SELECT, INSERT, UPDATE ON travel_companion.users TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_profiles TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE ON travel_companion.locations TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE ON travel_companion.trips TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_stops TO 'travel_app_role';
