@@ -57,7 +57,7 @@ Target open-source/self-hostable stack:
 - OpenStreetMap — road and place data.
 - Nominatim — self-hosted address search and reverse geocoding.
 - OSRM — self-hosted road routing and route geometry.
-- Self-hosted tile server + Dhaka MBTiles — map background under our control.
+- Planetiler + TileServer GL — build Dhaka MBTiles from OSM data and serve our own Leaflet-compatible map tiles.
 - Python application logic — symmetric destination-along-route matching.
 
 These mapping services are planned and are not yet integrated. Self-hosting requires disk, memory, CPU, data refresh and licence/attribution management. Public OSM demo endpoints are not unlimited free production services. See docs/MAPPING_AND_ROUTE_MATCHING.md for architecture, algorithm, service flow, delivery phases and references.
