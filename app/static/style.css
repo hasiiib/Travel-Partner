@@ -166,3 +166,11 @@ h3 { margin: 16px 0 8px; font-size: 17px; }
 .map-attribution a { color: var(--accent); }
 .leaflet-container { font: inherit; }
 @media (max-width: 700px) { .trip-map { height: 270px; } .route-preview { padding: 12px; } .route-preview-heading { align-items: flex-start; flex-direction: column; } }
+
+/* Custom place search and map-point selection */
+.location-tools { margin: 18px 0 12px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(8,18,32,.55); }
+.location-tools h2 { font-size: 19px; margin: 0 0 14px; }
+.location-search-row { display: flex; gap: 10px; align-items: stretch; }
+.location-search-row input { flex: 1; min-width: 0; }
+.location-search-row button { white-space: nowrap; cursor: pointer; }
+@media (max-width: 560px) { .location-search-row { flex-direction: column; } .location-search-row button { width: 100%; } }
