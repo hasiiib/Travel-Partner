@@ -9,6 +9,7 @@ from .db import get_db
 from .mapping_service import MappingProviderError, geocode_address, route_geojson
 from .route_matching_service import match_route_geometries
 from .dhaka_scope import is_dhaka_point
+from .fare import calculate_fare_shares
 
 trips_bp = Blueprint("trips", __name__, url_prefix="/trips")
 
@@ -205,8 +206,12 @@ def create_trip():
         fare_decimal=Decimal(fare_taka_raw or "0")
         if not fare_decimal.is_finite() or fare_decimal<0 or fare_decimal>Decimal("1000000"):
             raise InvalidOperation
+        if fare_decimal.as_tuple().exponent < -2:
+            raise InvalidOperation
         fare_paisa=int(fare_decimal*100)
         owner_share=Decimal(owner_share_raw) if owner_share_raw else None
+        if owner_share is not None and owner_share.as_tuple().exponent < -2:
+            raise InvalidOperation
     except (InvalidOperation,ValueError):
         flash("Enter a valid BDT fare and owner share.","error")
         return _render_trip_form(locations,400)
@@ -339,10 +344,18 @@ def trip_detail(trip_id):
         i_blocked = False
         blocked_by_owner = False
         cursor.execute(
-            "SELECT EXISTS(SELECT 1 FROM connection_requests WHERE trip_id = %s AND request_status = 'accepted') AS has_accepted",
+            "SELECT COUNT(*) AS accepted_count FROM connection_requests WHERE trip_id=%s AND request_status='accepted'",
             (trip_id,),
         )
-        has_accepted = bool(cursor.fetchone()["has_accepted"])
+        accepted_count = int(cursor.fetchone()["accepted_count"])
+        has_accepted = accepted_count > 0
+        trip["fare_shares"] = None
+        if trip["fare_type"] == "paid" and accepted_count:
+            shares = calculate_fare_shares(int(trip["fare_total_paisa"]), trip["owner_share_percent"], accepted_count)
+            trip["fare_shares"] = {
+                "owner_taka": shares["owner_paisa"] / 100,
+                "passenger_taka": [amount / 100 for amount in shares["passenger_paisa"]],
+            }
         if trip["owner_user_id"] != current_user.user_id:
             cursor.execute(
                 """
