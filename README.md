@@ -1,20 +1,21 @@
 # Travel Companion
 
-Route-aware travel companion discovery: travelers with the same starting point can find others whose destination lies along their planned route.
+Route-aware travel companion discovery: travelers with the same starting point can find others whose destination lies along their planned road route.
 
 **Current deliverable:** Fast, solo-built DBMS mini project  
 **Stack:** Python Flask + MySQL 8.4 + HTML/CSS/JavaScript  
 **Primary run mode:** GitHub Codespaces  
-**Portable demo mode:** Docker Compose on Windows, macOS and Linux
+**Portable demo mode:** Docker Compose on Windows, macOS and Linux  
+**Mapping direction:** Dhaka-first; open-source and self-hostable services (planned, not yet integrated)
 
 ## Run from GitHub in your browser
 
-1. Open this repository on GitHub and select branch `main`.
+1. Open this repository on GitHub and select branch main.
 2. Select Code → Codespaces → Create codespace.
 3. Wait for the environment to build. Docker Compose starts Flask and MySQL; schema and seed data initialize on the first database-volume creation.
 4. Open forwarded port 5000, labelled Travel Companion Web App.
 
-This uses GitHub-hosted Codespaces compute. The normal GitHub file-view page does not execute Flask or MySQL. Codespaces availability and usage limits depend on your account and plan.
+This uses GitHub-hosted Codespaces compute. The normal repository page does not execute Flask or MySQL. Codespaces availability and usage limits depend on your account and plan.
 
 ## Run a downloaded copy (Windows / macOS / Linux)
 
@@ -23,7 +24,7 @@ Install Docker first:
 - macOS: Docker Desktop matching Apple Silicon or Intel.
 - Linux: Docker Engine and Docker Compose v2 plugin.
 
-Then extract/clone the repository, open a terminal in the project folder and run the same command on all three systems:
+Then extract/clone the repository, open a terminal in the project folder and run:
 
     docker compose up --build
 
@@ -45,11 +46,25 @@ MySQL initialization scripts run only when its data directory is empty. After in
 
 ## Project concept
 
-Travelers share the same starting point; final destinations do not need to be identical. A candidate destination can be an intermediate stop along another traveler's route. The academic prototype uses ordered route-stop records in MySQL and does not depend on online map/routing APIs.
+Travelers share the same starting point; final destinations do not need to be identical. Either traveler's destination can be an intermediate point along the other traveler's actual road route. Example: Natun Bazar → Badda can match Natun Bazar → Rampura only when the selected road route to Rampura passes through/near Badda. The app should explain the join/leave point.
+
+## Mapping direction
+
+Dhaka is the first geographic scope. Users search readable addresses or select points on the map; they do not type coordinates. The application resolves and stores coordinates internally for routing and route matching.
+
+Target open-source/self-hostable stack:
+- Leaflet — interactive browser map.
+- OpenStreetMap — road and place data.
+- Nominatim — self-hosted address search and reverse geocoding.
+- OSRM — self-hosted road routing and route geometry.
+- Self-hosted tile server + Dhaka MBTiles — map background under our control.
+- Python application logic — symmetric destination-along-route matching.
+
+These mapping services are planned and are not yet integrated. Self-hosting requires disk, memory, CPU, data refresh and licence/attribution management. Public OSM demo endpoints are not unlimited free production services. See docs/MAPPING_AND_ROUTE_MATCHING.md for architecture, algorithm, service flow, delivery phases and references.
 
 ## Security and privacy
 
-See docs/SECURITY.md. The project uses local development credentials only. Do not commit .env files, real personal data or usable credentials. Docker Compose disables Flask debug mode by default. The app supports password-hashed registration/login, CSRF-protected forms, Flask sessions, trip creation with ordered route stops and owner-only trip cancellation. Route-aware matching now finds trips with the same origin whose final destination appears along the current user's route; block relationships are excluded. Connection requests can be sent, accepted, declined or cancelled; accepting reserves a seat transactionally. Travelers can manage private travel preferences and block/unblock other users. Login and registration POSTs have per-IP rate limits.
+See docs/SECURITY.md. The project uses local development credentials only. Do not commit .env files, real personal data or usable credentials. Docker Compose disables Flask debug mode by default. The app supports password-hashed registration/login, CSRF-protected forms, Flask sessions, trip creation with ordered route stops and owner-only trip cancellation. Route-aware matching currently uses stored ordered route-stop records; future road matching is documented separately. Connection requests can be sent, accepted, declined or cancelled; accepting reserves a seat transactionally. Travelers can manage private travel preferences and block/unblock other users. Login and registration POSTs have per-IP rate limits.
 
 ## Cross-platform policy
 
@@ -58,8 +73,11 @@ See docs/PLATFORM_SUPPORT.md. GitHub Actions tests the Python app on Windows, ma
 ## Key documents
 
 - docs/PRODUCT_SPEC.md — scope and features
-- docs/ROADMAP.md — ASAP delivery gates
+- docs/ROADMAP.md — delivery phases and gates
+- docs/PROJECT_STATUS.md — current progress and implementation status
+- docs/MAPPING_AND_ROUTE_MATCHING.md — mapping stack, address/coordinate behavior, route algorithm, Dhaka data and implementation plan
 - docs/ARCHITECTURE.md — execution and technical design
+- docs/DECISIONS.md — accepted product/technical decisions
 - docs/LOCAL_DEVELOPMENT.md — Codespaces and downloaded-copy instructions
 - docs/PLATFORM_SUPPORT.md — OS support policy and portability rules
 - docs/ERD.md — initial ERD and normalization notes
@@ -69,14 +87,12 @@ See docs/PLATFORM_SUPPORT.md. GitHub Actions tests the Python app on Windows, ma
 - docs/SUBMISSION_SQL.md — clean-run instructions for the consolidated SQL package
 - docs/SECURITY.md — security and privacy baseline
 - database/README.md — schema, seed and trigger initialization
-- docs/DECISIONS.md — accepted product decisions
-- docs/PROJECT_STATUS.md — current progress
 
 ## Working rules
 
 - GitHub is the source of truth for source, SQL, docs and progress.
 - Codespaces is the no-local-download browser option; it is cloud compute.
 - Docker Compose is the portable downloaded-repository option.
-- MySQL is the required DBMS; no external database/API is required now.
+- MySQL is the required DBMS; no external database/API is required for the current academic baseline.
 - Never commit secrets, real personal data or usable sample passwords.
 - Do not mark assignment requirements complete without executable artifacts and evidence.
