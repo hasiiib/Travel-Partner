@@ -6,7 +6,7 @@ Route-aware travel companion discovery: travelers with the same starting point c
 **Stack:** Python Flask + MySQL 8.4 + HTML/CSS/JavaScript  
 **Primary run mode:** GitHub Codespaces  
 **Portable demo mode:** Docker Compose on Windows, macOS and Linux  
-**Mapping:** Dhaka-first Geoapify geocoding/routing + Leaflet/OpenStreetMap route preview; local-offline stack remains planned
+**Mapping:** Dhaka-first Geoapify online mode plus optional Nominatim/OSRM/Planetiler/TileServer GL offline profile; local data preparation and acceptance still required
 
 ## Run from GitHub in your browser
 
@@ -60,7 +60,7 @@ We will support two configurable modes:
 
 Hosted API keys and service URLs will be configuration, never hard-coded or committed. Online and offline modes must be explicit; the app must not silently send address searches to an external provider. The Python matching algorithm remains our own and works with route geometry from either mode.
 
-See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. Geoapify geocoding/routing and the Leaflet route preview support saved and custom canonical places. Route geometry is stored for new trips when the key is configured, shown on trip details and compared on match cards. The matching query checks both directions against directed road geometry. Address search and confirmed map-point selection now create reusable canonical location records; offline Dhaka services and real-world Dhaka acceptance remain in progress.
+See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. Geoapify geocoding/routing and the Leaflet route preview support saved and custom canonical places. Route geometry is stored for new trips when the key is configured, shown on trip details and compared on match cards. The matching query checks both directions against directed road geometry. Address search and confirmed map-point selection create reusable canonical location records. The local/offline provider and data-preparation pipeline are implemented; importing and validating the Dhaka data remains a setup/acceptance task.
 
 ## Security and privacy
 
