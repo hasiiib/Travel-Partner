@@ -16,4 +16,7 @@ htmlcov
 .DS_Store
 Thumbs.db
 frontend/node_modules
-data/
+data/*
+!data/geo/
+data/geo/*
+!data/geo/dhaka_service_area.json
