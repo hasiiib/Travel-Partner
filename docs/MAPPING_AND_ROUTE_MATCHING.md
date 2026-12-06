@@ -43,7 +43,7 @@ An address alone is not enough for a routing engine: the system needs a machine-
 | Address search / reverse geocoding | Self-hosted Nominatim | Convert address to coordinates and map-selected coordinates to readable place details |
 | Road routing | Self-hosted OSRM | Calculate road routes and return route geometry/distance/duration |
 | Route matching | Travel Companion Python service | Decide whether either destination lies along the other traveler's route |
-| Map tiles | Self-hosted tile server + Dhaka-area MBTiles package | Serve map backgrounds without depending on public OSM tile hosting |
+| Map tiles | Planetiler + TileServer GL + Dhaka-area MBTiles | Build vector tiles from OSM data and serve Leaflet-compatible raster tiles locally |
 
 All core components are open source and can be operated under our control. No Google Maps key, paid directions API or mandatory third-party hosted geocoding/routing service is part of the target architecture.
 
@@ -51,7 +51,7 @@ All core components are open source and can be operated under our control. No Go
 
 OpenStreetMap data is free to use under its licence conditions; public OSM tile servers are not an unlimited free tile-hosting service. The target is to serve our own Dhaka map tiles and operate our own geocoder/router. This gives us control over availability and quotas, but transfers storage, memory, CPU, updates, backups and hosting responsibility to us. Self-hosting is not the same as zero operating cost.
 
-Keep service URLs/configuration outside application code. Do not silently fall back to an external provider in a way that leaks a user's searched address.
+For the tile pipeline, Planetiler will build a bounded Dhaka vector MBTiles package from the OSM PBF extract; TileServer GL will serve map tiles locally. TileServer GL supports both vector and server-rendered raster tiles and supports Leaflet clients. We use its raster endpoint with Leaflet to keep the first UI simple.\n\nKeep service URLs/configuration outside application code. Do not silently fall back to an external provider in a way that leaks a user's searched address.
 
 ## 4. Dhaka-first geographic data
 
@@ -148,7 +148,7 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [ ] Prepare a small Dhaka-area OSM extract with buffer and attribution.
 - [ ] Prototype self-hosted Nominatim import/search/reverse lookup.
 - [ ] Prototype self-hosted OSRM route generation and route geometry.
-- [ ] Prototype self-hosted map tile serving from a local Dhaka tile package.
+- [ ] Generate Dhaka vector MBTiles from OSM PBF with Planetiler and serve Leaflet-compatible raster tiles through TileServer GL.
 - [ ] Measure Docker memory, disk, startup time and geocode/route latency.
 - [ ] Document reproducible data-build commands and licences.
 
@@ -182,6 +182,6 @@ Do not store users' live location or continuously track them. Only planned trip 
 - Nominatim installation: https://nominatim.org/release-docs/latest/admin/Installation/
 - OSRM API: https://project-osrm.org/docs/
 - OSRM source: https://github.com/Project-OSRM/osrm-backend
-- OSM Bangladesh extract: https://download.geofabrik.de/asia/bangladesh.html
+- Planetiler: https://github.com/onthegomap/planetiler\n- TileServer GL: https://github.com/maptiler/tileserver-gl\n- OSM Bangladesh extract: https://download.geofabrik.de/asia/bangladesh.html
 - Geofabrik data/licensing notes: https://www.geofabrik.de/en/data/download.html
 - ODbL: https://opendatacommons.org/licenses/odbl/
