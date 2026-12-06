@@ -1,6 +1,6 @@
-"""Backend-only Geoapify adapter for address lookup and road routing.
+"""Backend-only Geoapify and local Nominatim/OSRM adapters.
 
-Never expose the server API key to templates or browser JavaScript.
+Never expose provider credentials or private service URLs to browser JavaScript.
 """
 import json
 import math
