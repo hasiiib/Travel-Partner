@@ -16,8 +16,10 @@ fi
 
 printf 'Travel Companion first-time setup\n'
 printf 'Geoapify key is stored only in your local .env file (not uploaded to GitHub).\n'
-read -r -s -p "Paste your Geoapify API key (press Enter to run without live routing): " GEOAPIFY_API_KEY
+EXISTING_GEOAPIFY_KEY="$(sed -n 's/^GEOAPIFY_API_KEY=//p' .env | tail -n 1)"
+read -r -s -p "Paste Geoapify key (Enter keeps the saved key): " ENTERED_GEOAPIFY_KEY
 printf '\n'
+GEOAPIFY_API_KEY="${ENTERED_GEOAPIFY_KEY:-$EXISTING_GEOAPIFY_KEY}"
 export GEOAPIFY_API_KEY
 
 # Generate unique local-only passwords and a persistent Flask session secret.
@@ -46,12 +48,15 @@ def free_port(start, end):
 values["APP_PORT_PUBLISHED"] = str(free_port(5000, 5099))
 values["MYSQL_PORT_PUBLISHED"] = str(free_port(3306, 3399))
 for key, value in values.items():
-    line = f"{key}={value}"
-    pattern = rf"(?m)^{re.escape(key)}=.*$"
-    if re.search(pattern, content):
-        content = re.sub(pattern, lambda _: line, content)
+    pattern = rf"(?m)^{re.escape(key)}=(.*)$"
+    match = re.search(pattern, content)
+    if match:
+        existing = match.group(1)
+        if existing:
+            value = existing
+        content = re.sub(pattern, lambda _: f"{key}={value}", content)
     else:
-        content += f"\n{line}\n"
+        content += f"\n{key}={value}\n"
 path.write_text(content, encoding="utf-8")
 path.chmod(0o600)
 print(f"Local .env configured (app port {values['APP_PORT_PUBLISHED']}, database port {values['MYSQL_PORT_PUBLISHED']}).")
@@ -89,6 +94,9 @@ then
   docker compose logs --tail=100 web db || true
   fail "The app did not become healthy. Logs are shown above; do not delete the database volume."
 fi
+
+printf '\nApplying safe additive database migration...\n'
+docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261208_dhaka_rides_and_profiles.sql
 
 printf '\nTravel Companion is running.\n'
 printf 'Open: http://localhost:%s\n' "$APP_PORT"
