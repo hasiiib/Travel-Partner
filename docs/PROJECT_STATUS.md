@@ -44,7 +44,7 @@
 - [x] Persist Geoapify road geometry/provider/profile/distance/duration for new trips and use the geometry matcher in live trip search.
 - [x] Add Bangladesh address search and confirmed Leaflet map-point selection; persist reusable canonical place IDs and coordinates.
 
-Geoapify geocoding/routing endpoints and a Leaflet/OpenStreetMap map preview are integrated. New trips persist provider-returned GeoJSON geometry and routing metadata when the API key is configured. Live search checks both destinations against the other directed route while preserving the same-origin, departure, seat, account and block filters. Older trips without saved geometry are not eligible for geometry matching. The trip form supports both seeded locations and newly searched/map-selected canonical places. The first release restricts geocoding and map picks to Bangladesh. Real Dhaka road acceptance and offline local services remain pending.
+Geoapify geocoding/routing endpoints and a Leaflet/OpenStreetMap map preview are integrated. New trips persist provider-returned GeoJSON geometry and routing metadata when the API key is configured. Live search checks both destinations against the other directed route while preserving the same-origin, departure, seat, account and block filters. Older trips without saved geometry are not eligible for geometry matching. The trip form supports both seeded locations and newly searched/map-selected canonical places. The first release restricts geocoding and map picks to Bangladesh. The offline Nominatim/OSRM/Planetiler/TileServer GL profile and preparation scripts are implemented; data import, target-hardware validation and real Dhaka road acceptance remain pending.
 
 ## Remaining submission work
 
