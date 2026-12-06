@@ -72,6 +72,20 @@ class CanonicalLocationIntegrationTests(unittest.TestCase):
         self.assertEqual(picked.status_code, 201)
         self.assertNotEqual(picked.json["location_id"], first.json["location_id"])
 
+        local_place = {
+            "label": "Gulshan, Dhaka, Bangladesh",
+            "lat": 23.7925,
+            "lon": 90.4078,
+            "place_id": "ci-local-gulshan-place",
+            "city": "Dhaka",
+            "state": "Dhaka",
+            "country": "Bangladesh",
+        }
+        app.config["MAP_PROVIDER"] = "local"
+        with patch("app.mapping.geocode_address", return_value=[local_place]):
+            local_saved = client.post("/api/map/locations", json={"query": "Gulshan, Dhaka"}, headers=headers)
+        self.assertEqual(local_saved.status_code, 201)
+
         with app.app_context():
             cursor = get_db().cursor(dictionary=True)
             try:
