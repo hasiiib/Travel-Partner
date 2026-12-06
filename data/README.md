@@ -7,7 +7,7 @@ Generated OpenStreetMap extracts, OSRM graph files and MBTiles are intentionally
 Requirements:
 
 - Docker Engine/Desktop with enough memory allocated to Docker
-- Free SSD space for the PBF, OSRM graph and generated MBTiles; budget several times the PBF size (Planetiler recommends roughly 5–10× input size)
+- Free SSD space for the PBF, OSRM graph and generated MBTiles; budget at least 1 GB plus roughly 5–10× the PBF size for Planetiler output and temporary files; Planetiler also downloads about 1 GB of Natural Earth and ocean-water support data on the first build
 - `curl`
 - `osmium-tool` (`sudo apt install osmium-tool` on Ubuntu; `brew install osmium-tool` on macOS)
 
@@ -17,7 +17,7 @@ From the repository root:
 bash scripts/prepare_offline_mapping.sh
 ```
 
-The preparation script downloads the Bangladesh Geofabrik PBF, extracts only a Dhaka-area bounding box (west 90.05, south 23.45, east 90.70, north 24.20) using complete ways, and deletes the larger source file after extraction. It then builds an OSRM MLD driving graph and a local vector MBTiles file with Planetiler.
+The preparation script downloads the Bangladesh Geofabrik PBF, extracts only a Dhaka-area bounding box (west 90.05, south 23.45, east 90.70, north 24.20) using complete ways, and deletes the larger source file after extraction. It then builds an OSRM MLD driving graph and a local vector MBTiles file with Planetiler. Planetiler's `--download` flag fetches the basemap support datasets needed for a complete style; this is a one-time internet download.
 
 The PBF source, extraction date, bounds and SHA-256 checksum are recorded in `data/osm/DATA_INFO.txt`. OSM data is licensed under ODbL and requires attribution.
 
