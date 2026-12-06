@@ -60,3 +60,21 @@ See [MAPPING_AND_ROUTE_MATCHING.md](MAPPING_AND_ROUTE_MATCHING.md) for architect
 ## Scope rules
 
 Preserve same-origin and destination-along-route matching. Keep local-first and cross-platform. No OTP, external paid map APIs without approval, payments, cloud DB, public hosting or Android app in this DBMS phase. Hosted free mapping APIs may be used only after documented quota, coverage, privacy, attribution and terms checks; local offline Dhaka data remains a supported target. Mark work complete only after CI and evidence pass.
+
+
+## Dhaka-first ride-sharing product expansion (planned)
+
+- [ ] Enforce Dhaka-only trip origins, destinations, waypoints and map pins; reject out-of-scope selections server-side.
+- [ ] Add map-first pickup/drop-off selection with searchable Bangla and English place suggestions, including areas, roads, institutions, hospitals, markets and landmarks supported by the configured geocoder dataset. Do not promise exhaustive coverage beyond source data.
+- [ ] Add vehicle modes: rickshaw, auto-rickshaw, car, bus and bike.
+- [ ] Model ride ownership correctly: personal-vehicle/driver offers only for applicable vehicle types; rickshaw and bus are passenger/public-transport modes and must not imply the user owns the vehicle.
+- [ ] Support free rides and paid fare offers, with explicit BDT amount and clear display.
+- [ ] Add optional fare sharing: owner sets their own percentage; remaining percentage is divided equally among accepted/eligible passengers. Enforce 0–100 bounds and total 100% at the server/database boundary; define rounding so shares sum exactly to the total.
+- [ ] Filter Browse Trips to route-related candidates only, preserving same canonical origin and symmetric destination-on-the-other-directed-road-route matching. Apply vehicle, time, availability and account filters without weakening route eligibility.
+- [ ] Expand profile with optional contact, address, education and emergency details; profile photo upload with secure validation/storage.
+- [ ] Add privacy controls: emergency contact, blood group, full address, phone and student identifiers private by default; explicitly choose what (if anything) appears to other travelers.
+- [ ] Add shared server-side input normalization/validation for phone, email, names, dates, money, percentages, uploaded images and Dhaka location bounds. Auto-correct only deterministic formatting; reject ambiguous or semantically invalid values with actionable errors.
+- [ ] Add migrations, constraints, authorization checks, unit/integration tests, responsive UI and manual acceptance evidence for each feature.
+- [ ] Preserve existing data through additive migrations; never reset the user's local database during upgrade.
+
+Fare-share rule accepted: if the ride owner's share is 60%, the remaining 40% is split equally among the passengers. For example, two passengers pay 20% each. The app must state whether percentages represent shares of the total fare and calculate BDT amounts with deterministic rounding.
