@@ -52,7 +52,7 @@ Travelers share the same starting point; final destinations do not need to be id
 
 ## Mapping direction
 
-Dhaka is the first geographic scope. The current trip form uses readable saved locations; users do not type coordinates. Geoapify resolves those locations internally for route preview and saved road geometry. Arbitrary address search and map-point selection are planned next.
+Dhaka is the first geographic scope. The trip form supports readable saved locations, Bangladesh address search and confirmed map-point selection; users do not type coordinates. Geoapify resolves places internally and stores reusable canonical place IDs and coordinates.
 
 We will support two configurable modes:
 - **Online:** optional hosted map tiles, geocoding and routing APIs. Geoapify is the selected online demo provider because its published free plan lists 3,000 credits/day and up to 5 requests/second, but it has limited commercial use, attribution requirements and no stated free-plan SLA. Dhaka coverage, current terms and reliability must be tested before relying on it for a real multi-user launch.
@@ -60,7 +60,7 @@ We will support two configurable modes:
 
 Hosted API keys and service URLs will be configuration, never hard-coded or committed. Online and offline modes must be explicit; the app must not silently send address searches to an external provider. The Python matching algorithm remains our own and works with route geometry from either mode.
 
-See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. Geoapify geocoding/routing and the Leaflet route preview are integrated for the existing saved-location list. Route geometry is stored for new trips when the key is configured, and the matching query checks both directions against directed road geometry. Address search and confirmed map-point selection now create reusable canonical location records; offline Dhaka services and real-world Dhaka acceptance remain in progress.
+See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. Geoapify geocoding/routing and the Leaflet route preview support saved and custom canonical places. Route geometry is stored for new trips when the key is configured, and the matching query checks both directions against directed road geometry. Address search and confirmed map-point selection now create reusable canonical location records; offline Dhaka services and real-world Dhaka acceptance remain in progress.
 
 ## Security and privacy
 
