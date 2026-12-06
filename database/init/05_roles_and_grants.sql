@@ -16,7 +16,7 @@ GRANT SELECT ON travel_companion.v_public_active_profiles TO 'travel_trip_manage
 -- The Compose/CI MYSQL_USER account is created before initialization.
 -- Remove its broad bootstrap database grants, then give it only this role.
 GRANT SELECT, INSERT, UPDATE ON travel_companion.users TO 'travel_app_role';
-GRANT SELECT ON travel_companion.locations TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE ON travel_companion.locations TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE ON travel_companion.trips TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_stops TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_route_geometry TO 'travel_app_role';
