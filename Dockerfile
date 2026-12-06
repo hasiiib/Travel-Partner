@@ -1,7 +1,7 @@
 FROM node:22-alpine AS frontend-assets
 WORKDIR /frontend
 COPY frontend/package.json .
-RUN npm install --omit=dev
+RUN npm install --omit=dev --package-lock=false
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /workspace
