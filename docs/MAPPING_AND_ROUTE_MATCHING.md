@@ -1,6 +1,6 @@
 # Dhaka Mapping and Road-Route Matching Plan
 
-**Status:** Geoapify backend adapter and authenticated JSON endpoints implemented; interactive Leaflet road-route preview added; persistence and live Dhaka acceptance pending  
+**Status:** Geoapify backend, Leaflet preview, route geometry persistence and symmetric live matching implemented; arbitrary address selection and Dhaka acceptance pending  
 **Updated:** 2026-12-06  
 **Initial coverage:** Dhaka, Bangladesh
 
@@ -195,7 +195,7 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [x] Add Geoapify geocoding/routing adapter and authenticated JSON endpoints; keep provider-specific logic out of trip/matching views.
 - [x] Implement ordered Geoapify route calculation, geometry validation and persistence; route caching remains pending.
 - [x] Implement pure-Python directed polyline projection and symmetric same-origin overlap helper with unit tests.
-- [ ] Integrate the helper with hosted/local route geometry and road-snapped destination coordinates; connect it to trip search and return a match explanation.
+- [x] Integrate stored GeoJSON with the symmetric matcher and live trip search; return match direction and approximate route offset.
 - [x] Add GeoJSON conversion, symmetric/bypassed-road tests and MySQL matching/block integration tests; Dhaka-specific parallel-road/one-way acceptance remains pending.
 
 ### Phase M3 — User interface
