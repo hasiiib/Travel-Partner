@@ -46,7 +46,7 @@ def list_requests():
                    cr.request_status, cr.message, cr.created_at, cr.responded_at,
                    requester.full_name AS requester_name,
                    owner.user_id AS owner_user_id, owner.full_name AS owner_name,
-                   origin.city AS origin_city, destination.city AS destination_city,
+                   COALESCE(origin.display_name, origin.city) AS origin_city, COALESCE(destination.display_name, destination.city) AS destination_city,
                    t.departure_at, t.trip_status AS trip_status,
                    CASE WHEN EXISTS (
                        SELECT 1 FROM user_blocks AS b

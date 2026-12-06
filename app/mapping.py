@@ -1,9 +1,16 @@
-"""Authenticated JSON endpoints for map search and route preview."""
+"""Authenticated JSON endpoints for map search, place saving and route preview."""
+import mysql.connector
 from flask import Blueprint, current_app, jsonify, request
 from flask_login import login_required
 
+from .db import get_db
 from .extensions import limiter
-from .mapping_service import MappingProviderError, geocode_address, route_geojson
+from .mapping_service import (
+    MappingProviderError,
+    geocode_address,
+    reverse_geocode,
+    route_geojson,
+)
 
 mapping_bp = Blueprint("mapping", __name__, url_prefix="/api/map")
 
@@ -17,9 +24,77 @@ def geocode():
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except MappingProviderError as exc:
-        current_app.logger.info("Geocoding unavailable: %s", str(exc))
+        current_app.logger.info("Geocoding unavailable: %s", type(exc).__name__)
         return jsonify({"error": str(exc)}), 503
     return jsonify({"results": results})
+
+
+@mapping_bp.post("/locations")
+@login_required
+@limiter.limit("12 per minute")
+def create_location():
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Send a JSON object describing an address or map point."}), 400
+    try:
+        query = str(payload.get("query") or "").strip()
+        if query:
+            results = geocode_address(query, limit=1)
+            if not results:
+                return jsonify({"error": "No matching Bangladesh place was found."}), 404
+            place = results[0]
+        else:
+            place = reverse_geocode(payload.get("lat"), payload.get("lon"))
+
+        country = place.get("country") or "Bangladesh"
+        if country.strip().lower() != "bangladesh":
+            return jsonify({"error": "Only Bangladesh locations are supported in this release."}), 400
+
+        label = " ".join(str(place.get("label") or "").split())
+        if not label:
+            return jsonify({"error": "The selected place has no readable address."}), 400
+        latitude, longitude = float(place["lat"]), float(place["lon"])
+        if not (20.5 <= latitude <= 26.7 and 88.0 <= longitude <= 92.8):
+            return jsonify({"error": "Choose a place inside Bangladesh."}), 400
+        place_id = str(place.get("place_id") or f"coord:{latitude:.6f}:{longitude:.6f}")[:128]
+        city = str(place.get("city") or label)[:100]
+
+        connection = get_db()
+        cursor = connection.cursor()
+        try:
+            cursor.execute(
+                """
+                INSERT INTO locations
+                    (city, region, country, display_name, latitude, longitude, provider, provider_place_id)
+                VALUES (%s, NULL, %s, %s, %s, %s, 'geoapify', %s)
+                ON DUPLICATE KEY UPDATE
+                    location_id = LAST_INSERT_ID(location_id),
+                    display_name = VALUES(display_name),
+                    latitude = VALUES(latitude),
+                    longitude = VALUES(longitude),
+                    city = VALUES(city),
+                    country = VALUES(country)
+                """,
+                (city, country, label[:255], latitude, longitude, place_id),
+            )
+            location_id = cursor.lastrowid
+            connection.commit()
+        finally:
+            cursor.close()
+        return jsonify({
+            "location_id": location_id,
+            "label": label,
+            "lat": latitude,
+            "lon": longitude,
+        }), 201
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except MappingProviderError as exc:
+        current_app.logger.info("Location lookup unavailable: %s", type(exc).__name__)
+        return jsonify({"error": str(exc)}), 503
+    except mysql.connector.Error as exc:
+        current_app.logger.warning("Canonical location save failed: %s", type(exc).__name__)
+        return jsonify({"error": "The selected location could not be saved."}), 503
 
 
 @mapping_bp.post("/route")
@@ -27,11 +102,13 @@ def geocode():
 @limiter.limit("20 per minute")
 def route():
     payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Send a JSON object containing route waypoints."}), 400
     try:
         result = route_geojson(payload.get("waypoints"), payload.get("mode", "drive"))
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except MappingProviderError as exc:
-        current_app.logger.info("Routing unavailable: %s", str(exc))
+        current_app.logger.info("Routing unavailable: %s", type(exc).__name__)
         return jsonify({"error": str(exc)}), 503
     return jsonify(result)

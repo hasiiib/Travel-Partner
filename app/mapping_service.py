@@ -43,6 +43,24 @@ def _api_key():
     return key
 
 
+def _normalize_geocode_result(item):
+    try:
+        lat, lon = float(item["lat"]), float(item["lon"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    return {
+        "label": item.get("formatted") or item.get("address_line1") or "Selected place",
+        "lat": lat,
+        "lon": lon,
+        "place_id": item.get("place_id"),
+        "city": item.get("city") or item.get("town") or item.get("village") or item.get("suburb"),
+        "state": item.get("state") or item.get("state_district") or item.get("county"),
+        "country": item.get("country") or "Bangladesh",
+    }
+
+
 def geocode_address(text, limit=5):
     query = " ".join((text or "").split())
     if not query or len(query) > 200:
@@ -60,19 +78,44 @@ def geocode_address(text, limit=5):
     )
     results = []
     for item in payload.get("results", []):
-        try:
-            lat, lon = float(item["lat"]), float(item["lon"])
-        except (KeyError, TypeError, ValueError):
+        if not isinstance(item, dict):
             continue
-        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-            continue
-        results.append({
-            "label": item.get("formatted") or item.get("address_line1") or "Selected place",
-            "lat": lat,
-            "lon": lon,
-            "place_id": item.get("place_id"),
-        })
+        normalized = _normalize_geocode_result(item)
+        if normalized:
+            results.append(normalized)
     return results
+
+
+def reverse_geocode(latitude, longitude):
+    if isinstance(latitude, bool) or isinstance(longitude, bool):
+        raise ValueError("Map coordinates must be valid numbers.")
+    try:
+        latitude, longitude = float(latitude), float(longitude)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Map coordinates must be valid numbers.") from exc
+    if not math.isfinite(latitude) or not math.isfinite(longitude):
+        raise ValueError("Map coordinates must be finite numbers.")
+    # The first release intentionally accepts map picks only inside Bangladesh.
+    if not (20.5 <= latitude <= 26.7 and 88.0 <= longitude <= 92.8):
+        raise ValueError("Choose a point inside Bangladesh.")
+    payload = _request_json(
+        current_app.config["GEOAPIFY_GEOCODING_BASE_URL"] + "/reverse",
+        {
+            "lat": f"{latitude:.7f}",
+            "lon": f"{longitude:.7f}",
+            "lang": current_app.config.get("GEOAPIFY_LANGUAGE", "en"),
+            "limit": 1,
+            "filter": "countrycode:bd",
+            "format": "json",
+            "apiKey": _api_key(),
+        },
+    )
+    for item in payload.get("results", []):
+        if isinstance(item, dict):
+            normalized = _normalize_geocode_result(item)
+            if normalized:
+                return normalized
+    raise MappingProviderError("No Bangladesh address was found at that map point.")
 
 
 def route_geojson(waypoints, mode="drive"):

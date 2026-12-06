@@ -26,9 +26,19 @@ CREATE TABLE IF NOT EXISTS locations (
  city VARCHAR(100) NOT NULL,
  region VARCHAR(100) NULL,
  country VARCHAR(100) NOT NULL DEFAULT 'Bangladesh',
+ display_name VARCHAR(255) NULL,
+ latitude DECIMAL(10,7) NULL,
+ longitude DECIMAL(10,7) NULL,
+ provider VARCHAR(30) NULL,
+ provider_place_id VARCHAR(128) NULL,
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY (location_id),
- CONSTRAINT uq_locations_city_region_country UNIQUE (city,region,country)
+ CONSTRAINT uq_locations_city_region_country UNIQUE (city,region,country),
+ CONSTRAINT uq_locations_provider_place UNIQUE (provider,provider_place_id),
+ CONSTRAINT chk_location_coordinates CHECK (
+   (latitude IS NULL AND longitude IS NULL) OR
+   (latitude IS NOT NULL AND longitude IS NOT NULL)
+ )
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS trips (
@@ -586,7 +596,7 @@ GRANT SELECT ON travel_companion.v_public_active_profiles TO 'travel_trip_manage
 -- The Compose/CI MYSQL_USER account is created before initialization.
 -- Remove its broad bootstrap database grants, then give it only this role.
 GRANT SELECT, INSERT, UPDATE ON travel_companion.users TO 'travel_app_role';
-GRANT SELECT ON travel_companion.locations TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE ON travel_companion.locations TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE ON travel_companion.trips TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_stops TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_route_geometry TO 'travel_app_role';

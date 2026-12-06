@@ -96,7 +96,7 @@ See docs/MAPPING_AND_ROUTE_MATCHING.md for service choices, algorithm, data mode
 7. Exclude the same user, blocked users and trips that are not available.
 8. Results include a readable match reason and proposed join/leave point.
 
-The current application still implements academic ordered-stop matching. Real road-route calculation and corridor matching are planned, not yet implemented.
+The application now calculates and stores Geoapify road geometry for new trips when configured, then checks both destinations against the other directed route using a configurable corridor. Real Dhaka road coverage and corridor tuning remain acceptance tasks.
 
 ## 8. Privacy and safety baseline
 

@@ -25,7 +25,7 @@ erDiagram
 | Table | Purpose |
 |---|---|
 | users | Account identity and status |
-| locations | Canonical city/location list |
+| locations | Canonical city/address points with optional geocoded coordinates and provider identity |
 | trips | Travel plan, owner, endpoints and departure |
 | trip_stops | Ordered origin/intermediate/destination route |
 | trip_route_geometry | One provider-calculated ordered road geometry and metadata per trip |

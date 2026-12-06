@@ -1,6 +1,6 @@
 # Dhaka Mapping and Road-Route Matching Plan
 
-**Status:** Geoapify backend, Leaflet preview, route geometry persistence and symmetric live matching implemented; arbitrary address selection and Dhaka acceptance pending  
+**Status:** Geoapify backend, Leaflet preview, canonical address/map-point selection, route persistence and symmetric live matching implemented; Dhaka acceptance pending  
 **Updated:** 2026-12-06  
 **Initial coverage:** Dhaka, Bangladesh
 
@@ -125,11 +125,11 @@ The backend now has an environment-configured Geoapify adapter (`app/mapping_ser
 - Routing currently supports `drive`, `walk` and `bicycle`; intermediate points use `pass_through` so route direction remains continuous.
 - The API adapter has unit tests for input validation and provider response handling. Real provider calls and Dhaka coverage have not yet been verified in this environment.
 
-The authenticated POST route endpoint requires a CSRF token. When Geoapify is configured, trip creation geocodes the selected saved locations, calculates the ordered driving route before opening the database transaction, and atomically saves its GeoJSON geometry and provider/profile/distance/duration metadata in `trip_route_geometry` with the trip.
+The authenticated POST route endpoint requires a CSRF token. When Geoapify is configured, trip creation uses stored coordinates for custom canonical places and geocodes legacy saved locations as needed, calculates the ordered driving route before opening the database transaction, and atomically saves its GeoJSON geometry and provider/profile/distance/duration metadata in `trip_route_geometry` with the trip.
 
 ### Implemented Leaflet trip route preview
 
-The trip creation page renders a Leaflet map with OpenStreetMap tiles and attribution. When the user chooses saved origin, intermediate stops and destination, browser code calls the authenticated backend geocoder and routing endpoints, draws the ordered driving route and displays provider distance/time. The browser never receives the Geoapify server key. The map preview and saved route currently use the existing saved `locations` records; arbitrary address/map-point persistence is still pending. The public OSM tile service is suitable only for a small demo and must follow its usage policy.
+The trip creation page renders a Leaflet map with OpenStreetMap tiles and attribution. Users can choose saved places, search Bangladesh addresses, or click and confirm a map point. Custom places are forward/reverse geocoded on the backend and stored once by provider place ID with readable label and internal coordinates. The browser never receives the Geoapify server key. The map preview draws the ordered driving route and displays provider distance/time. The public OSM tile service is suitable only for a small demo and must follow its usage policy.
 
 ### Implemented geometry matching integration
 
@@ -148,13 +148,13 @@ Start with car/road routing for the Dhaka prototype. Keep the routing adapter pr
 
 ## 8. Proposed data model impact
 
-The existing locations reference table stores human-readable place fields. Extend it through a reviewed migration rather than replacing existing location IDs:
+The `locations` table preserves existing IDs and now supports `display_name`, latitude/longitude, provider and provider place ID. `database/migrations/20261207_add_geocoded_locations.sql` adds these fields to existing installations.
 - canonical/display name and address fields;
 - latitude and longitude;
 - optional OSM place identifier and source/provider metadata;
 - selected-point validation and uniqueness/normalization rules.
 
-Add a route record or route-geometry record linked to a trip, with geometry, routing provider/engine, profile, data/build metadata, distance, duration and calculated-at timestamp. Keep ordered waypoints in the existing route-stop concept where possible. Avoid duplicate coordinate copies without a clear ownership rule.
+A one-to-one route-geometry record linked to a trip stores GeoJSON, routing provider/profile, distance, duration and calculated-at timestamp. Keep ordered waypoints in the existing route-stop concept where possible. Avoid duplicate coordinate copies without a clear ownership rule.
 
 Do not store users' live location or continuously track them. Only planned trip endpoints/waypoints are required.
 
@@ -190,7 +190,7 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [ ] Document reproducible data-build commands and licences.
 
 ### Phase M2 — Database and backend
-- [x] Add a one-to-one trip route-geometry table and a migration for existing databases; arbitrary address-place normalization remains pending.
+- [x] Add a one-to-one trip route-geometry table and migration, plus canonical geocoded location fields and migration.
 - [x] Add route geometry and routing metadata persistence, plus a migration for existing databases.
 - [x] Add Geoapify geocoding/routing adapter and authenticated JSON endpoints; keep provider-specific logic out of trip/matching views.
 - [x] Implement ordered Geoapify route calculation, geometry validation and persistence; route caching remains pending.
@@ -199,9 +199,9 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [x] Add GeoJSON conversion, symmetric/bypassed-road tests and MySQL matching/block integration tests; Dhaka-specific parallel-road/one-way acceptance remains pending.
 
 ### Phase M3 — User interface
-- [x] Add Leaflet map and Geoapify road-route preview for saved locations.
-- [ ] Add arbitrary address search and map-point selection with canonical location persistence.
-- [ ] Support selecting and confirming a point on the map.
+- [x] Add Leaflet map and Geoapify road-route preview for saved and custom locations.
+- [x] Add Bangladesh address search and map-point selection with canonical location persistence.
+- [x] Support selecting and confirming a point on the map.
 - [ ] Show road route, origin, destination and ordered waypoints.
 - [x] Explain which destination matches which route and show approximate route offset.
 - [ ] Show the road-snapped join/leave point on the map.

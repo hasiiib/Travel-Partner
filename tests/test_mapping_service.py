@@ -7,6 +7,7 @@ from app.mapping_service import (
     MappingProviderError,
     geocode_address,
     route_geojson,
+    reverse_geocode,
 )
 
 
@@ -38,6 +39,30 @@ class GeoapifyServiceTests(unittest.TestCase):
         self.assertEqual(params["text"], "Badda, Dhaka")
         self.assertEqual(params["filter"], "countrycode:bd")
         self.assertEqual(params["apiKey"], "unit-test-secret")
+
+    @patch("app.mapping_service._request_json")
+    def test_reverse_geocode_returns_canonical_place_metadata(self, request_json):
+        request_json.return_value = {
+            "results": [{
+                "formatted": "Natun Bazar, Dhaka, Bangladesh",
+                "lat": 23.7806,
+                "lon": 90.4250,
+                "place_id": "geo-place-1",
+                "city": "Dhaka",
+                "state": "Dhaka",
+                "country": "Bangladesh",
+            }]
+        }
+        with self.app.app_context():
+            result = reverse_geocode(23.7806, 90.4250)
+        self.assertEqual(result["label"], "Natun Bazar, Dhaka, Bangladesh")
+        self.assertEqual(result["place_id"], "geo-place-1")
+        self.assertEqual(request_json.call_args.args[1]["filter"], "countrycode:bd")
+
+    def test_reverse_geocode_rejects_points_outside_bangladesh(self):
+        with self.app.app_context():
+            with self.assertRaises(ValueError):
+                reverse_geocode(51.5, -0.12)
 
     def test_geocode_rejects_empty_or_overlong_query(self):
         with self.app.app_context():
