@@ -7,6 +7,9 @@
   {% if profile.profile_photo_path %}<img src="{{ url_for('profile.profile_photo') }}" alt="Your profile photo" width="112" height="112" style="border-radius:50%;object-fit:cover">{% endif %}
   <form method="post" enctype="multipart/form-data" class="auth-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="full_name">Full name</label><input id="full_name" name="full_name" maxlength="100" required value="{{ current_user.full_name }}">
+    <label>Email address</label><input type="email" value="{{ current_user.email }}" disabled>
+    <p class="form-hint">Email changes are disabled until an email-verification flow is approved.</p>
     <label for="profile_photo">Profile photo (JPG/PNG/WEBP, max 2 MB)</label><input id="profile_photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp">
     <label for="phone">Phone number</label><input id="phone" name="phone" type="tel" value="{{ profile.phone or '' }}" placeholder="01XXXXXXXXX">
     <label for="date_of_birth">Date of birth</label><input id="date_of_birth" name="date_of_birth" type="date" value="{{ profile.date_of_birth.isoformat() if profile.date_of_birth else '' }}">
