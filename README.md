@@ -52,10 +52,10 @@ Travelers share the same starting point; final destinations do not need to be id
 
 ## Mapping direction
 
-Dhaka is the first geographic scope. Users search readable addresses or select points on the map; they do not type coordinates. The application resolves and stores coordinates internally for routing and route matching.
+Dhaka is the first geographic scope. The current trip form uses readable saved locations; users do not type coordinates. Geoapify resolves those locations internally for route preview and saved road geometry. Arbitrary address search and map-point selection are planned next.
 
 We will support two configurable modes:
-- **Online:** optional hosted map tiles, geocoding and routing APIs. Geoapify is the first prototype candidate because its published free plan lists 3,000 credits/day and up to 5 requests/second, but it has limited commercial use, attribution requirements and no stated free-plan SLA. Dhaka coverage, current terms and reliability must be tested before selection.
+- **Online:** optional hosted map tiles, geocoding and routing APIs. Geoapify is the selected online demo provider because its published free plan lists 3,000 credits/day and up to 5 requests/second, but it has limited commercial use, attribution requirements and no stated free-plan SLA. Dhaka coverage, current terms and reliability must be tested before relying on it for a real multi-user launch.
 - **Offline/local:** Leaflet + local Dhaka OSM data + Nominatim + OSRM + Planetiler/TileServer GL. Download the data and required software/images once; after setup, the local app can run without an internet connection.
 
 Hosted API keys and service URLs will be configuration, never hard-coded or committed. Online and offline modes must be explicit; the app must not silently send address searches to an external provider. The Python matching algorithm remains our own and works with route geometry from either mode.
