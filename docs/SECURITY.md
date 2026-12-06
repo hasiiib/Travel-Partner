@@ -30,6 +30,7 @@
 - Geoapify geocoding, reverse geocoding and routing are called only by authenticated backend endpoints. Browser code never receives the server API key.
 - Address and map-point save endpoints require CSRF, are rate-limited, accept Bangladesh coordinates only and store only place labels/coordinates/provider IDs needed for planned trips.
 - Do not send account names, email addresses, phone numbers or chat content to mapping providers. Only the address query or selected coordinates are transmitted.
+- The offline Compose override binds the app, database and tile-server host ports to loopback; Nominatim and OSRM are private Compose-network services. Do not change these bindings to public interfaces without a separate deployment/security review.
 
 ## Remaining security work
 
