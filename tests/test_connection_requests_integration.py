@@ -42,6 +42,7 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
                     ("CI Connection Dhaka", "CI Connection Badda"),
                 )
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
+                get_db().commit()
             finally:
                 cursor.close()
 
