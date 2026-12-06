@@ -70,3 +70,16 @@ Geoapify online and local Nominatim/OSRM geocoding/routing endpoints and a confi
 - Sensitive profile fields private by default, with explicit visibility controls and authorization tests.
 - Centralized input normalization and server-side validation; deterministic formatting fixes only, otherwise clear validation errors.
 - These are planned requirements, not implemented/verified features yet.
+
+
+## Implementation branch update (2026-12-06)
+Implemented in the current feature branch:
+- Additive/idempotent migration adds private one-to-one profile storage and vehicle/fare columns without dropping existing rows or tables.
+- Private profile editing includes name, optional date of birth/gender, phone, present/permanent address, institution, department, student ID, batch year, occupation, blood group, emergency contact, bio and profile photo. Sensitive fields are owner-only; OTP is still off.
+- Profile photo files use generated filenames, signature checks, a 2 MB cap and storage outside the public static directory.
+- Trip creation supports rickshaw, auto-rickshaw, car, bus and bike; rickshaw/bus cannot be marked as a user's own vehicle. Free/paid BDT offers and owner-share percentages are validated server-side.
+- Fare shares are calculated in integer paisa with deterministic remainder distribution.
+- Map search, reverse geocoding, canonical saved locations, route preview and trip location choices are restricted to a versioned Dhaka service-area envelope.
+- Browse Trips now returns only same-origin, symmetric directed-road-route matches, with mode, time, seats, account and bidirectional block filters.
+
+Not yet certified: the v1 geofence is a bounding envelope derived from a GIS layer extent, not an authoritative DNCC+DSCC polygon; live Geoapify Bangla/English coverage, real Dhaka road edge cases, manual browser acceptance, and two-account end-to-end fare-split testing still require local verification. CI results must pass before merging this implementation.
