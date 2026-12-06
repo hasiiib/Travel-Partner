@@ -7,6 +7,7 @@ Generated OpenStreetMap extracts, OSRM graph files and MBTiles are intentionally
 Requirements:
 
 - Docker Engine/Desktop with enough memory allocated to Docker
+- Free SSD space for the PBF, OSRM graph and generated MBTiles; budget several times the PBF size (Planetiler recommends roughly 5–10× input size)
 - `curl`
 - `osmium-tool` (`sudo apt install osmium-tool` on Ubuntu; `brew install osmium-tool` on macOS)
 
