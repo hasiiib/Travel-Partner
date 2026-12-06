@@ -42,6 +42,7 @@ class BlockManagementMySQLIntegrationTests(unittest.TestCase):
                     (owner_email, blocker_email),
                 )
                 user_ids = {row["email"]: row["user_id"] for row in cursor.fetchall()}
+                get_db().commit()
             finally:
                 cursor.close()
 
