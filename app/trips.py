@@ -24,7 +24,10 @@ def load_locations():
 
 def _build_route_geometry(route_location_ids, locations):
     """Calculate a road route before opening the trip-creation transaction."""
-    if current_app.config.get("MAP_PROVIDER") != "geoapify" or not current_app.config.get("GEOAPIFY_API_KEY"):
+    provider = current_app.config.get("MAP_PROVIDER", "geoapify")
+    if provider == "geoapify" and not current_app.config.get("GEOAPIFY_API_KEY"):
+        return None
+    if provider not in {"geoapify", "local"}:
         return None
 
     by_id = {int(item["location_id"]): item for item in locations}
@@ -181,7 +184,7 @@ def create_trip():
                 VALUES (%s, %s, %s, %s, %s, %s)
                 """,
                 (
-                    trip_id, "geoapify", "drive", json.dumps(route_data["geometry"]),
+                    trip_id, current_app.config.get("MAP_PROVIDER", "geoapify"), "drive", json.dumps(route_data["geometry"]),
                     route_data["distance_m"], route_data["duration_s"],
                 ),
             )
