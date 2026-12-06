@@ -44,7 +44,7 @@ On the first run, MySQL automatically executes the SQL files in database/init/:
 - 05_roles_and_grants.sql — least-privilege MySQL roles and GRANT/REVOKE demonstration.
 - 06_performance_indexes.sql — additional composite index for activity-log lookups.
 
-For an existing database created before route geometry was added, apply the required migration files once as a MySQL administrator: first `database/migrations/20261206_add_trip_route_geometry.sql`, then `database/migrations/20261207_add_geocoded_locations.sql`. Do not delete your database volume just to apply migrations. MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
+For an existing database created before route geometry was added, apply the required migration files once as a MySQL administrator: first `database/migrations/20261206_add_trip_route_geometry.sql`, then `database/migrations/20261207_add_geocoded_locations.sql`. The quickstart automatically applies the repeatable `database/migrations/20261208_dhaka_rides_and_profiles.sql` migration. Do not delete your database volume just to apply migrations. MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
 
 ## Project concept
 
