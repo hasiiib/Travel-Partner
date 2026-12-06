@@ -20,6 +20,15 @@
 - Error responses do not expose raw database exception details.
 - Baseline response headers and request-size limit are enabled.
 
+## Mapping-provider secret handling
+
+- Geoapify credentials are read only from environment variables (`GEOAPIFY_API_KEY`) and passed into Flask configuration; they are not stored in source files, SQL, templates or public health responses.
+- The checked-in `.env.example` contains an empty placeholder only. Local `.env` is ignored by Git and excluded from the Docker build context.
+- Docker Compose explicitly passes mapping configuration into the web container. The mapping provider is selected with `MAP_PROVIDER` (`geoapify` or reserved `local` mode); unsupported values fail application configuration rather than silently switching providers.
+- Keep the server-side geocoding/routing key secret. If a browser-visible tile key is later required, create a separate restricted key and expose only that restricted key. Do not reuse a server key in browser JavaScript.
+- Any key pasted into chat, committed, or exposed in a URL should be considered compromised and rotated in the Geoapify dashboard. Do not put keys in query-string examples, logs, screenshots or issue reports.
+- Mapping requests are not integrated yet; this change prepares secure configuration only and does not claim live geocoding/routing is working.
+
 ## Remaining security work
 
 - The default rate-limit backend is memory:// and is suitable only for this single-process local demo. It resets when the process restarts and is not shared across workers. Configure a shared Redis-compatible storage before multi-worker/public deployment.

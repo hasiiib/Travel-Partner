@@ -1,0 +1,46 @@
+import unittest
+from unittest.mock import patch
+
+from app.mapping_config import load_mapping_config
+
+
+class MappingConfigTests(unittest.TestCase):
+    def test_geoapify_defaults_do_not_require_a_key_at_startup(self):
+        with patch.dict("os.environ", {}, clear=True):
+            config = load_mapping_config()
+
+        self.assertEqual(config["MAP_PROVIDER"], "geoapify")
+        self.assertEqual(config["GEOAPIFY_API_KEY"], "")
+        self.assertEqual(
+            config["GEOAPIFY_GEOCODING_BASE_URL"],
+            "https://api.geoapify.com/v1/geocode",
+        )
+
+    def test_reads_key_and_normalizes_base_urls(self):
+        values = {
+            "MAP_PROVIDER": " GEOAPIFY ",
+            "GEOAPIFY_API_KEY": "test-secret",
+            "GEOAPIFY_GEOCODING_BASE_URL": "https://example.test/geocode/",
+            "GEOAPIFY_ROUTING_BASE_URL": "https://example.test/route/",
+            "GEOAPIFY_LANGUAGE": "bn",
+        }
+        with patch.dict("os.environ", values, clear=True):
+            config = load_mapping_config()
+
+        self.assertEqual(config["GEOAPIFY_API_KEY"], "test-secret")
+        self.assertEqual(config["GEOAPIFY_GEOCODING_BASE_URL"], "https://example.test/geocode")
+        self.assertEqual(config["GEOAPIFY_ROUTING_BASE_URL"], "https://example.test/route")
+        self.assertEqual(config["GEOAPIFY_LANGUAGE"], "bn")
+
+    def test_rejects_unknown_provider_instead_of_silent_fallback(self):
+        with patch.dict("os.environ", {"MAP_PROVIDER": "unknown"}, clear=True):
+            with self.assertRaises(ValueError):
+                load_mapping_config()
+
+    def test_local_provider_can_be_selected_explicitly(self):
+        with patch.dict("os.environ", {"MAP_PROVIDER": "local"}, clear=True):
+            self.assertEqual(load_mapping_config()["MAP_PROVIDER"], "local")
+
+
+if __name__ == "__main__":
+    unittest.main()

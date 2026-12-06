@@ -13,6 +13,7 @@ from .connection_requests import requests_bp
 from .db import get_db, init_app as init_db_app
 from .extensions import limiter
 from .preferences import preferences_bp
+from .mapping_config import load_mapping_config
 from .trips import trips_bp
 
 csrf = CSRFProtect()
@@ -42,6 +43,7 @@ def create_app(test_config=None) -> Flask:
         DB_PASSWORD=os.getenv("DB_PASSWORD", ""),
         DB_CONNECT_TIMEOUT=int(os.getenv("DB_CONNECT_TIMEOUT", "5")),
     )
+    app.config.update(load_mapping_config())
     if test_config:
         app.config.update(test_config)
 
