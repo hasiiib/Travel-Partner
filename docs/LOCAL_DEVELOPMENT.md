@@ -4,7 +4,7 @@ The project uses the same Docker Compose services on every host. The downloaded-
 
 ## Option A — GitHub Codespaces (no local project download)
 
-1. Open the repository on GitHub and switch to feature/local-dbms-web-app.
+1. Open the repository on GitHub and switch to main.
 2. Click Code → Codespaces → Create codespace.
 3. Wait for the dev container to build. It includes Python and starts MySQL 8.4 through Compose.
 4. Flask listens on port 5000. Open the forwarded Travel Companion Web App port in the Ports tab/browser.
