@@ -45,13 +45,15 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="danger-button" type="submit">Cancel this trip</button>
     </form>
-  {% elif trip.trip_status == 'open' and trip.seats_available > 0 and not i_blocked and not blocked_by_owner %}
+  {% elif trip.trip_status == 'open' and trip.seats_available > 0 and not i_blocked and not blocked_by_owner and route_compatible %}
     <form method="post" action="{{ url_for('connection_requests.create_request', trip_id=trip.trip_id) }}" class="request-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="request-message">Message to the trip owner (optional)</label>
       <textarea id="request-message" name="message" maxlength="500" rows="3" placeholder="Introduce yourself or share a short note"></textarea>
       <button class="primary-link auth-submit" type="submit">Request to join</button>
     </form>
+  {% elif trip.owner_user_id != current_user.user_id and trip.trip_status == 'open' and trip.seats_available > 0 and not i_blocked and not blocked_by_owner and not route_compatible %}
+    <p class="form-hint">To request this trip, first create an active Dhaka trip with the same starting point and a compatible directed road route.</p>
   {% elif trip.owner_user_id != current_user.user_id and (i_blocked or blocked_by_owner) %}
     <p class="form-hint">A connection request is unavailable for this trip.</p>
   {% endif %}
