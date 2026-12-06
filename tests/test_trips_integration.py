@@ -39,6 +39,7 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
                     ("CI Natun Bazar", "CI Badda", "CI Gulshan", "CI Rampura"),
                 )
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
+                get_db().commit()
             finally:
                 cursor.close()
 
@@ -70,7 +71,7 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
                 "notes": "CI route-order test",
             },
         )
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 302, response.get_data(as_text=True))
         self.assertIn("/trips/", response.headers["Location"])
 
         detail = owner_client.get(response.headers["Location"])
