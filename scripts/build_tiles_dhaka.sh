@@ -20,6 +20,7 @@ docker run --rm \
   -v "$TILE_DIR:/output" \
   ghcr.io/onthegomap/planetiler:latest \
   --memory="$MEMORY" \
+  --download \
   --osm-path=/input/dhaka-buffer.osm.pbf \
   --output=/output/dhaka.mbtiles
 
