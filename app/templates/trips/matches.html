@@ -1,6 +1,6 @@
 {% extends "auth/base.html" %}
 {% block title %}Route matches · Travel Companion{% endblock %}
-{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
 {% block content %}
 <section class="page-heading">
   <div>
@@ -40,7 +40,7 @@
              data-own-start-label="{{ trip.origin_city }}"
              data-own-end-label="{{ trip.destination_city }}"
              data-candidate-end-label="{{ match.destination_city }}"
-             data-match-label="{{ match.matched_destination }}"></div>
+             data-match-label="{{ match.matched_destination }}" data-tile-url="{{ map_tile_url }}" data-tile-attribution="{{ map_tile_attribution }}"></div>
         <div class="map-legend" aria-label="Route map legend">
           <span><i></i>Your trip</span>
           <span><i class="candidate-line"></i>Candidate trip</span>
@@ -65,6 +65,6 @@
 {% endif %}
 {% endblock %}
 {% block scripts %}
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
   <script src="{{ url_for('static', filename='route-viewer.js') }}" defer></script>
 {% endblock %}

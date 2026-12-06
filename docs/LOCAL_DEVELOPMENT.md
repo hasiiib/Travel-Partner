@@ -4,7 +4,7 @@ The project uses the same Docker Compose services on every host. The downloaded-
 
 ## Option A — GitHub Codespaces (no local project download)
 
-1. Open the repository on GitHub and switch to feature/local-dbms-web-app.
+1. Open the repository on GitHub and switch to main.
 2. Click Code → Codespaces → Create codespace.
 3. Wait for the dev container to build. It includes Python and starts MySQL 8.4 through Compose.
 4. Flask listens on port 5000. Open the forwarded Travel Companion Web App port in the Ports tab/browser.
@@ -70,3 +70,26 @@ This runs on GitHub-hosted Codespaces compute, not on the normal repository page
 - SQL changes do not appear: init scripts run only on an empty volume. Back up important data, then deliberately rebuild the volume if appropriate.
 - Windows path contains spaces: run commands from Windows Terminal/PowerShell; Compose handles mounted project paths.
 - Codespaces does not open the app automatically: use the Ports tab and visit port 5000.
+
+## Optional Dhaka offline mapping profile
+
+The app can explicitly switch from Geoapify to local Nominatim + OSRM + TileServer GL. No silent fallback occurs.
+
+1. Install `osmium-tool` (Ubuntu: `sudo apt install osmium-tool`; macOS: `brew install osmium-tool`).
+2. Prepare the bounded Dhaka extract, OSRM graph and vector MBTiles:
+
+```bash
+bash scripts/prepare_offline_mapping.sh
+```
+
+3. Start the app with the offline Compose override:
+
+```bash
+docker compose -f compose.yaml -f compose.offline.yaml up --build -d
+```
+
+4. Wait for the Nominatim import to complete before testing address search. The app and local tile server are bound to loopback; Nominatim and OSRM stay on the private Compose network.
+
+For a direct local Python run rather than Docker, install the pinned Leaflet distribution first with `bash scripts/install_frontend_assets.sh`. The Dockerfile builds and bundles these assets automatically.
+
+See [data/README.md](../data/README.md) for the source extract, bounding box, checksums, resource starting points and cleanup details. The offline profile has not yet been measured on the target 8 GB/24 GB machines; run acceptance tests before relying on it.

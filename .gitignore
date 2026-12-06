@@ -30,3 +30,16 @@ htmlcov/
 *.dump
 *.bak
 *.tmp
+
+# Local/offline OSM extracts and generated routing/tile artifacts
+data/osm/*
+!data/osm/.gitkeep
+data/tiles/*
+!data/tiles/.gitkeep
+
+# Frontend build dependencies
+frontend/node_modules/
+
+# Leaflet distribution files are generated from the pinned frontend package
+app/static/vendor/leaflet/*
+!app/static/vendor/leaflet/LICENSE

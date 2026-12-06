@@ -1,6 +1,6 @@
 # Dhaka Mapping and Road-Route Matching Plan
 
-**Status:** Geoapify backend, Leaflet preview, canonical address/map-point selection, route persistence and symmetric live matching implemented; Dhaka acceptance pending  
+**Status:** Geoapify and local Nominatim/OSRM adapters, canonical address/map-point selection, persisted route geometry, trip/match maps and Dhaka offline preparation pipeline implemented; live Dhaka acceptance and offline hardware validation pending  
 **Updated:** 2026-12-06  
 **Initial coverage:** Dhaka, Bangladesh
 
@@ -116,7 +116,7 @@ Start with a configurable corridor threshold (initial test candidate: 250 metres
 
 Exact saved waypoint matches should remain a clear positive case. A destination near a road but on an inaccessible parallel road must not be accepted solely because its coordinate is close.
 
-### Implemented Geoapify adapter and endpoints
+### Implemented hosted and local mapping adapters
 
 The backend now has an environment-configured Geoapify adapter (`app/mapping_service.py`) and authenticated endpoints:
 - `GET /api/map/geocode?q=...` searches Bangladesh addresses and returns readable labels with internal latitude/longitude.
@@ -177,15 +177,15 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [x] Record hybrid hosted-online and local-offline architecture.
 - [x] Define symmetric destination-along-road-route matching with the Natun Bazar example.
 - [x] Identify Geoapify as a hosted prototype candidate, not an approved permanent dependency.
-- [ ] Confirm host resource budget and exact Dhaka extract boundary.
+- [ ] Run the bounded extract and measure resource/disk usage on the target 8 GB/24 GB machines.
 
 ### Phase M1 — Provider and data feasibility
 - [ ] Prototype Geoapify geocoding, Dhaka road routing and map tiles; verify coverage, quotas, attribution, terms and latency.
 - [ ] Compare at least one alternative hosted provider before selecting the online default.
-- [ ] Prepare a small Dhaka-area OSM extract with buffer and attribution for offline fallback.
-- [ ] Prototype self-hosted Nominatim import/search/reverse lookup.
-- [ ] Prototype self-hosted OSRM route generation and route geometry.
-- [ ] Generate Dhaka vector MBTiles from OSM PBF with Planetiler and serve Leaflet-compatible raster tiles through TileServer GL.
+- [x] Add a bounded Dhaka-area OSM extract script with buffer, metadata, checksum and attribution.
+- [x] Add self-hosted Nominatim Compose import/search/reverse lookup adapter.
+- [x] Add self-hosted OSRM MLD route generation and route geometry adapter.
+- [x] Add Planetiler MBTiles generation and TileServer GL Compose service with local Leaflet assets.
 - [ ] Measure Docker memory, disk, startup time and geocode/route latency.
 - [ ] Document reproducible data-build commands and licences.
 

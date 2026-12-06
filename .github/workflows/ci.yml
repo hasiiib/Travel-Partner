@@ -58,7 +58,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Validate Docker Compose configuration
-        run: docker compose config -q
+        run: |
+          docker compose config -q
+          docker compose -f compose.yaml -f compose.offline.yaml config -q
+      - name: Build Docker image with bundled Leaflet assets
+        run: docker build -t travel-companion-ci .
+      - name: Validate offline preparation scripts
+        run: bash -n scripts/prepare_dhaka_extract.sh scripts/build_osrm_dhaka.sh scripts/build_tiles_dhaka.sh scripts/prepare_offline_mapping.sh scripts/install_frontend_assets.sh scripts/check_offline_services.sh
       - name: Set up Python for database integration
         uses: actions/setup-python@v5
         with:
@@ -199,7 +205,7 @@ jobs:
       - name: Clean up canonical location integration data
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.locations WHERE provider='geoapify' AND provider_place_id IN ('ci-natun-bazar-place', 'ci-badda-map-point')"
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.locations WHERE provider='geoapify' AND provider_place_id IN ('ci-natun-bazar-place', 'ci-badda-map-point', 'ci-local-gulshan-place')"
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.location.owner@example.test'"
       - name: Run connection request integration tests
         env:

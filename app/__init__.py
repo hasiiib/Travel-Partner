@@ -69,9 +69,9 @@ def create_app(test_config=None) -> Flask:
             "Content-Security-Policy",
             "default-src 'self'; base-uri 'self'; form-action 'self'; "
             "frame-ancestors 'none'; object-src 'none'; "
-            "script-src 'self' https://unpkg.com; "
-            "style-src 'self' https://unpkg.com 'unsafe-inline'; "
-            "img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; "
+            "script-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data: https://*.tile.openstreetmap.org http://localhost:8080 http://127.0.0.1:8080; "
             "connect-src 'self'",
         )
         return response

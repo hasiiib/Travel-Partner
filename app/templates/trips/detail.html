@@ -1,6 +1,6 @@
 {% extends "auth/base.html" %}
 {% block title %}Trip {{ trip.trip_id }} · Travel Companion{% endblock %}
-{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
 {% block content %}
 <section class="auth-card">
   <p class="eyebrow">TRIP DETAILS</p>
@@ -21,7 +21,7 @@
       <div class="route-map trip-map"
            data-route-geometry="{{ trip.route_geometry_data | tojson | forceescape }}"
            data-own-start-label="{{ trip.origin_city }}"
-           data-own-end-label="{{ trip.destination_city }}"></div>
+           data-own-end-label="{{ trip.destination_city }}" data-tile-url="{{ map_tile_url }}" data-tile-attribution="{{ map_tile_attribution }}"></div>
       {% if trip.route_distance_m is not none or trip.route_duration_s is not none %}
         <p class="route-summary">
           {% if trip.route_distance_m is not none %}{{ (trip.route_distance_m / 1000)|round(1) }} km{% endif %}
@@ -29,7 +29,7 @@
           {% if trip.route_duration_s is not none %}{{ (trip.route_duration_s / 60)|round|int }} min{% endif %}
         </p>
       {% endif %}
-      <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Route by Geoapify.</p>
+      <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Route by {% if trip.route_provider == 'geoapify' %}Geoapify{% else %}local OSRM{% endif %}.</p>
     </section>
   {% endif %}
   {% if current_user.user_id == trip.owner_user_id and trip.trip_status in ('open', 'full') %}
@@ -77,7 +77,7 @@
 {% endblock %}
 {% block scripts %}
   {% if trip.route_geometry_data %}
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
     <script src="{{ url_for('static', filename='route-viewer.js') }}" defer></script>
   {% endif %}
 {% endblock %}

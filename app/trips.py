@@ -24,7 +24,10 @@ def load_locations():
 
 def _build_route_geometry(route_location_ids, locations):
     """Calculate a road route before opening the trip-creation transaction."""
-    if current_app.config.get("MAP_PROVIDER") != "geoapify" or not current_app.config.get("GEOAPIFY_API_KEY"):
+    provider = current_app.config.get("MAP_PROVIDER", "geoapify")
+    if provider == "geoapify" and not current_app.config.get("GEOAPIFY_API_KEY"):
+        return None
+    if provider not in {"geoapify", "local"}:
         return None
 
     by_id = {int(item["location_id"]): item for item in locations}
@@ -60,7 +63,12 @@ def _decode_route_geometry(value):
 
 
 def _render_trip_form(locations, status=200):
-    return render_template("trips/new.html", locations=locations), status
+    return render_template(
+        "trips/new.html",
+        locations=locations,
+        map_tile_url=current_app.config.get("MAP_TILE_URL"),
+        map_tile_attribution=current_app.config.get("MAP_TILE_ATTRIBUTION"),
+    ), status
 
 
 @trips_bp.get("")
@@ -181,7 +189,7 @@ def create_trip():
                 VALUES (%s, %s, %s, %s, %s, %s)
                 """,
                 (
-                    trip_id, "geoapify", "drive", json.dumps(route_data["geometry"]),
+                    trip_id, current_app.config.get("MAP_PROVIDER", "geoapify"), "drive", json.dumps(route_data["geometry"]),
                     route_data["distance_m"], route_data["duration_s"],
                 ),
             )
@@ -212,6 +220,7 @@ def trip_detail(trip_id):
                    COALESCE(origin.display_name, origin.city) AS origin_city, COALESCE(destination.display_name, destination.city) AS destination_city,
                    t.departure_at, t.seats_available, t.trip_status, t.notes,
                    route.geometry_json AS route_geometry,
+                   route.provider AS route_provider,
                    route.distance_m AS route_distance_m,
                    route.duration_s AS route_duration_s
             FROM trips AS t
@@ -564,4 +573,6 @@ def trip_matches(trip_id):
         matches=matches,
         route_ready=bool(my_geometry),
         own_route_geometry=my_geometry,
+        map_tile_url=current_app.config.get("MAP_TILE_URL"),
+        map_tile_attribution=current_app.config.get("MAP_TILE_ATTRIBUTION"),
     )

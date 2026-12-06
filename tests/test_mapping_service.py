@@ -20,6 +20,8 @@ class GeoapifyServiceTests(unittest.TestCase):
             GEOAPIFY_GEOCODING_BASE_URL="https://api.geoapify.com/v1/geocode",
             GEOAPIFY_ROUTING_BASE_URL="https://api.geoapify.com/v1/routing",
             GEOAPIFY_LANGUAGE="en",
+            LOCAL_GEOCODING_BASE_URL="http://nominatim:8080",
+            LOCAL_ROUTING_BASE_URL="http://osrm:5000",
         )
 
     @patch("app.mapping_service._request_json")
@@ -103,6 +105,68 @@ class GeoapifyServiceTests(unittest.TestCase):
                 geocode_address("Badda, Dhaka")
         request_json.assert_not_called()
 
+
+    @patch("app.mapping_service._request_json")
+    def test_local_nominatim_search_normalizes_place_results(self, request_json):
+        self.app.config["MAP_PROVIDER"] = "local"
+        request_json.return_value = [{
+            "place_id": 12345,
+            "lat": "23.7806",
+            "lon": "90.4250",
+            "display_name": "Natun Bazar, Dhaka, Bangladesh",
+            "address": {"city": "Dhaka", "state": "Dhaka", "country": "Bangladesh"},
+        }]
+        with self.app.app_context():
+            result = geocode_address("Natun Bazar")
+        self.assertEqual(result[0]["label"], "Natun Bazar, Dhaka, Bangladesh")
+        self.assertEqual(result[0]["place_id"], "12345")
+        self.assertEqual(request_json.call_args.args[0], "http://nominatim:8080/search")
+        self.assertEqual(request_json.call_args.args[1]["countrycodes"], "bd")
+        self.assertNotIn("apiKey", request_json.call_args.args[1])
+
+    @patch("app.mapping_service._request_json")
+    def test_local_nominatim_reverse_geocoding(self, request_json):
+        self.app.config["MAP_PROVIDER"] = "local"
+        request_json.return_value = {
+            "place_id": 54321,
+            "lat": "23.7800",
+            "lon": "90.4300",
+            "display_name": "Badda, Dhaka, Bangladesh",
+            "address": {"suburb": "Badda", "city": "Dhaka", "state": "Dhaka", "country": "Bangladesh"},
+        }
+        with self.app.app_context():
+            result = reverse_geocode(23.7800, 90.4300)
+        self.assertEqual(result["label"], "Badda, Dhaka, Bangladesh")
+        self.assertEqual(result["place_id"], "54321")
+        self.assertEqual(request_json.call_args.args[0], "http://nominatim:8080/reverse")
+
+    @patch("app.mapping_service._request_json")
+    def test_local_osrm_route_returns_geojson_and_distance(self, request_json):
+        self.app.config["MAP_PROVIDER"] = "local"
+        request_json.return_value = {
+            "code": "Ok",
+            "routes": [{
+                "geometry": {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8]]},
+                "distance": 1234.5,
+                "duration": 321.0,
+            }],
+        }
+        with self.app.app_context():
+            result = route_geojson([{"lat": 23.7, "lon": 90.4}, {"lat": 23.8, "lon": 90.5}])
+        self.assertEqual(result["summary"]["provider"], "local")
+        self.assertEqual(result["summary"]["distance_m"], 1234.5)
+        self.assertIn("/route/v1/driving/90.4000000,23.7000000;90.5000000,23.8000000", request_json.call_args.args[0])
+
+    def test_local_osrm_rejects_non_driving_profiles(self):
+        self.app.config["MAP_PROVIDER"] = "local"
+        with self.app.app_context():
+            with self.assertRaises(ValueError):
+                route_geojson([{"lat": 23.7, "lon": 90.4}, {"lat": 23.8, "lon": 90.5}], "walk")
+
+    def test_route_rejects_points_outside_bangladesh(self):
+        with self.app.app_context():
+            with self.assertRaises(ValueError):
+                route_geojson([{"lat": 51.5, "lon": -0.12}, {"lat": 23.7, "lon": 90.4}])
 
 if __name__ == "__main__":
     unittest.main()

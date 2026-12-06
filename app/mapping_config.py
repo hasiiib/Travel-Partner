@@ -37,4 +37,19 @@ def load_mapping_config() -> dict:
             "https://api.geoapify.com/v1/routing",
         ).rstrip("/"),
         "GEOAPIFY_LANGUAGE": os.getenv("GEOAPIFY_LANGUAGE", "en").strip() or "en",
+        "LOCAL_GEOCODING_BASE_URL": os.getenv(
+            "LOCAL_GEOCODING_BASE_URL", "http://nominatim:8080"
+        ).rstrip("/"),
+        "LOCAL_ROUTING_BASE_URL": os.getenv(
+            "LOCAL_ROUTING_BASE_URL", "http://osrm:5000"
+        ).rstrip("/"),
+        "LOCAL_NOMINATIM_USER_AGENT": os.getenv(
+            "LOCAL_NOMINATIM_USER_AGENT", "TravelCompanion/1.0 (self-hosted offline instance)"
+        ).strip(),
+        "MAP_TILE_URL": os.getenv(
+            "MAP_TILE_URL", "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        ).strip(),
+        "MAP_TILE_ATTRIBUTION": os.getenv(
+            "MAP_TILE_ATTRIBUTION", "&copy; OpenStreetMap contributors"
+        ).strip(),
     }

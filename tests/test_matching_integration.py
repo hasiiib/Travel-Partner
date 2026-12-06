@@ -111,9 +111,25 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
                 "2027-08-20T10:30",
             )
 
+        app.config["MAP_PROVIDER"] = "local"
+        with patch("app.trips.geocode_address", side_effect=fake_geocode), patch(
+            "app.trips.route_geojson", side_effect=fake_route
+        ):
+            local_trip_id = create_trip(
+                owner_client,
+                locations["Dhaka"],
+                locations["Cumilla"],
+                "2027-08-20T11:00",
+            )
+
         with app.app_context():
             cursor = get_db().cursor()
             try:
+                cursor.execute(
+                    "SELECT provider FROM trip_route_geometry WHERE trip_id = %s",
+                    (local_trip_id,),
+                )
+                self.assertEqual(cursor.fetchone()[0], "local")
                 cursor.execute(
                     "SELECT COUNT(*) FROM trip_route_geometry WHERE trip_id IN (%s, %s)",
                     (owner_trip_id, candidate_trip_id),

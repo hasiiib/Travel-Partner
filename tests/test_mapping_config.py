@@ -55,5 +55,13 @@ class MappingConfigTests(unittest.TestCase):
                     load_mapping_config()
 
 
+    def test_local_provider_uses_internal_service_defaults_without_api_key(self):
+        with patch.dict("os.environ", {"MAP_PROVIDER": "local"}, clear=True):
+            config = load_mapping_config()
+        self.assertEqual(config["MAP_PROVIDER"], "local")
+        self.assertEqual(config["GEOAPIFY_API_KEY"], "")
+        self.assertEqual(config["LOCAL_GEOCODING_BASE_URL"], "http://nominatim:8080")
+        self.assertEqual(config["LOCAL_ROUTING_BASE_URL"], "http://osrm:5000")
+
 if __name__ == "__main__":
     unittest.main()
