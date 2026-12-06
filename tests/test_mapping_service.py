@@ -1,0 +1,83 @@
+import unittest
+from unittest.mock import patch
+
+from flask import Flask
+
+from app.mapping_service import (
+    MappingProviderError,
+    geocode_address,
+    route_geojson,
+)
+
+
+class GeoapifyServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.app = Flask(__name__)
+        self.app.config.update(
+            MAP_PROVIDER="geoapify",
+            GEOAPIFY_API_KEY="unit-test-secret",
+            GEOAPIFY_GEOCODING_BASE_URL="https://api.geoapify.com/v1/geocode",
+            GEOAPIFY_ROUTING_BASE_URL="https://api.geoapify.com/v1/routing",
+            GEOAPIFY_LANGUAGE="en",
+        )
+
+    @patch("app.mapping_service._request_json")
+    def test_geocode_returns_readable_label_and_coordinates(self, request_json):
+        request_json.return_value = {
+            "results": [
+                {"formatted": "Badda, Dhaka, Bangladesh", "lat": 23.7806, "lon": 90.4250, "place_id": "abc"},
+                {"formatted": "Bad coordinate", "lat": 999, "lon": 1},
+            ]
+        }
+        with self.app.app_context():
+            result = geocode_address("  Badda,  Dhaka ")
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["label"], "Badda, Dhaka, Bangladesh")
+        self.assertEqual(result[0]["lat"], 23.7806)
+        params = request_json.call_args.args[1]
+        self.assertEqual(params["text"], "Badda, Dhaka")
+        self.assertEqual(params["filter"], "countrycode:bd")
+        self.assertEqual(params["apiKey"], "unit-test-secret")
+
+    def test_geocode_rejects_empty_or_overlong_query(self):
+        with self.app.app_context():
+            with self.assertRaises(ValueError):
+                geocode_address(" ")
+            with self.assertRaises(ValueError):
+                geocode_address("x" * 201)
+
+    @patch("app.mapping_service._request_json")
+    def test_route_uses_ordered_lat_lon_and_geojson(self, request_json):
+        request_json.return_value = {
+            "features": [{
+                "type": "Feature",
+                "geometry": {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8]]},
+                "properties": {"distance": 1200, "time": 240},
+            }]
+        }
+        points = [{"lat": 23.7, "lon": 90.4}, {"lat": 23.8, "lon": 90.5}]
+        with self.app.app_context():
+            result = route_geojson(points)
+        params = request_json.call_args.args[1]
+        self.assertEqual(params["waypoints"], "23.7000000,90.4000000|23.8000000,90.5000000")
+        self.assertEqual(params["intermediate_waypoint_mode"], "pass_through")
+        self.assertEqual(result["summary"]["distance_m"], 1200)
+
+    def test_route_rejects_bad_coordinates_and_unsupported_modes(self):
+        with self.app.app_context():
+            with self.assertRaises(ValueError):
+                route_geojson([{"lat": 91, "lon": 90}, {"lat": 23, "lon": 90}])
+            with self.assertRaises(ValueError):
+                route_geojson([{"lat": 23, "lon": 90}, {"lat": 24, "lon": 91}], "transit")
+
+    @patch("app.mapping_service._request_json")
+    def test_missing_key_is_reported_without_calling_provider(self, request_json):
+        self.app.config["GEOAPIFY_API_KEY"] = ""
+        with self.app.app_context():
+            with self.assertRaises(MappingProviderError):
+                geocode_address("Badda, Dhaka")
+        request_json.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
