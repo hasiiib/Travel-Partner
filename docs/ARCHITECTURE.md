@@ -33,7 +33,7 @@ A downloaded ZIP/clone runs with docker compose up --build on a computer with Do
 | Geographic source | OpenStreetMap | Road network and place data |
 | Geocoder | Self-hosted Nominatim | Address search and reverse lookup |
 | Road router | Self-hosted OSRM | Directed road route and geometry |
-| Map tiles | Self-hosted tile server + Dhaka MBTiles | Map background under our control |
+| Map tiles | Planetiler + TileServer GL + Dhaka MBTiles | Build and serve local Leaflet-compatible map tiles |
 | Matching | Python application service | Same-origin, symmetric destination-on-route corridor test |
 | Storage | MySQL migration + route metadata | Canonical places, internal coordinates and route calculation records |
 
