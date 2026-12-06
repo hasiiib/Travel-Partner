@@ -44,7 +44,7 @@ On the first run, MySQL automatically executes the SQL files in database/init/:
 - 05_roles_and_grants.sql — least-privilege MySQL roles and GRANT/REVOKE demonstration.
 - 06_performance_indexes.sql — additional composite index for activity-log lookups.
 
-For an existing database created before route geometry was added, apply `database/migrations/20261206_add_trip_route_geometry.sql` once as a MySQL administrator; do not delete your database volume just to apply this migration. MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
+For an existing database created before route geometry was added, apply the required migration files once as a MySQL administrator: first `database/migrations/20261206_add_trip_route_geometry.sql`, then `database/migrations/20261207_add_geocoded_locations.sql`. Do not delete your database volume just to apply migrations. MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
 
 ## Project concept
 
@@ -60,7 +60,7 @@ We will support two configurable modes:
 
 Hosted API keys and service URLs will be configuration, never hard-coded or committed. Online and offline modes must be explicit; the app must not silently send address searches to an external provider. The Python matching algorithm remains our own and works with route geometry from either mode.
 
-See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. Geoapify geocoding/routing and the Leaflet route preview are integrated for the existing saved-location list. Route geometry is stored for new trips when the key is configured, and the matching query checks both directions against directed road geometry. Arbitrary address/map-point persistence, offline Dhaka services and real-world Dhaka acceptance remain in progress.
+See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. Geoapify geocoding/routing and the Leaflet route preview are integrated for the existing saved-location list. Route geometry is stored for new trips when the key is configured, and the matching query checks both directions against directed road geometry. Address search and confirmed map-point selection now create reusable canonical location records; offline Dhaka services and real-world Dhaka acceptance remain in progress.
 
 ## Security and privacy
 
