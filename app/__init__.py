@@ -13,6 +13,7 @@ from .connection_requests import requests_bp
 from .db import get_db, init_app as init_db_app
 from .extensions import limiter
 from .preferences import preferences_bp
+from .mapping import mapping_bp
 from .mapping_config import load_mapping_config
 from .trips import trips_bp
 
@@ -57,6 +58,7 @@ def create_app(test_config=None) -> Flask:
     app.register_blueprint(requests_bp)
     app.register_blueprint(blocks_bp)
     app.register_blueprint(preferences_bp)
+    app.register_blueprint(mapping_bp)
 
     @app.after_request
     def add_security_headers(response):
