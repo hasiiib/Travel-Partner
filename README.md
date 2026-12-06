@@ -24,13 +24,13 @@ Install Docker first:
 - macOS: Docker Desktop matching Apple Silicon or Intel.
 - Linux: Docker Engine and Docker Compose v2 plugin.
 
-Then extract/clone the repository, open a terminal in the project folder and run:
+Then run this **single command** in Terminal (macOS/Linux) or Git Bash (Windows):
 
-    docker compose up --build
+    git clone https://github.com/hasiiib/Travel-Partner.git && cd Travel-Partner && bash scripts/quickstart.sh
 
-Open http://localhost:5000. Stop with Ctrl+C. Database connectivity can be checked at http://localhost:5000/health/db. Register at /auth/register or sign in at /auth/login. The instructor does not need Python or MySQL installed separately. Docker is required.
+The script asks for your Geoapify key without echoing it, creates a private local `.env` with fresh passwords/session secret, chooses free local ports, builds the containers and waits for the Flask+MySQL health check. It prints the exact local URL when ready. Leave the key blank only if you want to explore the app without live road routing; new route geometry and geometry-based matching require a configured key. The instructor does not need Python or MySQL installed separately; Docker is required.
 
-Before starting, copy .env.example to .env. Put your Geoapify key only in the local .env file as GEOAPIFY_API_KEY=your_key_here; keep MAP_PROVIDER=geoapify. Compose reads .env automatically. Never paste the key into source code, a URL, chat, screenshots or GitHub, and never commit a real .env file. The .env file is ignored by Git and excluded from the Docker build context.
+The script never uploads your key. Never paste it into source code, a URL, screenshots or GitHub, and never commit `.env`; it is ignored by Git and excluded from the Docker build context. For an existing clone, run `bash scripts/quickstart.sh` from the repository directory.
 
 If ports 5000 or 3306 are already in use, change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED in .env. Trip creation now previews a Geoapify road route on Leaflet and, when the key is configured, saves its geometry for route-based matching. The browser never receives the server geocoding/routing key.
 
