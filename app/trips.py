@@ -10,6 +10,7 @@ from .mapping_service import MappingProviderError, geocode_address, route_geojso
 from .route_matching_service import match_route_geometries
 from .dhaka_scope import is_dhaka_point
 from .fare import calculate_fare_shares
+from .route_eligibility import has_compatible_trip
 
 trips_bp = Blueprint("trips", __name__, url_prefix="/trips")
 
@@ -363,6 +364,7 @@ def trip_detail(trip_id):
         stops = cursor.fetchall()
         i_blocked = False
         blocked_by_owner = False
+        route_compatible = False
         cursor.execute(
             "SELECT COUNT(*) AS accepted_count FROM connection_requests WHERE trip_id=%s AND request_status='accepted'",
             (trip_id,),
@@ -388,12 +390,14 @@ def trip_detail(trip_id):
             block_state = cursor.fetchone()
             i_blocked = bool(block_state["i_blocked"])
             blocked_by_owner = bool(block_state["blocked_by_owner"])
+            if trip["trip_status"] == "open" and trip["seats_available"] > 0 and not i_blocked and not blocked_by_owner:
+                route_compatible = has_compatible_trip(cursor, trip_id, current_user.user_id)
     finally:
         cursor.close()
     return render_template(
         "trips/detail.html", trip=trip, stops=stops,
         i_blocked=i_blocked, blocked_by_owner=blocked_by_owner,
-        has_accepted=has_accepted,
+        route_compatible=route_compatible, has_accepted=has_accepted,
     )
 
 
