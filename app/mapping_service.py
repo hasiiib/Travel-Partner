@@ -29,7 +29,7 @@ def _request_json(url, params):
         raise MappingProviderError("The mapping provider rejected the request.") from exc
     except (URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise MappingProviderError("The mapping provider is temporarily unavailable.") from exc
-    if not isinstance(payload, dict):
+    if not isinstance(payload, (dict, list)):
         raise MappingProviderError("The mapping provider returned an invalid response.")
     return payload
 
@@ -52,39 +52,61 @@ def _normalize_geocode_result(item):
         return None
     return {
         "label": item.get("formatted") or item.get("address_line1") or "Selected place",
-        "lat": lat,
-        "lon": lon,
-        "place_id": item.get("place_id"),
+        "lat": lat, "lon": lon, "place_id": item.get("place_id"),
         "city": item.get("city") or item.get("town") or item.get("village") or item.get("suburb"),
         "state": item.get("state") or item.get("state_district") or item.get("county"),
         "country": item.get("country") or "Bangladesh",
     }
 
+def _normalize_nominatim_result(item):
+    address = item.get("address") or {}
+    try:
+        lat, lon = float(item["lat"]), float(item["lon"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    country = address.get("country") or "Bangladesh"
+    if str(country).strip().lower() not in {"bangladesh", "বাংলাদেশ"}:
+        return None
+    return {
+        "label": item.get("display_name") or "Selected place",
+        "lat": lat, "lon": lon,
+        "place_id": str(item.get("place_id") or item.get("osm_id") or ""),
+        "city": address.get("city") or address.get("town") or address.get("village") or address.get("suburb"),
+        "state": address.get("state") or address.get("state_district") or address.get("county"),
+        "country": country,
+    }
 
 def geocode_address(text, limit=5):
     query = " ".join((text or "").split())
     if not query or len(query) > 200:
         raise ValueError("Enter an address between 1 and 200 characters.")
-    payload = _request_json(
-        current_app.config["GEOAPIFY_GEOCODING_BASE_URL"] + "/search",
-        {
-            "text": query,
-            "lang": current_app.config.get("GEOAPIFY_LANGUAGE", "en"),
-            "limit": max(1, min(int(limit), 5)),
-            "filter": "countrycode:bd",
-            "format": "json",
-            "apiKey": _api_key(),
-        },
-    )
+    provider = current_app.config.get("MAP_PROVIDER", "geoapify")
+    if provider == "geoapify":
+        payload = _request_json(current_app.config["GEOAPIFY_GEOCODING_BASE_URL"] + "/search", {
+            "text": query, "lang": current_app.config.get("GEOAPIFY_LANGUAGE", "en"),
+            "limit": max(1, min(int(limit), 5)), "filter": "countrycode:bd",
+            "format": "json", "apiKey": _api_key(),
+        })
+        items = payload.get("results", []) if isinstance(payload, dict) else []
+        normalize = _normalize_geocode_result
+    elif provider == "local":
+        payload = _request_json(current_app.config["LOCAL_GEOCODING_BASE_URL"] + "/search", {
+            "q": query, "format": "jsonv2", "addressdetails": 1,
+            "limit": max(1, min(int(limit), 5)), "countrycodes": "bd",
+        })
+        items = payload if isinstance(payload, list) else []
+        normalize = _normalize_nominatim_result
+    else:
+        raise MappingProviderError("The selected mapping provider is not supported.")
     results = []
-    for item in payload.get("results", []):
-        if not isinstance(item, dict):
-            continue
-        normalized = _normalize_geocode_result(item)
-        if normalized:
-            results.append(normalized)
+    for item in items:
+        if isinstance(item, dict):
+            normalized = normalize(item)
+            if normalized:
+                results.append(normalized)
     return results
-
 
 def reverse_geocode(latitude, longitude):
     if isinstance(latitude, bool) or isinstance(longitude, bool):
@@ -95,24 +117,29 @@ def reverse_geocode(latitude, longitude):
         raise ValueError("Map coordinates must be valid numbers.") from exc
     if not math.isfinite(latitude) or not math.isfinite(longitude):
         raise ValueError("Map coordinates must be finite numbers.")
-    # The first release intentionally accepts map picks only inside Bangladesh.
     if not (20.5 <= latitude <= 26.7 and 88.0 <= longitude <= 92.8):
         raise ValueError("Choose a point inside Bangladesh.")
-    payload = _request_json(
-        current_app.config["GEOAPIFY_GEOCODING_BASE_URL"] + "/reverse",
-        {
-            "lat": f"{latitude:.7f}",
-            "lon": f"{longitude:.7f}",
-            "lang": current_app.config.get("GEOAPIFY_LANGUAGE", "en"),
-            "limit": 1,
-            "filter": "countrycode:bd",
-            "format": "json",
-            "apiKey": _api_key(),
-        },
-    )
-    for item in payload.get("results", []):
+    provider = current_app.config.get("MAP_PROVIDER", "geoapify")
+    if provider == "geoapify":
+        payload = _request_json(current_app.config["GEOAPIFY_GEOCODING_BASE_URL"] + "/reverse", {
+            "lat": f"{latitude:.7f}", "lon": f"{longitude:.7f}",
+            "lang": current_app.config.get("GEOAPIFY_LANGUAGE", "en"), "limit": 1,
+            "filter": "countrycode:bd", "format": "json", "apiKey": _api_key(),
+        })
+        items = payload.get("results", []) if isinstance(payload, dict) else []
+        normalize = _normalize_geocode_result
+    elif provider == "local":
+        payload = _request_json(current_app.config["LOCAL_GEOCODING_BASE_URL"] + "/reverse", {
+            "lat": f"{latitude:.7f}", "lon": f"{longitude:.7f}",
+            "format": "jsonv2", "addressdetails": 1,
+        })
+        items = [payload] if isinstance(payload, dict) else []
+        normalize = _normalize_nominatim_result
+    else:
+        raise MappingProviderError("The selected mapping provider is not supported.")
+    for item in items:
         if isinstance(item, dict):
-            normalized = _normalize_geocode_result(item)
+            normalized = normalize(item)
             if normalized:
                 return normalized
     raise MappingProviderError("No Bangladesh address was found at that map point.")
