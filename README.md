@@ -30,7 +30,9 @@ Then extract/clone the repository, open a terminal in the project folder and run
 
 Open http://localhost:5000. Stop with Ctrl+C. Database connectivity can be checked at http://localhost:5000/health/db. Register at /auth/register or sign in at /auth/login. The instructor does not need Python or MySQL installed separately. Docker is required.
 
-If ports 5000 or 3306 are already in use, copy .env.example to .env and change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED. Compose reads .env automatically. Never commit a real .env file.
+Before starting, copy .env.example to .env. Put your Geoapify key only in the local .env file as GEOAPIFY_API_KEY=your_key_here; keep MAP_PROVIDER=geoapify. Compose reads .env automatically. Never paste the key into source code, a URL, chat, screenshots or GitHub, and never commit a real .env file. The .env file is ignored by Git and excluded from the Docker build context.
+
+If ports 5000 or 3306 are already in use, change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED in .env. Mapping API calls are not wired into the user interface yet; this environment setup prepares the secret/configuration boundary for that next implementation step.
 
 ## Database initialization
 
