@@ -56,3 +56,17 @@ Geoapify online and local Nominatim/OSRM geocoding/routing endpoints and a confi
 - [x] Prepare a repeatable live demo guide, 3NF proof draft and 13-slide presentation deck.
 - [ ] Run the app manually in Docker on the target Mac/Ubuntu machine and complete browser acceptance.
 - [ ] Complete the final privacy/dependency and authorization review; repository history metadata review remains separate from new commits.
+
+
+## Newly accepted product requirements — implementation pending
+
+- Dhaka-only geography for trip endpoints, intermediate stops and map pins (server-side enforcement required).
+- Map-first pickup/drop-off selection, with searchable Bangla/English suggestions for the Dhaka places available in the selected geocoding dataset. Coverage is data-dependent; no provider can guarantee every place/institution.
+- Vehicle options: rickshaw, auto-rickshaw, car, bus and bike. Only applicable privately owned vehicle modes can be offered as a user's own vehicle; rickshaw/bus must not be represented as user-owned by default.
+- Free ride or paid fare offer in BDT.
+- Optional fare split: owner percentage plus equal division of the remainder among passengers; strict 0–100 validation and exact rounding.
+- Browse Trips must show route-compatible candidates only; existing same-origin, symmetric directed-road-route matching remains the hard eligibility rule.
+- Expanded profile: phone, present/permanent address, university/institution, department, student ID/batch (optional), occupation, blood group, emergency contact and profile photo.
+- Sensitive profile fields private by default, with explicit visibility controls and authorization tests.
+- Centralized input normalization and server-side validation; deterministic formatting fixes only, otherwise clear validation errors.
+- These are planned requirements, not implemented/verified features yet.
