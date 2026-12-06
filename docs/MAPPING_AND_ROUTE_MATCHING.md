@@ -1,6 +1,6 @@
 # Dhaka Mapping and Road-Route Matching Plan
 
-**Status:** Architecture accepted; pure geometry helper merged; service/UI integration pending  
+**Status:** Geoapify backend adapter and authenticated JSON endpoints implemented; Leaflet UI, persistence and live Dhaka acceptance pending  
 **Updated:** 2026-12-06  
 **Initial coverage:** Dhaka, Bangladesh
 
@@ -116,6 +116,17 @@ Start with a configurable corridor threshold (initial test candidate: 250 metres
 
 Exact saved waypoint matches should remain a clear positive case. A destination near a road but on an inaccessible parallel road must not be accepted solely because its coordinate is close.
 
+### Implemented Geoapify adapter and endpoints
+
+The backend now has an environment-configured Geoapify adapter (`app/mapping_service.py`) and authenticated endpoints:
+- `GET /api/map/geocode?q=...` searches Bangladesh addresses and returns readable labels with internal latitude/longitude.
+- `POST /api/map/route` accepts 2–5 ordered `{lat, lon}` points and returns GeoJSON route geometry plus distance/duration summary.
+- Geocoding and routing use backend-only API key configuration, bounded timeouts, input validation and per-user rate limits. The server key is never embedded in browser code.
+- Routing currently supports `drive`, `walk` and `bicycle`; intermediate points use `pass_through` so route direction remains continuous.
+- The API adapter has unit tests for input validation and provider response handling. Real provider calls and Dhaka coverage have not yet been verified in this environment.
+
+These endpoints do not yet persist routes, attach geometry to trips, update trip matching or render a Leaflet map. A CSRF token is required for the authenticated POST route endpoint.
+
 ### Implemented geometry foundation (not yet wired into trip search)
 
 The repository now contains app/route_matching.py and tests/test_route_matching.py. The pure-Python helper:
@@ -177,7 +188,7 @@ Do not store users' live location or continuously track them. Only planned trip 
 ### Phase M2 — Database and backend
 - [ ] Design migration for canonical locations and coordinates.
 - [ ] Add route geometry and routing metadata persistence.
-- [ ] Add provider adapters; keep provider-specific logic out of trip/matching views.
+- [x] Add Geoapify geocoding/routing adapter and authenticated JSON endpoints; keep provider-specific logic out of trip/matching views.
 - [ ] Implement route calculation, caching and validation.
 - [x] Implement pure-Python directed polyline projection and symmetric same-origin overlap helper with unit tests.
 - [ ] Integrate the helper with hosted/local route geometry and road-snapped destination coordinates; connect it to trip search and return a match explanation.
