@@ -58,7 +58,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Validate Docker Compose configuration
-        run: docker compose config -q
+        run: |
+          docker compose config -q
+          docker compose -f compose.yaml -f compose.offline.yaml config -q
+      - name: Build Docker image with bundled Leaflet assets
+        run: docker build -t travel-companion-ci .
+      - name: Validate offline preparation scripts
+        run: bash -n scripts/prepare_dhaka_extract.sh scripts/build_osrm_dhaka.sh scripts/build_tiles_dhaka.sh scripts/prepare_offline_mapping.sh scripts/install_frontend_assets.sh
       - name: Set up Python for database integration
         uses: actions/setup-python@v5
         with:
