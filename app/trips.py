@@ -93,7 +93,7 @@ def list_trips():
             JOIN locations origin ON origin.location_id=t.origin_location_id
             JOIN locations destination ON destination.location_id=t.destination_location_id
             JOIN trip_route_geometry own_route ON own_route.trip_id=t.trip_id
-            WHERE t.owner_user_id=%s AND t.trip_status='open' AND t.seats_available>0
+            WHERE t.owner_user_id=%s AND t.trip_status='open' AND t.seats_available>0 AND t.departure_at>=CURRENT_TIMESTAMP
         """,(current_user.user_id,))
         my_trips=cursor.fetchall()
         candidates=[]
@@ -115,7 +115,7 @@ def list_trips():
                 JOIN locations destination ON destination.location_id=c.destination_location_id
                 JOIN trip_route_geometry candidate_route ON candidate_route.trip_id=c.trip_id
                 WHERE c.origin_location_id IN ({marks}) AND c.trip_status='open'
-                  AND c.seats_available>0 AND c.owner_user_id<>%s
+                  AND c.seats_available>0 AND c.departure_at>=CURRENT_TIMESTAMP AND c.owner_user_id<>%s
                   AND NOT EXISTS (SELECT 1 FROM user_blocks b
                     WHERE (b.blocker_user_id=%s AND b.blocked_user_id=c.owner_user_id)
                        OR (b.blocker_user_id=c.owner_user_id AND b.blocked_user_id=%s))
@@ -569,6 +569,7 @@ def trip_matches(trip_id):
               AND t.owner_user_id = %s
               AND t.trip_status = 'open'
               AND t.seats_available > 0
+              AND t.departure_at >= CURRENT_TIMESTAMP
             """,
             (trip_id, current_user.user_id),
         )
@@ -607,6 +608,7 @@ def trip_matches(trip_id):
                   AND candidate.vehicle_mode = %s
                   AND candidate.trip_status = 'open'
                   AND candidate.seats_available > 0
+                  AND candidate.departure_at >= CURRENT_TIMESTAMP
                   AND candidate.owner_user_id <> %s
                   AND ABS(TIMESTAMPDIFF(MINUTE, %s, candidate.departure_at)) <= 180
                   AND NOT EXISTS (
