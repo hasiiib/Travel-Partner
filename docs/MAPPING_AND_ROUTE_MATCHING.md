@@ -129,7 +129,7 @@ The authenticated POST route endpoint requires a CSRF token. When Geoapify is co
 
 ### Implemented Leaflet trip route preview
 
-The trip creation page renders a Leaflet map with OpenStreetMap tiles and attribution. When the user chooses saved origin, intermediate stops and destination, browser code calls the authenticated backend geocoder and routing endpoints, draws the ordered driving route and displays provider distance/time. The browser never receives the Geoapify server key. The map preview and saved route currently use the existing saved `locations` records; arbitrary address/map-point persistence is still pending. The public OSM tile service is suitable only for a small demo and must follow its usage policy.
+The trip creation page renders a Leaflet map with OpenStreetMap tiles and attribution. When the user chooses saved origin, intermediate stops and destination, browser code calls the authenticated backend geocoder and routing endpoints, draws the ordered driving route and displays provider distance/time. The browser never receives the Geoapify server key. The map preview supports existing saved locations plus custom Bangladesh addresses and confirmed map clicks. Custom places are reverse/forward geocoded on the backend and stored once by provider place ID with readable label and internal coordinates. The public OSM tile service is suitable only for a small demo and must follow its usage policy.
 
 ### Implemented geometry matching integration
 
@@ -200,7 +200,7 @@ Do not store users' live location or continuously track them. Only planned trip 
 
 ### Phase M3 — User interface
 - [x] Add Leaflet map and Geoapify road-route preview for saved locations.
-- [ ] Add arbitrary address search and map-point selection with canonical location persistence.
+- [x] Add Bangladesh address search and map-point selection with canonical location persistence.
 - [ ] Support selecting and confirming a point on the map.
 - [ ] Show road route, origin, destination and ordered waypoints.
 - [x] Explain which destination matches which route and show approximate route offset.
