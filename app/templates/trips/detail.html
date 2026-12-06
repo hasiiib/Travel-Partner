@@ -29,7 +29,7 @@
           {% if trip.route_duration_s is not none %}{{ (trip.route_duration_s / 60)|round|int }} min{% endif %}
         </p>
       {% endif %}
-      <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Route by Geoapify.</p>
+      <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Route by {% if trip.route_provider == 'geoapify' %}Geoapify{% else %}local OSRM{% endif %}.</p>
     </section>
   {% endif %}
   {% if current_user.user_id == trip.owner_user_id and trip.trip_status in ('open', 'full') %}
