@@ -38,9 +38,9 @@
 - [ ] Confirm Dhaka offline extract boundary/buffer and developer machine Docker memory/disk budget.
 - [ ] Build Dhaka-area OSM extract and verify OSM/ODbL attribution and data-refresh process.
 - [ ] Prototype local Nominatim, OSRM and map-tile serving; record resource usage.
-- [ ] Design backward-compatible MySQL migration for canonical addresses, internal coordinates and route geometry/provider metadata.
+- [x] Add backward-compatible trip-route geometry table and migration for existing databases; arbitrary-address canonicalization remains pending.
 - [x] Implement Geoapify geocoding/routing adapter and ordered route calculation; caching and offline adapter remain pending.
-- [ ] Integrate the geometry matcher with hosted/local route geometry and road-snapped destination coordinates; explain the proposed join/leave point.
+- [x] Integrate persisted hosted GeoJSON with symmetric destination-on-route matching in live trip search; return match direction and route offset.
 - [ ] Test Natun Bazar → Badda against Natun Bazar → Rampura, including a route that bypasses Badda.
 - [ ] Add Dhaka road edge-case tests: river crossings, parallel roads, one-way roads, route direction and corridor threshold.
 - [ ] Complete manual map/matching acceptance before expanding beyond Dhaka.
