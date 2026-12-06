@@ -125,7 +125,7 @@ The backend now has an environment-configured Geoapify adapter (`app/mapping_ser
 - Routing currently supports `drive`, `walk` and `bicycle`; intermediate points use `pass_through` so route direction remains continuous.
 - The API adapter has unit tests for input validation and provider response handling. Real provider calls and Dhaka coverage have not yet been verified in this environment.
 
-These endpoints do not yet persist routes, attach geometry to trips, update trip matching or render a Leaflet map. A CSRF token is required for the authenticated POST route endpoint.
+The endpoints do not yet persist routes or attach geometry to trips, and they do not yet update trip matching. The authenticated POST route endpoint requires a CSRF token.
 
 ### Implemented Leaflet trip route preview
 
