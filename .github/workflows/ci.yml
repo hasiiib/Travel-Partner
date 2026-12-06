@@ -205,7 +205,7 @@ jobs:
       - name: Clean up canonical location integration data
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.locations WHERE provider='geoapify' AND provider_place_id IN ('ci-natun-bazar-place', 'ci-badda-map-point')"
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.locations WHERE provider='geoapify' AND provider_place_id IN ('ci-natun-bazar-place', 'ci-badda-map-point', 'ci-local-gulshan-place')"
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.location.owner@example.test'"
       - name: Run connection request integration tests
         env:
