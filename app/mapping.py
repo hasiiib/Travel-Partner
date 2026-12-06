@@ -47,7 +47,7 @@ def create_location():
             place = reverse_geocode(payload.get("lat"), payload.get("lon"))
 
         country = place.get("country") or "Bangladesh"
-        if country.strip().lower() != "bangladesh":
+        if country.strip().lower() not in {"bangladesh", "বাংলাদেশ"}:
             return jsonify({"error": "Only Bangladesh locations are supported in this release."}), 400
 
         label = " ".join(str(place.get("label") or "").split())
