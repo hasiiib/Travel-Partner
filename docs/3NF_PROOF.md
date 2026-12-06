@@ -7,6 +7,7 @@ This proof is based on the current MySQL schema in `database/init/01_schema.sql`
 | Relation | Primary key | Additional candidate/alternate keys |
 |---|---|---|
 | `users` | `user_id` | `email` |
+| `user_profiles` | `user_id` | — (one-to-one extension of `users`) |
 | `locations` | `location_id` | `(city, region, country)` when `region` is non-NULL; `(provider, provider_place_id)` when both provider fields are non-NULL |
 | `trips` | `trip_id` | — |
 | `trip_stops` | `trip_stop_id` | `(trip_id, stop_order)`; `(trip_id, location_id)` |
@@ -23,6 +24,7 @@ A nullable MySQL UNIQUE key permits multiple rows containing NULL. Therefore the
 The declared keys imply these principal dependencies. Each listed key determines every non-key attribute in its relation.
 
 - **users:** `user_id → full_name, email, password_hash, account_status, created_at`; `email → user_id, full_name, password_hash, account_status, created_at`.
+- **user_profiles:** `user_id → phone, date_of_birth, gender, present_address, permanent_address, institution, department, student_id, batch_year, occupation, blood_group, emergency_contact_name, emergency_contact_phone, emergency_contact_relationship, bio, profile_photo_path, updated_at`.
 - **locations:** `location_id → city, region, country, display_name, latitude, longitude, provider, provider_place_id, created_at`; `(city, region, country)` with non-NULL `region` determines the remaining location attributes; a non-NULL `(provider, provider_place_id)` also identifies one canonical provider place.
 - **trips:** `trip_id → owner_user_id, origin_location_id, destination_location_id, departure_at, seats_available, trip_status, notes, created_at`.
 - **trip_stops:** `trip_stop_id → trip_id, location_id, stop_order, stop_type, estimated_arrival`; `(trip_id, stop_order)` and `(trip_id, location_id)` each identify one stop row.
@@ -62,7 +64,7 @@ For the declared functional dependencies, each non-trivial determinant is a cand
 
 The schema also avoids common transitive dependencies by separating entities:
 
-- User name/email/password data live in `users`; `trips` stores only `owner_user_id`.
+- User name/email/password data live in `users`; private optional profile attributes live in the one-to-one `user_profiles` relation; `trips` stores only `owner_user_id`.
 - City/address/provider metadata live in `locations`; `trips` and `trip_stops` store location foreign keys.
 - Ordered stop facts live in `trip_stops`, not as repeated columns in `trips`.
 - Route provider/profile/geometry/metrics live in the one-to-one `trip_route_geometry` relation.
@@ -77,7 +79,7 @@ No non-key attribute in one of these relations is used as a determinant for anot
 
 - Primary keys and alternate UNIQUE constraints prevent duplicate entity identities and duplicate trip-stop/request/block pairs.
 - Foreign keys prevent orphan trips, stops, requests, preferences, route geometry and audit actors.
-- CHECK constraints validate coordinate pairing, seat counts, route distance/duration and stop order/type.
+- CHECK constraints validate coordinate pairing, seat counts, fare consistency/limits, vehicle ownership semantics, route distance/duration and stop order/type.
 - Indexes support origin/departure/status matching, owner trip listing, stop lookup, request workflow and audit retrieval.
 - Cascading rules remove dependent route geometry/stops/requests when their parent trip is deleted, while user/location references are restricted where history or trip references must remain valid.
 
