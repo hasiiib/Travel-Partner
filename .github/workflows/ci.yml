@@ -64,7 +64,7 @@ jobs:
       - name: Build Docker image with bundled Leaflet assets
         run: docker build -t travel-companion-ci .
       - name: Validate offline preparation scripts
-        run: bash -n scripts/prepare_dhaka_extract.sh scripts/build_osrm_dhaka.sh scripts/build_tiles_dhaka.sh scripts/prepare_offline_mapping.sh scripts/install_frontend_assets.sh scripts/check_offline_services.sh
+        run: bash -n scripts/prepare_dhaka_extract.sh scripts/build_osrm_dhaka.sh scripts/build_tiles_dhaka.sh scripts/prepare_offline_mapping.sh scripts/install_frontend_assets.sh scripts/check_offline_services.sh scripts/check_geoapify.sh
       - name: Set up Python for database integration
         uses: actions/setup-python@v5
         with:
