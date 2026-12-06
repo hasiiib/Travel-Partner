@@ -202,7 +202,8 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [x] Add Leaflet map and Geoapify road-route preview for saved and custom locations.
 - [x] Add Bangladesh address search and map-point selection with canonical location persistence.
 - [x] Support selecting and confirming a point on the map.
-- [ ] Show road route, origin, destination and ordered waypoints.
+- [x] Show saved road route, origin, destination and ordered waypoints on trip details.
+- [x] Compare both road routes and highlight the matched destination point on match cards.
 - [x] Explain which destination matches which route and show approximate route offset.
 - [ ] Show the road-snapped join/leave point on the map.
 - [ ] Show a clear message when online services are unavailable and offline data has not been installed.

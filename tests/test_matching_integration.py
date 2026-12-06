@@ -127,6 +127,12 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
         self.assertEqual(results.status_code, 200)
         self.assertIn(b"CI Match Candidate", results.data)
         self.assertIn(b"Chattogram", results.data)
+        self.assertIn(b'class="route-map match-route-map"', results.data)
+        self.assertIn(b'data-candidate-route=', results.data)
+        detail = owner_client.get(f"/trips/{owner_trip_id}")
+        self.assertEqual(detail.status_code, 200)
+        self.assertIn(b'class="route-map trip-map"', detail.data)
+        self.assertIn(b'data-route-geometry=', detail.data)
         self.assertIn(f"/trips/{candidate_trip_id}".encode(), results.data)
 
         denied = candidate_client.get(matches_url)

@@ -174,3 +174,13 @@ h3 { margin: 16px 0 8px; font-size: 17px; }
 .location-search-row input { flex: 1; min-width: 0; }
 .location-search-row button { white-space: nowrap; cursor: pointer; }
 @media (max-width: 560px) { .location-search-row { flex-direction: column; } .location-search-row button { width: 100%; } }
+
+/* Saved trip and route-match map views */
+.route-map { width: 100%; min-height: 300px; border-radius: 9px; overflow: hidden; background: #dce5e9; z-index: 0; }
+.match-route-map { min-height: 220px; height: 220px; margin: 12px 0; }
+.route-map-error { display: grid; place-items: center; color: var(--muted); padding: 20px; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 11px; margin: 8px 0 12px; }
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map-legend i { display: inline-block; width: 17px; height: 4px; border-radius: 99px; background: #20bfa6; }
+.map-legend .candidate-line { background: #e39a35; }
+.map-legend .match-point { width: 9px; height: 9px; border-radius: 50%; background: #a78bfa; }
