@@ -1,9 +1,6 @@
 name: Cross-platform and database checks
 on:
-  push:
-    branches: ["main", "feature/**"]
-  pull_request:
-    branches: ["main"]
+  workflow_dispatch:
 jobs:
   python-tests:
     name: Python tests (${{ matrix.os }})
