@@ -3,28 +3,35 @@
 {% block content %}
 <section class="page-heading">
   <div>
-    <p class="eyebrow">ROUTE-AWARE DISCOVERY</p>
+    <p class="eyebrow">ROAD-ROUTE DISCOVERY</p>
     <h1 class="page-title">Trips along your route</h1>
-    <p class="auth-intro">Same starting point, with the other traveler's final destination on your ordered route.</p>
+    <p class="auth-intro">Same starting point, matching actual ordered road geometry in either direction.</p>
   </div>
   <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">Back to your trip</a>
 </section>
 <section class="match-explainer">
   <strong>Your trip: {{ trip.origin_city }} → {{ trip.destination_city }}</strong>
-  <p>Matches share your starting point and depart within 180 minutes of your trip. Their final destination must appear as an intermediate or final stop on your route.</p>
+  <p>Trips must share your exact saved starting location, depart within 180 minutes, have an available seat and pass the account/block filters. A match is shown when either final destination lies on or near the other trip's directed road route.</p>
 </section>
-{% if matches %}
+{% if not route_ready %}
+  <section class="auth-card empty-state">
+    <h2>Road route not saved for this trip</h2>
+    <p class="auth-intro">This trip was created without a calculated road route. New trips need a working Geoapify configuration to participate in road-geometry matching.</p>
+    <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">Back to trip details</a>
+  </section>
+{% elif matches %}
   <div class="trip-grid">
     {% for match in matches %}
       <article class="trip-card">
-        <p class="eyebrow">MATCHED AT YOUR STOP {{ match.matched_stop_order }}</p>
-        <h2>Destination: {{ match.matched_destination }}</h2>
+        <p class="eyebrow">{{ match.match_direction }}</p>
+        <h2>{{ match.matched_destination }}</h2>
         <p class="trip-owner">Hosted by {{ match.candidate_name }}</p>
         <div class="trip-meta">
           <span>{{ match.departure_at.strftime('%d %b %Y · %H:%M') }}</span>
           <span>{{ match.seats_available }} seat(s)</span>
+          <span>{{ match.route_offset_m }} m from route</span>
         </div>
-        <p class="match-note">This destination is on your route at stop {{ match.matched_stop_order }}.</p>
+        <p class="match-note">{{ match.match_explanation }}</p>
         <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=match.trip_id) }}">View candidate trip</a>
         <form method="post" action="{{ url_for('connection_requests.create_request', trip_id=match.trip_id) }}" class="request-form compact-request">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -37,10 +44,9 @@
   </div>
 {% else %}
   <section class="auth-card empty-state">
-    <h2>No route matches yet</h2>
-    <p class="auth-intro">No open trip currently meets the same-origin, destination-on-your-route and departure-window rules.</p>
+    <h2>No road-route matches yet</h2>
+    <p class="auth-intro">No open trip currently meets the same-origin, departure-window, availability, account and bidirectional block rules with a destination on the other trip's road route.</p>
     <a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Browse all open trips</a>
   </section>
 {% endif %}
-<p class="form-hint">Connection requests are the next feature and are not available from this page yet.</p>
 {% endblock %}
