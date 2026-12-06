@@ -34,6 +34,8 @@ def geocode():
 @limiter.limit("12 per minute")
 def create_location():
     payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Send a JSON object describing an address or map point."}), 400
     try:
         query = str(payload.get("query") or "").strip()
         if query:
@@ -52,6 +54,8 @@ def create_location():
         if not label:
             return jsonify({"error": "The selected place has no readable address."}), 400
         latitude, longitude = float(place["lat"]), float(place["lon"])
+        if not (20.5 <= latitude <= 26.7 and 88.0 <= longitude <= 92.8):
+            return jsonify({"error": "Choose a place inside Bangladesh."}), 400
         place_id = str(place.get("place_id") or f"coord:{latitude:.6f}:{longitude:.6f}")[:128]
         city = str(place.get("city") or label)[:100]
 
@@ -98,6 +102,8 @@ def create_location():
 @limiter.limit("20 per minute")
 def route():
     payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Send a JSON object containing route waypoints."}), 400
     try:
         result = route_geojson(payload.get("waypoints"), payload.get("mode", "drive"))
     except ValueError as exc:
