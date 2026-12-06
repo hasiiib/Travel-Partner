@@ -29,7 +29,9 @@ jobs:
         with:
           node-version: "22"
       - name: Validate browser route planner JavaScript
-        run: node --check app/static/route-planner.js
+        run: |
+          node --check app/static/route-planner.js
+          node --check app/static/route-viewer.js
       - name: Run application tests
         run: python -m unittest discover -s tests -v
       - name: Compile Python files
