@@ -48,6 +48,7 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
                 cursor.execute("SELECT user_id, email FROM users WHERE email IN (%s, %s)", (owner_email, candidate_email))
                 user_ids = {row["email"]: row["user_id"] for row in cursor.fetchall()}
+                get_db().commit()
             finally:
                 cursor.close()
 
