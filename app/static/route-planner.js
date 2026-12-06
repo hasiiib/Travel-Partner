@@ -13,10 +13,9 @@
   const mapTarget = document.getElementById("map-target");
   const csrf = form.querySelector('input[name="csrf_token"]')?.value || "";
   const map = L.map(mapElement, { scrollWheelZoom: false }).setView([23.7806, 90.4070], 11);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  }).addTo(map);
+  const tileUrl = mapElement.dataset.tileUrl || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const tileAttribution = mapElement.dataset.tileAttribution || '&copy; OpenStreetMap contributors';
+  L.tileLayer(tileUrl, { maxZoom: 19, attribution: tileAttribution }).addTo(map);
 
   const routeLayer = L.geoJSON(null, {
     style: { color: "#72dfc1", weight: 5, opacity: 0.9 }
