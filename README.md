@@ -6,7 +6,7 @@ Route-aware travel companion discovery: travelers with the same starting point c
 **Stack:** Python Flask + MySQL 8.4 + HTML/CSS/JavaScript  
 **Primary run mode:** GitHub Codespaces  
 **Portable demo mode:** Docker Compose on Windows, macOS and Linux  
-**Mapping direction:** Dhaka-first; hybrid hosted-online and local-offline services (planned, not yet integrated)
+**Mapping:** Dhaka-first Geoapify geocoding/routing + Leaflet/OpenStreetMap route preview; local-offline stack remains planned
 
 ## Run from GitHub in your browser
 
@@ -32,19 +32,19 @@ Open http://localhost:5000. Stop with Ctrl+C. Database connectivity can be check
 
 Before starting, copy .env.example to .env. Put your Geoapify key only in the local .env file as GEOAPIFY_API_KEY=your_key_here; keep MAP_PROVIDER=geoapify. Compose reads .env automatically. Never paste the key into source code, a URL, chat, screenshots or GitHub, and never commit a real .env file. The .env file is ignored by Git and excluded from the Docker build context.
 
-If ports 5000 or 3306 are already in use, change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED in .env. Mapping API calls are not wired into the user interface yet; this environment setup prepares the secret/configuration boundary for that next implementation step.
+If ports 5000 or 3306 are already in use, change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED in .env. Trip creation now previews a Geoapify road route on Leaflet and, when the key is configured, saves its geometry for route-based matching. The browser never receives the server geocoding/routing key.
 
 ## Database initialization
 
 On the first run, MySQL automatically executes the SQL files in database/init/:
-- 01_schema.sql — initial relational schema (8 tables).
+- 01_schema.sql — initial relational schema (9 tables, including saved road-route geometry).
 - 02_seed_data.sql — deterministic fictional sample data (130 activity-log rows).
 - 03_integrity_triggers.sql — trip, route-stop, request and block validation triggers.
 - 04_views.sql — privacy-aware public profile, trip and request views.
 - 05_roles_and_grants.sql — least-privilege MySQL roles and GRANT/REVOKE demonstration.
 - 06_performance_indexes.sql — additional composite index for activity-log lookups.
 
-MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
+For an existing database created before route geometry was added, apply `database/migrations/20261206_add_trip_route_geometry.sql` once as a MySQL administrator; do not delete your database volume just to apply this migration. MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
 
 ## Project concept
 
@@ -52,19 +52,19 @@ Travelers share the same starting point; final destinations do not need to be id
 
 ## Mapping direction
 
-Dhaka is the first geographic scope. Users search readable addresses or select points on the map; they do not type coordinates. The application resolves and stores coordinates internally for routing and route matching.
+Dhaka is the first geographic scope. The current trip form uses readable saved locations; users do not type coordinates. Geoapify resolves those locations internally for route preview and saved road geometry. Arbitrary address search and map-point selection are planned next.
 
 We will support two configurable modes:
-- **Online:** optional hosted map tiles, geocoding and routing APIs. Geoapify is the first prototype candidate because its published free plan lists 3,000 credits/day and up to 5 requests/second, but it has limited commercial use, attribution requirements and no stated free-plan SLA. Dhaka coverage, current terms and reliability must be tested before selection.
+- **Online:** optional hosted map tiles, geocoding and routing APIs. Geoapify is the selected online demo provider because its published free plan lists 3,000 credits/day and up to 5 requests/second, but it has limited commercial use, attribution requirements and no stated free-plan SLA. Dhaka coverage, current terms and reliability must be tested before relying on it for a real multi-user launch.
 - **Offline/local:** Leaflet + local Dhaka OSM data + Nominatim + OSRM + Planetiler/TileServer GL. Download the data and required software/images once; after setup, the local app can run without an internet connection.
 
 Hosted API keys and service URLs will be configuration, never hard-coded or committed. Online and offline modes must be explicit; the app must not silently send address searches to an external provider. The Python matching algorithm remains our own and works with route geometry from either mode.
 
-See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. These mapping services are planned and are not yet integrated.
+See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. Geoapify geocoding/routing and the Leaflet route preview are integrated for the existing saved-location list. Route geometry is stored for new trips when the key is configured, and the matching query checks both directions against directed road geometry. Arbitrary address/map-point persistence, offline Dhaka services and real-world Dhaka acceptance remain in progress.
 
 ## Security and privacy
 
-See docs/SECURITY.md. The project uses local development credentials only. Do not commit .env files, real personal data or usable credentials. Docker Compose disables Flask debug mode by default. The app supports password-hashed registration/login, CSRF-protected forms, Flask sessions, trip creation with ordered route stops and owner-only trip cancellation. Route-aware matching currently uses stored ordered route-stop records; future road matching is documented separately. Connection requests can be sent, accepted, declined or cancelled; accepting reserves a seat transactionally. Travelers can manage private travel preferences and block/unblock other users. Login and registration POSTs have per-IP rate limits.
+See docs/SECURITY.md. The project uses local development credentials only. Do not commit .env files, real personal data or usable credentials. Docker Compose disables Flask debug mode by default. The app supports password-hashed registration/login, CSRF-protected forms, Flask sessions, trip creation with ordered route stops and owner-only trip cancellation. Road-route matching uses saved directed GeoJSON geometry when available; older trips without saved geometry are not eligible for geometry matches. Same-origin, departure window, available seats, active account and bidirectional block filters remain enforced. Connection requests can be sent, accepted, declined or cancelled; accepting reserves a seat transactionally. Travelers can manage private travel preferences and block/unblock other users. Login and registration POSTs have per-IP rate limits.
 
 ## Cross-platform policy
 

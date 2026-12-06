@@ -1,10 +1,13 @@
 from datetime import datetime
+import json
 
 import mysql.connector
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from .db import get_db
+from .mapping_service import MappingProviderError, geocode_address, route_geojson
+from .route_matching_service import match_route_geometries
 
 trips_bp = Blueprint("trips", __name__, url_prefix="/trips")
 
@@ -16,6 +19,41 @@ def load_locations():
         return cursor.fetchall()
     finally:
         cursor.close()
+
+
+
+def _build_route_geometry(route_location_ids, locations):
+    """Calculate a road route before opening the trip-creation transaction."""
+    if current_app.config.get("MAP_PROVIDER") != "geoapify" or not current_app.config.get("GEOAPIFY_API_KEY"):
+        return None
+
+    by_id = {int(item["location_id"]): item for item in locations}
+    waypoints = []
+    for location_id in route_location_ids:
+        location = by_id[location_id]
+        address = ", ".join(
+            part for part in (location["city"], location.get("region"), location["country"]) if part
+        )
+        results = geocode_address(address, limit=1)
+        if not results:
+            raise MappingProviderError(f"Could not locate {location['city']} on the map.")
+        waypoints.append({"lat": results[0]["lat"], "lon": results[0]["lon"]})
+
+    response = route_geojson(waypoints, mode="drive")
+    feature = response["features"][0]
+    return {
+        "geometry": feature["geometry"],
+        "distance_m": response.get("summary", {}).get("distance_m"),
+        "duration_s": response.get("summary", {}).get("duration_s"),
+    }
+
+
+def _decode_route_geometry(value):
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, (str, bytes, bytearray)):
+        return json.loads(value)
+    raise ValueError("stored route geometry is missing or invalid")
 
 
 def _render_trip_form(locations, status=200):
@@ -96,6 +134,13 @@ def create_trip():
         flash("Trip notes cannot exceed 500 characters.", "error")
         return _render_trip_form(locations, 400)
 
+    try:
+        route_data = _build_route_geometry(route_location_ids, locations)
+    except (MappingProviderError, ValueError) as exc:
+        current_app.logger.info("Trip road route could not be calculated: %s", type(exc).__name__)
+        flash("A road route could not be calculated for these locations. Check the selected places and try again.", "error")
+        return _render_trip_form(locations, 503)
+
     connection = get_db()
     cursor = connection.cursor()
     try:
@@ -125,6 +170,18 @@ def create_trip():
                 for stop_order, (location_id, stop_type) in enumerate(ordered_stops, start=1)
             ],
         )
+        if route_data:
+            cursor.execute(
+                """
+                INSERT INTO trip_route_geometry
+                    (trip_id, provider, profile, geometry_json, distance_m, duration_s)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    trip_id, "geoapify", "drive", json.dumps(route_data["geometry"]),
+                    route_data["distance_m"], route_data["duration_s"],
+                ),
+            )
         connection.commit()
     except mysql.connector.Error as exc:
         connection.rollback()
@@ -134,7 +191,10 @@ def create_trip():
     finally:
         cursor.close()
 
-    flash("Your trip and ordered route have been created.", "success")
+    if route_data:
+        flash("Your trip and road route have been saved.", "success")
+    else:
+        flash("Your trip was saved. Add a Geoapify API key to enable road-route matching.", "warning")
     return redirect(url_for("trips.trip_detail", trip_id=trip_id))
 
 
@@ -358,10 +418,13 @@ def trip_matches(trip_id):
         cursor.execute(
             """
             SELECT t.trip_id, t.origin_location_id, t.destination_location_id,
-                   t.departure_at, origin.city AS origin_city, destination.city AS destination_city
+                   t.departure_at, origin.city AS origin_city,
+                   destination.city AS destination_city,
+                   route.geometry_json AS route_geometry
             FROM trips AS t
             JOIN locations AS origin ON origin.location_id = t.origin_location_id
             JOIN locations AS destination ON destination.location_id = t.destination_location_id
+            LEFT JOIN trip_route_geometry AS route ON route.trip_id = t.trip_id
             WHERE t.trip_id = %s
               AND t.owner_user_id = %s
               AND t.trip_status = 'open'
@@ -373,51 +436,116 @@ def trip_matches(trip_id):
         if my_trip is None:
             abort(404)
 
-        cursor.execute(
-            """
-            SELECT candidate.trip_id,
-                   candidate.owner_user_id,
-                   candidate_owner.full_name AS candidate_name,
-                   matched_location.city AS matched_destination,
-                   matched_stop.stop_order AS matched_stop_order,
-                   candidate.departure_at,
-                   candidate.seats_available
-            FROM trips AS candidate
-            JOIN users AS candidate_owner
-              ON candidate_owner.user_id = candidate.owner_user_id
-             AND candidate_owner.account_status = 'active'
-            JOIN trip_stops AS matched_stop
-              ON matched_stop.trip_id = %s
-             AND matched_stop.location_id = candidate.destination_location_id
-             AND matched_stop.stop_type IN ('intermediate', 'destination')
-            JOIN locations AS matched_location
-              ON matched_location.location_id = matched_stop.location_id
-            WHERE candidate.origin_location_id = %s
-              AND candidate.trip_status = 'open'
-              AND candidate.seats_available > 0
-              AND candidate.owner_user_id <> %s
-              AND ABS(TIMESTAMPDIFF(MINUTE, %s, candidate.departure_at)) <= 180
-              AND NOT EXISTS (
-                  SELECT 1
-                  FROM user_blocks AS b
-                  WHERE (b.blocker_user_id = %s AND b.blocked_user_id = candidate.owner_user_id)
-                     OR (b.blocker_user_id = candidate.owner_user_id AND b.blocked_user_id = %s)
-              )
-            ORDER BY matched_stop.stop_order,
-                     ABS(TIMESTAMPDIFF(MINUTE, %s, candidate.departure_at)),
-                     candidate.trip_id
-            """,
-            (
-                trip_id,
-                my_trip["origin_location_id"],
-                current_user.user_id,
-                my_trip["departure_at"],
-                current_user.user_id,
-                current_user.user_id,
-                my_trip["departure_at"],
-            ),
-        )
-        matches = cursor.fetchall()
+        candidates = []
+        if my_trip["route_geometry"]:
+            cursor.execute(
+                """
+                SELECT candidate.trip_id,
+                       candidate.owner_user_id,
+                       candidate_owner.full_name AS candidate_name,
+                       candidate.origin_location_id,
+                       candidate.destination_location_id,
+                       matched_location.city AS destination_city,
+                       candidate.departure_at,
+                       candidate.seats_available,
+                       candidate_route.geometry_json AS route_geometry
+                FROM trips AS candidate
+                JOIN users AS candidate_owner
+                  ON candidate_owner.user_id = candidate.owner_user_id
+                 AND candidate_owner.account_status = 'active'
+                JOIN locations AS matched_location
+                  ON matched_location.location_id = candidate.destination_location_id
+                JOIN trip_route_geometry AS candidate_route
+                  ON candidate_route.trip_id = candidate.trip_id
+                WHERE candidate.origin_location_id = %s
+                  AND candidate.trip_status = 'open'
+                  AND candidate.seats_available > 0
+                  AND candidate.owner_user_id <> %s
+                  AND ABS(TIMESTAMPDIFF(MINUTE, %s, candidate.departure_at)) <= 180
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM user_blocks AS b
+                      WHERE (b.blocker_user_id = %s AND b.blocked_user_id = candidate.owner_user_id)
+                         OR (b.blocker_user_id = candidate.owner_user_id AND b.blocked_user_id = %s)
+                  )
+                ORDER BY ABS(TIMESTAMPDIFF(MINUTE, %s, candidate.departure_at)),
+                         candidate.trip_id
+                """,
+                (
+                    my_trip["origin_location_id"],
+                    current_user.user_id,
+                    my_trip["departure_at"],
+                    current_user.user_id,
+                    current_user.user_id,
+                    my_trip["departure_at"],
+                ),
+            )
+            candidates = cursor.fetchall()
     finally:
         cursor.close()
-    return render_template("trips/matches.html", trip=my_trip, matches=matches)
+
+    matches = []
+    if my_trip["route_geometry"]:
+        try:
+            my_geometry = _decode_route_geometry(my_trip["route_geometry"])
+        except (TypeError, ValueError, json.JSONDecodeError):
+            my_geometry = None
+
+        if my_geometry:
+            for candidate in candidates:
+                try:
+                    candidate_geometry = _decode_route_geometry(candidate["route_geometry"])
+                    overlaps = match_route_geometries(
+                        my_trip["origin_location_id"],
+                        my_geometry,
+                        candidate["origin_location_id"],
+                        candidate_geometry,
+                        corridor_m=current_app.config.get("ROUTE_MATCH_CORRIDOR_M", 250),
+                    )
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    continue
+                if not overlaps:
+                    continue
+
+                overlap = min(overlaps, key=lambda item: item.projection.distance_m)
+                distance = round(overlap.projection.distance_m)
+                progress = (
+                    round(100 * overlap.projection.along_route_m / overlap.projection.route_length_m)
+                    if overlap.projection.route_length_m else 0
+                )
+                match = dict(candidate)
+                match.pop("route_geometry", None)
+                match.pop("destination_location_id", None)
+                match["route_offset_m"] = distance
+                match["route_progress_percent"] = progress
+                if overlap.destination_owner == "B":
+                    match["matched_destination"] = candidate["destination_city"]
+                    match["match_direction"] = "Their destination is along your route"
+                    match["match_explanation"] = (
+                        f"{candidate['destination_city']} is about {distance} m from your planned road route. "
+                        "You can share the journey from the common starting point and separate near their destination."
+                    )
+                    match["route_owner_label"] = "Your route"
+                else:
+                    match["matched_destination"] = my_trip["destination_city"]
+                    match["match_direction"] = "Your destination is along their route"
+                    match["match_explanation"] = (
+                        f"Your destination, {my_trip['destination_city']}, is about {distance} m from their planned road route. "
+                        "You can travel together from the common starting point and separate near your destination."
+                    )
+                    match["route_owner_label"] = "Their route"
+                matches.append(match)
+
+    matches.sort(
+        key=lambda item: (
+            abs((item["departure_at"] - my_trip["departure_at"]).total_seconds()),
+            item["route_offset_m"],
+            item["trip_id"],
+        )
+    )
+    return render_template(
+        "trips/matches.html",
+        trip=my_trip,
+        matches=matches,
+        route_ready=bool(my_trip["route_geometry"]),
+    )

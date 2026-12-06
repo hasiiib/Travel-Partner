@@ -3,6 +3,7 @@
 Secrets are read from environment variables and are never logged or returned
 from public application endpoints.
 """
+import math
 import os
 
 
@@ -16,8 +17,16 @@ def load_mapping_config() -> dict:
             f"Unsupported MAP_PROVIDER {provider!r}; choose geoapify or local."
         )
 
+    try:
+        corridor_m = float(os.getenv("ROUTE_MATCH_CORRIDOR_M", "250"))
+    except ValueError as exc:
+        raise ValueError("ROUTE_MATCH_CORRIDOR_M must be a positive finite number.") from exc
+    if not math.isfinite(corridor_m) or corridor_m <= 0:
+        raise ValueError("ROUTE_MATCH_CORRIDOR_M must be a positive finite number.")
+
     return {
         "MAP_PROVIDER": provider,
+        "ROUTE_MATCH_CORRIDOR_M": corridor_m,
         "GEOAPIFY_API_KEY": os.getenv("GEOAPIFY_API_KEY", "").strip(),
         "GEOAPIFY_GEOCODING_BASE_URL": os.getenv(
             "GEOAPIFY_GEOCODING_BASE_URL",

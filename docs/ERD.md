@@ -11,6 +11,7 @@ erDiagram
     LOCATIONS ||--o{ TRIPS : origin
     LOCATIONS ||--o{ TRIPS : destination
     TRIPS ||--|{ TRIP_STOPS : follows
+    TRIPS ||--o| TRIP_ROUTE_GEOMETRY : stores
     LOCATIONS ||--o{ TRIP_STOPS : stop
     TRIPS ||--o{ CONNECTION_REQUESTS : receives
     USERS ||--o{ CONNECTION_REQUESTS : sends
@@ -27,6 +28,7 @@ erDiagram
 | locations | Canonical city/location list |
 | trips | Travel plan, owner, endpoints and departure |
 | trip_stops | Ordered origin/intermediate/destination route |
+| trip_route_geometry | One provider-calculated ordered road geometry and metadata per trip |
 | travel_preferences | One preference record per user |
 | connection_requests | Request to connect around a trip |
 | user_blocks | Directional block relationship |
@@ -36,9 +38,11 @@ erDiagram
 
 1. Both trips have the same origin location.
 2. The trips belong to different users.
-3. The candidate trip destination appears among the other trip's ordered stops.
+3. Both trips have saved ordered road geometry; either final destination may lie on or near the other directed road route.
 4. Both trips are open and departure dates are compatible.
 5. Neither user has blocked the other.
+
+The live matching service checks both directions against GeoJSON geometry, uses the same canonical origin ID, applies a configurable route corridor and reports which destination is near which route. The current default corridor is 250 m and requires Dhaka acceptance tuning.
 
 ## Normalization notes
 

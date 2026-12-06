@@ -73,6 +73,8 @@ jobs:
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/04_views.sql
       - name: Create least-privilege DBMS roles
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/05_roles_and_grants.sql
+      - name: Verify route geometry migration is safe on an existing database
+        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261206_add_trip_route_geometry.sql
       - name: Verify views and role grants
         run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/02_dbms_feature_tests.sql
       - name: Validate core SQL query pack

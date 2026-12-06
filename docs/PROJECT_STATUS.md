@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Current gate:** Trip-edit verification and remaining authorization review  
-**Mapping status:** Hybrid architecture documented; pure geometry matcher merged; hosted/local mapping services and application integration pending
+**Mapping status:** Geoapify backend, Leaflet preview, route persistence and symmetric live geometry matching implemented; arbitrary address selection, Dhaka acceptance and offline services pending
 
 ## Completed
 
@@ -13,7 +13,7 @@
 - [x] 17 SQL queries, 3 privacy-aware views, roles, indexes and EXPLAIN before/after scripts.
 - [x] Consolidated SQL submission passes a clean MySQL rebuild in CI.
 - [x] Trip list/detail/create, ordered route stops, owner-only cancellation and trip-detail editing.
-- [x] Route-aware matching: same origin, candidate final destination on the searching user's ordered route, ±180-minute window, available trips, active owners, self-match exclusion and bidirectional block exclusion.
+- [x] Symmetric road-geometry matching: same canonical origin, either destination on the other directed route, ±180-minute window, available trips, active owners, self-match exclusion and bidirectional block exclusion.
 - [x] Connection request send/re-send, owner accept/decline and requester cancellation; accepting reserves a seat atomically.
 - [x] Trip cancellation cancels pending and accepted requests in the same transaction.
 - [x] Block/unblock UI from trip details and personal blocked-users list; blocks prevent new requests and matching and are checked before acceptance.
@@ -31,7 +31,8 @@
 ## Mapping decision and status
 
 - [x] Dhaka is the initial geographic scope.
-- [x] Users work with addresses/place names and map selection; coordinates are stored and used internally, not manually entered.
+- [x] Users choose readable saved locations; map geocoding and route coordinates stay internal.
+- [ ] Allow arbitrary address search and map-point selection with canonical location persistence.
 - [x] Hybrid direction documented: optional hosted APIs behind adapters plus local offline OSM/Nominatim/OSRM/Planetiler/TileServer GL.
 - [x] Geoapify identified as the first hosted prototype candidate; current free quota, Dhaka coverage, attribution, privacy and terms still require verification.
 - [x] Matching is symmetric: with the same origin, either destination may be a point along the other traveler's directed road route. Natun Bazar → Badda can match Natun Bazar → Rampura only if that selected road route passes through/near Badda.
@@ -39,10 +40,10 @@
 - [ ] Verify Dhaka offline extract boundary, Docker resource budget and local service feasibility.
 - [ ] Test hosted geocoding/routing/tile coverage and select provider only after quota/terms/quality checks.
 - [x] Add Leaflet map and Geoapify route preview to trip creation; browser does not receive the server API key.
-- [ ] Integrate the geometry helper with persisted hosted/local route geometry, road-snapped destinations and live trip search.
-- [ ] Support arbitrary address/map-point selection and persist canonical places; current preview uses the existing saved location list.
+- [x] Persist Geoapify road geometry/provider/profile/distance/duration for new trips and use the geometry matcher in live trip search.
+- [ ] Add arbitrary address/map-point selection and canonical location persistence; current trip form uses the saved location list.
 
-Geoapify geocoding/routing endpoints and a Leaflet/OpenStreetMap map preview are integrated in the app. The trip preview currently geocodes the existing saved-location list; route geometry is not yet persisted. The current trip-search query still uses stored ordered route-stop records. The pure geometry helper is merged but is not yet used by live trips.
+Geoapify geocoding/routing endpoints and a Leaflet/OpenStreetMap map preview are integrated. New trips persist provider-returned GeoJSON geometry and routing metadata when the API key is configured. Live search checks both destinations against the other directed route while preserving the same-origin, departure, seat, account and block filters. Older trips without saved geometry are not eligible for geometry matching. The trip form still uses the seeded saved-location list; arbitrary address/map-point persistence and real Dhaka acceptance remain pending.
 
 ## Remaining submission work
 

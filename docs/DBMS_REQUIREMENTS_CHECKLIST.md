@@ -9,7 +9,7 @@ This is a provisional acceptance ledger. Checkboxes require executable artifacts
 ## A. Database design
 
 - [x] Initial ERD included in repository.
-- [x] At least 7 meaningful tables (initial schema has 8).
+- [x] At least 7 meaningful tables (current schema has 9).
 - [ ] Final 3NF proof with functional dependencies and decomposition (draft is in docs/DATA_DICTIONARY.md).
 - [x] Primary keys and foreign keys defined.
 - [x] NOT NULL, UNIQUE, CHECK and DEFAULT constraints used.

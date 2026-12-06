@@ -11,6 +11,7 @@ class MappingConfigTests(unittest.TestCase):
 
         self.assertEqual(config["MAP_PROVIDER"], "geoapify")
         self.assertEqual(config["GEOAPIFY_API_KEY"], "")
+        self.assertEqual(config["ROUTE_MATCH_CORRIDOR_M"], 250.0)
         self.assertEqual(
             config["GEOAPIFY_GEOCODING_BASE_URL"],
             "https://api.geoapify.com/v1/geocode",
@@ -40,6 +41,18 @@ class MappingConfigTests(unittest.TestCase):
     def test_local_provider_can_be_selected_explicitly(self):
         with patch.dict("os.environ", {"MAP_PROVIDER": "local"}, clear=True):
             self.assertEqual(load_mapping_config()["MAP_PROVIDER"], "local")
+
+    def test_route_match_corridor_can_be_configured(self):
+        with patch.dict("os.environ", {"ROUTE_MATCH_CORRIDOR_M": "120"}, clear=True):
+            self.assertEqual(load_mapping_config()["ROUTE_MATCH_CORRIDOR_M"], 120.0)
+
+    def test_rejects_invalid_route_match_corridor(self):
+        for value in ("0", "-1", "nan", "infinity", "invalid"):
+            with self.subTest(value=value), patch.dict(
+                "os.environ", {"ROUTE_MATCH_CORRIDOR_M": value}, clear=True
+            ):
+                with self.assertRaises(ValueError):
+                    load_mapping_config()
 
 
 if __name__ == "__main__":

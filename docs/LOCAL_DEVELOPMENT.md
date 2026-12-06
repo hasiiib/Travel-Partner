@@ -57,6 +57,7 @@ This runs on GitHub-hosted Codespaces compute, not on the normal repository page
 - Defaults are development-only and not for public deployment.
 - Copy .env.example to .env to change published ports/passwords. Do not commit .env.
 - MySQL schema and seed files are under database/init/ and run automatically only on the first empty database volume.
+- If reusing a database created before road-route persistence, apply `database/migrations/20261206_add_trip_route_geometry.sql` once as a MySQL administrator. Fresh installs already include the table; do not delete the database volume just for this migration.
 - Data persists in the named Docker volume travel_companion_mysql_data.
 - To intentionally delete the database volume and all its data, run docker compose down -v. This is destructive.
 
