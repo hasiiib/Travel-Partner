@@ -30,7 +30,7 @@
 **Accepted direction:** hybrid hosted-online and local-offline. Users search/select readable addresses; coordinates remain internal. Provider selection is configurable and must not be hard-coded.
 
 - [x] Documented target architecture: Leaflet, provider adapters, optional hosted geocoding/routing/tiles, and local offline OSM + Nominatim + OSRM + Planetiler/TileServer GL.
-- [x] Documented Geoapify as a hosted prototype candidate with free-tier quota/attribution caveats; not yet approved as the production provider.
+- [x] Selected Geoapify as the primary online demo provider for tiles, geocoding and routing; Dhaka quality/latency acceptance remains pending.
 - [x] Documented symmetric matching: with the same origin, either destination can qualify when it lies along the other traveler's directed road route.
 - [x] Added and cross-platform tested a pure-Python directed polyline projection helper with symmetric same-origin checks; it is a geometry foundation, not yet connected to trip search or routing providers.
 - [ ] Prototype Geoapify Dhaka geocoding, route geometry and map tiles; verify coverage, current free quota, credit cost, attribution, privacy and rate limits.
@@ -56,4 +56,4 @@ See [MAPPING_AND_ROUTE_MATCHING.md](MAPPING_AND_ROUTE_MATCHING.md) for architect
 
 ## Scope rules
 
-Preserve same-origin and destination-along-route matching. Keep local-first and cross-platform. No OTP, external paid map APIs without approval, payments, cloud DB, public hosting or Android app in this DBMS phase. Hosted free mapping APIs may be used only after documented quota, coverage, privacy, attribution and terms checks; local offline Dhaka data remains a supported target. Mark work complete only after CI and evidence pass.
+Preserve same-origin and destination-along-route matching. Keep local-first and cross-platform. No OTP, external paid map APIs without approval, payments, cloud DB, public hosting or Android app in this DBMS phase. Geoapify is the selected online demo default, but live Dhaka acceptance is still a release gate. Hosted mapping must stay within documented quota, coverage, privacy, attribution and terms; local offline Dhaka data remains a supported target. Mark work complete only after CI and evidence pass.
