@@ -36,7 +36,7 @@ BEGIN
  IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_schema=DATABASE() AND table_name='trips' AND constraint_name='chk_trip_fare_consistency') THEN
   ALTER TABLE trips ADD CONSTRAINT chk_trip_fare_consistency CHECK (
    (fare_type='free' AND fare_total_paisa=0 AND owner_share_percent IS NULL)
-   OR (fare_type='paid' AND fare_total_paisa>0 AND owner_share_percent IS NOT NULL AND owner_share_percent BETWEEN 0 AND 100)
+   OR (fare_type='paid' AND fare_total_paisa BETWEEN 1 AND 100000000 AND owner_share_percent IS NOT NULL AND owner_share_percent BETWEEN 0 AND 100)
   );
  END IF;
  IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_schema=DATABASE() AND table_name='trips' AND constraint_name='chk_trip_vehicle_ownership') THEN
