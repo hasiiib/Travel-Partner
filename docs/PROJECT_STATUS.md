@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Current gate:** Trip-edit verification and remaining authorization review  
+**Current gate:** Final authorization review, live Dhaka acceptance and presentation validation  
 **Mapping status:** Geoapify backend, Leaflet preview, canonical address/map-point selection, route persistence and symmetric live geometry matching implemented; Dhaka acceptance and offline services pending
 
 ## Completed
@@ -18,13 +18,13 @@
 - [x] Trip cancellation cancels pending and accepted requests in the same transaction.
 - [x] Block/unblock UI from trip details and personal blocked-users list; blocks prevent new requests and matching and are checked before acceptance.
 - [x] Private travel preferences page for travel style, luggage size and preferred contact channel.
-- [x] Python CI passes on Windows, macOS and Ubuntu; MySQL 8.4 integration suite passes for authentication, trips, matching, connection requests, block management and preferences.
+- [x] Python CI passes on Windows, macOS and Ubuntu; MySQL 8.4 integration suite passes for authentication, trip creation/editing, route matching, canonical location selection, connection requests, block management and preferences.
 
 ## Current application work
 
 - [x] Trip edits update departure, available seats and notes; route endpoints/stops remain fixed.
 - [x] Accepted companions lock trip editing; departure changes or marking a trip full cancel pending requests.
-- [ ] Pass trip-edit integration CI and merge.
+- [x] Pass trip-edit integration CI and merge.
 - [ ] Review all trip/request/block/preference state transitions and authorization boundaries.
 - [ ] Complete report/administrator moderation workflows if required by the verified assignment handout.
 
