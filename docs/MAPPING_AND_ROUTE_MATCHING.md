@@ -34,53 +34,70 @@ Internal behavior:
 
 An address alone is not enough for a routing engine: the system needs a machine-readable point. Coordinates are an internal implementation detail, not a user data-entry requirement.
 
-## 3. Selected open-source, self-hostable stack
+## 3. Hybrid online/offline mapping architecture
 
-| Need | Direction | Responsibility |
-|---|---|---|
-| Interactive map | Leaflet | Browser map, place pins, route line and stop markers |
-| Road/place data | OpenStreetMap (OSM) | Open geographic data used to build map and road graph |
-| Address search / reverse geocoding | Self-hosted Nominatim | Convert address to coordinates and map-selected coordinates to readable place details |
-| Road routing | Self-hosted OSRM | Calculate road routes and return route geometry/distance/duration |
-| Route matching | Travel Companion Python service | Decide whether either destination lies along the other traveler's route |
-| Map tiles | Planetiler + TileServer GL + Dhaka-area MBTiles | Build vector tiles from OSM data and serve Leaflet-compatible raster tiles locally |
+The product must support both hosted APIs and a fully local Dhaka fallback. A hosted provider is optional and must never become a hard-coded dependency.
 
-All core components are open source and can be operated under our control. No Google Maps key, paid directions API or mandatory third-party hosted geocoding/routing service is part of the target architecture.
+| Need | Online option | Offline/local option | Responsibility |
+|---|---|---|---|
+| Interactive map | Hosted vector/raster tiles (provider adapter) | Leaflet + local TileServer GL tiles | Browser map, pins, route line and stops |
+| Address search / reverse geocoding | Hosted geocoding API (initial candidate: Geoapify) | Local Nominatim | Resolve addresses and map-selected points |
+| Road routing | Hosted routing API (initial candidate: Geoapify; verify Dhaka coverage) | Local OSRM | Road route geometry, distance and duration |
+| Road/place source | Provider data / OpenStreetMap-derived data | Dhaka-area OpenStreetMap extract | Underlying geographic data |
+| Route matching | Travel Companion Python service | Same Python service | Decide whether either destination lies along the other directed road route |
 
-### Important operational distinction
+Leaflet remains the browser map library. Python owns matching regardless of which provider supplies the route geometry. Provider-specific request/response formats must be isolated behind adapters.
 
-OpenStreetMap data is free to use under its licence conditions; public OSM tile servers are not an unlimited free tile-hosting service. The target is to serve our own Dhaka map tiles and operate our own geocoder/router. This gives us control over availability and quotas, but transfers storage, memory, CPU, updates, backups and hosting responsibility to us. Self-hosting is not the same as zero operating cost.
+### Hosted-provider selection rules
 
-For the tile pipeline, Planetiler will build a bounded Dhaka vector MBTiles package from the OSM PBF extract; TileServer GL will serve map tiles locally. TileServer GL supports both vector and server-rendered raster tiles and supports Leaflet clients. We use its raster endpoint with Leaflet to keep the first UI simple.\n\nKeep service URLs/configuration outside application code. Do not silently fall back to an external provider in a way that leaks a user's searched address.
+Geoapify is the first candidate to prototype because its published free plan currently lists 3,000 credits/day, up to 5 requests/second, geocoding and routing API products, and limited commercial use with required attribution. Its pricing FAQ says simple Geocoding, Places and Routing requests generally cost one credit each. These are quota limits, not a guaranteed uptime commitment; the free plan lists best-effort support, while the published 99.5% SLA applies to paid plans. Re-check current terms, actual route coverage in Dhaka, API costs per operation, attribution and privacy before launch.
 
-## 4. Dhaka-first geographic data
+MapTiler may be evaluated for map tiles, but its published free plan is for testing, personal or non-commercial use and must not be assumed suitable for a public commercial launch. LocationIQ is another candidate to evaluate, subject to its current rate limits, backlink/attribution and commercial-use conditions. No provider is approved solely because it advertises a free tier.
 
-- Start with an OSM extract covering Dhaka and a practical surrounding buffer so routes near the boundary are not cut off.
-- A Bangladesh regional extract can be the source and clipped to the agreed Dhaka service area during data preparation.
-- Keep extract date, source URL, licence/attribution text and processing steps documented.
-- Rebuild geocoder, router and tile data from the same documented OSM snapshot where practical.
-- Do not download or bundle a full-planet OSM dataset.
-- Expand beyond Dhaka only after route accuracy, resource use and tests are acceptable.
+Selection gates:
+- Test address quality and autocomplete behavior for Dhaka localities, landmarks and Bangla/English spellings.
+- Test road-routing geometry on representative Dhaka journeys, including river crossings, one-way streets and parallel roads.
+- Record request quotas, per-request credit cost, rate limits, attribution, data retention/cache rules, privacy terms, uptime/SLA and account/key restrictions.
+- Add rate limiting, retry/backoff, bounded timeouts and usage monitoring. Do not retry indefinitely.
+- Keep keys in environment configuration; never commit real keys. Browser-visible tile keys must be domain/referrer restricted where supported.
+- Do not silently send a user's location query to another provider after a failure. Any provider switch must be explicit in configuration and documented.
+- Cache only where the provider's terms permit it. Persist only the location/route data needed by the application and permitted by the provider's licence/terms.
 
-The exact Dhaka service boundary and buffer must be recorded before generating production-like extracts.
+### Offline fallback and local data
+
+The offline target remains a bounded Dhaka dataset:
+- OpenStreetMap PBF extract clipped to Dhaka plus a practical buffer.
+- Nominatim database for local address search and reverse geocoding.
+- OSRM road graph for local route calculation.
+- Planetiler-generated Dhaka vector MBTiles served by TileServer GL for Leaflet-compatible tiles.
+
+Use the same documented OSM snapshot for router and tile generation where practical. Record data date, source URL, processing steps, checksum and licence/attribution. Do not download or bundle a full-planet dataset. The exact Dhaka service boundary and buffer must be recorded before generating production-like extracts.
+
+**Important distinction:** Running the local fallback on a laptop is local development/offline execution, not public hosting. When the laptop is off, other people cannot access that local instance over the internet. A public multi-user deployment would require a separately reachable server or hosted service.
+
+## 4. Data and licensing
+
+OpenStreetMap data is available under the ODbL with attribution and share-alike obligations where applicable. Hosted providers may combine OSM with other data and impose separate API, caching, attribution and retention conditions. Keep a provider/data-source field on location and route records so provenance is auditable. Do not assume that a hosted provider's response can be bulk-downloaded and retained indefinitely.
+
+Public OSM tile servers, public Nominatim and public OSRM demo endpoints are not unlimited free production services. They are not fallback endpoints for an app with recurring user traffic.
 
 ## 5. Route creation and persistence
 
 1. User enters/selects origin, destination and optional ordered waypoints using address search or the map.
 2. Backend resolves and validates each point.
-3. OSRM calculates the road route through the ordered points using the initial travel profile.
+3. Configured routing adapter calculates the road route through the ordered points using the initial travel profile.
 4. Save route geometry and routing metadata, not just a straight line between endpoints.
 5. Display returned road geometry on Leaflet with origin, destination and waypoint markers.
 
 Persist enough information to reproduce/audit a route:
 - ordered location/waypoint references and coordinates;
 - route geometry (encoded polyline or GeoJSON);
-- routing engine and profile;
+- routing provider/engine and profile;
 - distance and estimated duration;
-- OSM extract/build identifier;
+- OSM extract/build identifier or provider dataset/version where available;
 - calculation timestamp.
 
-Cache identical route calculations where safe. Recalculate when a user changes a route point or when an explicit map-data refresh requires it. Do not call routing on every page render.
+Cache identical route calculations where safe and permitted. Recalculate when a user changes a route point or when an explicit map-data refresh requires it. Do not call routing on every page render.
 
 ## 6. Route-overlap matching algorithm
 
@@ -108,7 +125,7 @@ The repository now contains app/route_matching.py and tests/test_route_matching.
 - checks both travelers' destinations against the other route and requires identical canonical origin IDs;
 - has unit coverage for positive, negative, endpoint, direction and invalid-input cases.
 
-This helper does not geocode addresses, snap destinations to the OSM road graph, call OSRM, store route geometry or alter the live trip-search query. Those integrations remain pending. The initial 250 m corridor is only a test default and must be tuned against real Dhaka road cases.
+This helper does not geocode addresses, snap destinations to the OSM road graph, call OSRM/hosted routing, store route geometry or alter the live trip-search query. Those integrations remain pending. The initial 250 m corridor is only a test default and must be tuned against real Dhaka road cases.
 
 ## 7. Initial travel mode
 
@@ -122,30 +139,35 @@ The existing locations reference table stores human-readable place fields. Exten
 - optional OSM place identifier and source/provider metadata;
 - selected-point validation and uniqueness/normalization rules.
 
-Add a route record or route-geometry record linked to a trip, with geometry, routing profile, engine/build metadata, distance, duration and calculated-at timestamp. Keep ordered waypoints in the existing route-stop concept where possible. Avoid duplicate coordinate copies without a clear ownership rule.
+Add a route record or route-geometry record linked to a trip, with geometry, routing provider/engine, profile, data/build metadata, distance, duration and calculated-at timestamp. Keep ordered waypoints in the existing route-stop concept where possible. Avoid duplicate coordinate copies without a clear ownership rule.
 
 Do not store users' live location or continuously track them. Only planned trip endpoints/waypoints are required.
 
 ## 9. Service boundaries and privacy
 
-- Flask calls internal geocoder/router/tile services through configurable base URLs.
-- Browser map tiles come from the configured tile server; browser code should not send private form data directly to a third-party geocoder.
-- Never send names, phone numbers, account identifiers, chat content or other personal data to mapping services. Only the location query/coordinates needed for the operation may be sent to the configured local service.
+- Flask calls configured geocoder/router adapters through backend service classes.
+- Browser map tiles come from the configured online tile provider or local tile service. Browser code must not send private form data directly to a third-party geocoder.
+- Never send names, phone numbers, account identifiers, chat content or other personal data to mapping services. Only the location query/coordinates needed for the operation may be sent to the configured provider.
 - Validate and limit address-query length and request frequency.
-- Cache geocoding and route results with a documented refresh strategy.
-- Keep services on the private Docker network; expose only the web app port during local demo.
-- Provide OpenStreetMap attribution and comply with ODbL and tile-data/style licences.
+- Keep provider keys in environment variables and out of Git. Restrict browser-visible keys by domain/referrer when supported.
+- Keep service URLs/configuration outside application code.
+- Provide a clear configured mode: online provider or offline local services. Do not silently fall back and leak search queries.
+- Keep local services on a private Docker network; expose only the web app port during local demo.
+- Provide OpenStreetMap and provider attribution; comply with ODbL and provider tile/style/API licences.
 
 ## 10. Delivery phases
 
 ### Phase M0 — Architecture and documentation
 - [x] Record Dhaka-first scope and address/map selection flow.
-- [x] Record self-hosted open-source stack and service responsibilities.
+- [x] Record hybrid hosted-online and local-offline architecture.
 - [x] Define symmetric destination-along-road-route matching with the Natun Bazar example.
+- [x] Identify Geoapify as a hosted prototype candidate, not an approved permanent dependency.
 - [ ] Confirm host resource budget and exact Dhaka extract boundary.
 
-### Phase M1 — Data and service feasibility
-- [ ] Prepare a small Dhaka-area OSM extract with buffer and attribution.
+### Phase M1 — Provider and data feasibility
+- [ ] Prototype Geoapify geocoding, Dhaka road routing and map tiles; verify coverage, quotas, attribution, terms and latency.
+- [ ] Compare at least one alternative hosted provider before selecting the online default.
+- [ ] Prepare a small Dhaka-area OSM extract with buffer and attribution for offline fallback.
 - [ ] Prototype self-hosted Nominatim import/search/reverse lookup.
 - [ ] Prototype self-hosted OSRM route generation and route geometry.
 - [ ] Generate Dhaka vector MBTiles from OSM PBF with Planetiler and serve Leaflet-compatible raster tiles through TileServer GL.
@@ -158,7 +180,7 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [ ] Add provider adapters; keep provider-specific logic out of trip/matching views.
 - [ ] Implement route calculation, caching and validation.
 - [x] Implement pure-Python directed polyline projection and symmetric same-origin overlap helper with unit tests.
-- [ ] Integrate the helper with OSRM route geometry and road-snapped destination coordinates; connect it to trip search and return a match explanation.
+- [ ] Integrate the helper with hosted/local route geometry and road-snapped destination coordinates; connect it to trip search and return a match explanation.
 - [ ] Add positive, negative, boundary, parallel-road, one-way and blocked-user tests.
 
 ### Phase M3 — User interface
@@ -166,6 +188,7 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [ ] Support selecting and confirming a point on the map.
 - [ ] Show road route, origin, destination and ordered waypoints.
 - [ ] Show exact join/leave point and a clear match explanation.
+- [ ] Show a clear message when online services are unavailable and offline data has not been installed.
 
 ### Phase M4 — Dhaka acceptance and later expansion
 - [ ] Test representative Dhaka routes, including river crossings and one-way/parallel roads.
@@ -182,6 +205,11 @@ Do not store users' live location or continuously track them. Only planned trip 
 - Nominatim installation: https://nominatim.org/release-docs/latest/admin/Installation/
 - OSRM API: https://project-osrm.org/docs/
 - OSRM source: https://github.com/Project-OSRM/osrm-backend
-- Planetiler: https://github.com/onthegomap/planetiler\n- TileServer GL: https://github.com/maptiler/tileserver-gl\n- OSM Bangladesh extract: https://download.geofabrik.de/asia/bangladesh.html
+- Planetiler: https://github.com/onthegomap/planetiler
+- TileServer GL: https://github.com/maptiler/tileserver-gl
+- OSM Bangladesh extract: https://download.geofabrik.de/asia/bangladesh.html
 - Geofabrik data/licensing notes: https://www.geofabrik.de/en/data/download.html
 - ODbL: https://opendatacommons.org/licenses/odbl/
+- Geoapify pricing and limits: https://www.geoapify.com/pricing/
+- MapTiler Cloud pricing and terms: https://www.maptiler.com/cloud/pricing/ and https://www.maptiler.com/terms/cloud/
+- LocationIQ pricing: https://www.locationiq.com/pricing/
