@@ -48,7 +48,8 @@ Geoapify online and local Nominatim/OSRM geocoding/routing endpoints and a confi
 
 ## Remaining submission work
 
-- [ ] Verify the exact original DBMS assignment handout and finalize 3NF proof.
+- [x] Draft a table-by-table 3NF proof and functional-dependency summary.
+- [ ] Cross-check the exact original DBMS assignment handout and finalize the 3NF/JSON atomicity position.
 - [ ] Interpret actual EXPLAIN output and prepare report, screenshots, demo and viva notes.
 - [ ] Verify Codespaces and physical Docker runs on available host platforms.
 - [ ] Final privacy and dependency review; repository history metadata review remains separate from new commits.
