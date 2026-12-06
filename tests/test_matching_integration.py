@@ -1,3 +1,4 @@
+from json import dumps
 import os
 import re
 import unittest
@@ -104,8 +105,8 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
                     VALUES (%s, 'test', 'drive', %s, 1000, 120)
                     """,
                     [
-                        (owner_trip_id, __import__("json").dumps(owner_geometry)),
-                        (candidate_trip_id, __import__("json").dumps(candidate_geometry)),
+                        (owner_trip_id, dumps(owner_geometry)),
+                        (candidate_trip_id, dumps(candidate_geometry)),
                     ],
                 )
                 connection.commit()
