@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Current gate:** Final authorization review, live Dhaka acceptance and presentation validation  
-**Mapping status:** Geoapify backend, Leaflet preview, canonical address/map-point selection, route persistence and symmetric live geometry matching implemented; Dhaka acceptance and offline services pending
+**Mapping status:** Geoapify and local Nominatim/OSRM adapters, canonical address/map-point selection, persisted route geometry, trip/match maps and Dhaka offline data pipeline implemented; live Dhaka acceptance and offline hardware validation pending
 
 ## Completed
 
