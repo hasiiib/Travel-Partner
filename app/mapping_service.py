@@ -22,7 +22,8 @@ def _request_json(url, params):
         headers={"Accept": "application/json", "User-Agent": current_app.config.get("LOCAL_NOMINATIM_USER_AGENT", "TravelCompanion/1.0")},
     )
     try:
-        with urlopen(request, timeout=8) as response:
+        timeout = 20 if current_app.config.get("MAP_PROVIDER") == "local" else 8
+        with urlopen(request, timeout=timeout) as response:
             payload = json.loads(response.read(2_000_000).decode("utf-8"))
     except HTTPError as exc:
         # Do not include the upstream URL: it contains the API key.
