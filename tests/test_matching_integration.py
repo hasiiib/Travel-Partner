@@ -1,4 +1,4 @@
-from json import dumps
+from unittest.mock import patch
 import os
 import re
 import unittest
@@ -14,7 +14,12 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
         owner_email = "ci.match.owner@example.test"
         candidate_email = "ci.match.candidate@example.test"
         password = "Correct-Horse-Battery-9!"
-        app = create_app({"TESTING": True, "SECRET_KEY": "ci-match-test-secret"})
+        app = create_app({
+            "TESTING": True,
+            "SECRET_KEY": "ci-match-test-secret",
+            "MAP_PROVIDER": "geoapify",
+            "GEOAPIFY_API_KEY": "ci-fake-route-key",
+        })
 
         with app.app_context():
             create_user("CI Match Owner", owner_email, password)
@@ -60,56 +65,60 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
             return int(response.headers["Location"].rsplit("/", 1)[-1])
 
         owner_client = login(owner_email)
-        owner_trip_id = create_trip(
-            owner_client,
-            locations["Dhaka"],
-            locations["Cox's Bazar"],
-            "2027-08-20T10:00",
-            locations["Chattogram"],
-            locations["Cumilla"],
-        )
         candidate_client = login(candidate_email)
-        candidate_trip_id = create_trip(
-            candidate_client,
-            locations["Dhaka"],
-            locations["Chattogram"],
-            "2027-08-20T10:30",
-        )
 
-        # Supply deterministic road geometry: Chattogram is an intermediate
-        # vertex on the owner's Dhaka -> Cox's Bazar road route.
-        owner_geometry = {
-            "type": "LineString",
-            "coordinates": [
-                [90.4000, 23.7800],
-                [91.1800, 23.4600],
-                [91.8000, 22.3500],
-                [92.0000, 21.4300],
-            ],
-        }
-        candidate_geometry = {
-            "type": "LineString",
-            "coordinates": [
-                [90.4000, 23.7800],
-                [91.8000, 22.3500],
-            ],
-        }
+        def fake_geocode(address, limit=1):
+            if address.startswith("Dhaka"):
+                point = {"lat": 23.7800, "lon": 90.4000}
+            elif address.startswith("Cumilla"):
+                point = {"lat": 23.4600, "lon": 91.1800}
+            elif address.startswith("Chattogram"):
+                point = {"lat": 22.3500, "lon": 91.8000}
+            elif address.startswith("Cox's Bazar"):
+                point = {"lat": 21.4300, "lon": 92.0000}
+            else:
+                raise AssertionError("Unexpected geocoding query")
+            return [point]
+
+        def fake_route(waypoints, mode="drive"):
+            return {
+                "features": [{
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "LineString",
+                        "coordinates": [[point["lon"], point["lat"]] for point in waypoints],
+                    },
+                    "properties": {},
+                }],
+                "summary": {"distance_m": 1000, "duration_s": 120},
+            }
+
+        with patch("app.trips.geocode_address", side_effect=fake_geocode), patch(
+            "app.trips.route_geojson", side_effect=fake_route
+        ):
+            owner_trip_id = create_trip(
+                owner_client,
+                locations["Dhaka"],
+                locations["Cox's Bazar"],
+                "2027-08-20T10:00",
+                locations["Cumilla"],
+                locations["Chattogram"],
+            )
+            candidate_trip_id = create_trip(
+                candidate_client,
+                locations["Dhaka"],
+                locations["Chattogram"],
+                "2027-08-20T10:30",
+            )
+
         with app.app_context():
-            connection = get_db()
-            cursor = connection.cursor()
+            cursor = get_db().cursor()
             try:
-                cursor.executemany(
-                    """
-                    INSERT INTO trip_route_geometry
-                        (trip_id, provider, profile, geometry_json, distance_m, duration_s)
-                    VALUES (%s, 'test', 'drive', %s, 1000, 120)
-                    """,
-                    [
-                        (owner_trip_id, dumps(owner_geometry)),
-                        (candidate_trip_id, dumps(candidate_geometry)),
-                    ],
+                cursor.execute(
+                    "SELECT COUNT(*) FROM trip_route_geometry WHERE trip_id IN (%s, %s)",
+                    (owner_trip_id, candidate_trip_id),
                 )
-                connection.commit()
+                self.assertEqual(cursor.fetchone()[0], 2)
             finally:
                 cursor.close()
 
