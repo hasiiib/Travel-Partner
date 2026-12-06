@@ -34,7 +34,7 @@
 - [x] Users choose readable saved locations; map geocoding and route coordinates stay internal.
 - [x] Allow Bangladesh address search and map-point selection with canonical location persistence.
 - [x] Hybrid direction documented: optional hosted APIs behind adapters plus local offline OSM/Nominatim/OSRM/Planetiler/TileServer GL.
-- [x] Geoapify identified as the first hosted prototype candidate; current free quota, Dhaka coverage, attribution, privacy and terms still require verification.
+- [x] Geoapify selected as the hosted demo provider after published pricing, API documentation and attribution review; live Dhaka coverage and launch-time quota/terms recheck remain pending.
 - [x] Matching is symmetric: with the same origin, either destination may be a point along the other traveler's directed road route. Natun Bazar → Badda can match Natun Bazar → Rampura only if that selected road route passes through/near Badda.
 - [x] Added a pure-Python Dhaka-scale directed polyline projection helper and symmetric same-origin overlap function, with unit tests for corridor, route direction, endpoints and invalid geometry. Merged after Windows/macOS/Ubuntu and MySQL CI passed.
 - [x] Implement a bounded Dhaka data-preparation pipeline and local Nominatim/OSRM/TileServer GL profile.
