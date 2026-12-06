@@ -1,0 +1,56 @@
+services:
+  web:
+    environment:
+      MAP_PROVIDER: local
+      LOCAL_GEOCODING_BASE_URL: http://nominatim:8080
+      LOCAL_ROUTING_BASE_URL: http://osrm:5000
+      LOCAL_NOMINATIM_USER_AGENT: ${LOCAL_NOMINATIM_USER_AGENT:-TravelCompanion/1.0 (self-hosted offline instance)}
+      MAP_TILE_URL: http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png
+      MAP_TILE_ATTRIBUTION: "© OpenStreetMap contributors"
+    depends_on:
+      nominatim:
+        condition: service_started
+      osrm:
+        condition: service_started
+      tileserver:
+        condition: service_started
+
+  nominatim:
+    image: mediagis/nominatim:5.3
+    restart: unless-stopped
+    environment:
+      PBF_PATH: /nominatim/data/dhaka-buffer.osm.pbf
+      NOMINATIM_PASSWORD: ${NOMINATIM_PASSWORD:-change_this_local_password}
+      IMPORT_STYLE: full
+      THREADS: ${NOMINATIM_THREADS:-2}
+      POSTGRES_SHARED_BUFFERS: ${NOMINATIM_SHARED_BUFFERS:-1GB}
+      POSTGRES_MAINTENANCE_WORK_MEM: ${NOMINATIM_MAINTENANCE_WORK_MEM:-2GB}
+      POSTGRES_WORK_MEM: ${NOMINATIM_WORK_MEM:-32MB}
+      POSTGRES_EFFECTIVE_CACHE_SIZE: ${NOMINATIM_EFFECTIVE_CACHE_SIZE:-4GB}
+    volumes:
+      - ./data/osm:/nominatim/data:ro
+      - nominatim_data:/var/lib/postgresql/16/main
+    expose:
+      - "8080"
+    shm_size: 1gb
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:latest
+    restart: unless-stopped
+    command: ["osrm-routed", "--algorithm", "mld", "/data/dhaka-buffer.osrm"]
+    volumes:
+      - ./data/osm:/data:ro
+    expose:
+      - "5000"
+
+  tileserver:
+    image: maptiler/tileserver-gl:latest
+    restart: unless-stopped
+    command: ["--file", "/data/dhaka.mbtiles", "--port", "8080"]
+    volumes:
+      - ./data/tiles:/data:ro
+    ports:
+      - "8080:8080"
+
+volumes:
+  nominatim_data:
