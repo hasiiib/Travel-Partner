@@ -20,9 +20,23 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
             create_user("CI Trip Other", other_email, password)
             cursor = get_db().cursor(dictionary=True)
             try:
+                test_places = [
+                    ("CI Natun Bazar", 23.7806, 90.4250),
+                    ("CI Badda", 23.7800, 90.4300),
+                    ("CI Gulshan", 23.7925, 90.4078),
+                    ("CI Rampura", 23.7610, 90.4200),
+                ]
+                for city, lat, lon in test_places:
+                    cursor.execute(
+                        """INSERT INTO locations
+                           (city,region,country,display_name,latitude,longitude,provider,provider_place_id)
+                           VALUES (%s,'Dhaka','Bangladesh',%s,%s,%s,'test',%s)
+                           ON DUPLICATE KEY UPDATE latitude=VALUES(latitude),longitude=VALUES(longitude)""",
+                        (city, city + ", Dhaka, Bangladesh", lat, lon, "ci-trip-" + city.lower().replace(" ","-")),
+                    )
                 cursor.execute(
-                    "SELECT city, location_id FROM locations WHERE city IN (%s, %s, %s, %s)",
-                    ("Dhaka", "Chattogram", "Cumilla", "Cox's Bazar"),
+                    "SELECT city, location_id FROM locations WHERE city IN (%s,%s,%s,%s)",
+                    ("CI Natun Bazar", "CI Badda", "CI Gulshan", "CI Rampura"),
                 )
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
             finally:
@@ -46,11 +60,11 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
             "/trips/new",
             data={
                 "csrf_token": token,
-                "origin_location_id": str(locations["Dhaka"]),
-                "stop_1": str(locations["Chattogram"]),
-                "stop_2": str(locations["Cumilla"]),
+                "origin_location_id": str(locations["CI Natun Bazar"]),
+                "stop_1": str(locations["CI Badda"]),
+                "stop_2": str(locations["CI Gulshan"]),
                 "stop_3": "",
-                "destination_location_id": str(locations["Cox's Bazar"]),
+                "destination_location_id": str(locations["CI Rampura"]),
                 "departure_at": "2027-01-20T10:00",
                 "seats_available": "2",
                 "notes": "CI route-order test",
@@ -61,8 +75,8 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
 
         detail = owner_client.get(response.headers["Location"])
         self.assertEqual(detail.status_code, 200)
-        self.assertIn(b"Chattogram", detail.data)
-        self.assertIn(b"Cumilla", detail.data)
+        self.assertIn(b"CI Badda", detail.data)
+        self.assertIn(b"CI Gulshan", detail.data)
 
         with app.app_context():
             cursor = get_db().cursor(dictionary=True)
@@ -82,7 +96,7 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
                 route = cursor.fetchall()
             finally:
                 cursor.close()
-        self.assertEqual([row["city"] for row in route], ["Dhaka", "Chattogram", "Cumilla", "Cox's Bazar"])
+        self.assertEqual([row["city"] for row in route], ["CI Natun Bazar", "CI Badda", "CI Gulshan", "CI Rampura"])
         trip_id = int(response.headers["Location"].rsplit("/", 1)[-1])
 
         other_client = login(other_email)
