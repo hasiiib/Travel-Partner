@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Current gate:** Trip-edit verification and remaining authorization review  
-**Mapping status:** Architecture accepted; pure geometry matcher merged; mapping services and application integration pending
+**Mapping status:** Hybrid architecture documented; pure geometry matcher merged; hosted/local mapping services and application integration pending
 
 ## Completed
 
@@ -32,11 +32,13 @@
 
 - [x] Dhaka is the initial geographic scope.
 - [x] Users work with addresses/place names and map selection; coordinates are stored and used internally, not manually entered.
-- [x] Target architecture: Leaflet + OpenStreetMap data + self-hosted Nominatim + self-hosted OSRM + self-hosted Dhaka map tiles.
+- [x] Hybrid direction documented: optional hosted APIs behind adapters plus local offline OSM/Nominatim/OSRM/Planetiler/TileServer GL.
+- [x] Geoapify identified as the first hosted prototype candidate; current free quota, Dhaka coverage, attribution, privacy and terms still require verification.
 - [x] Matching is symmetric: with the same origin, either destination may be a point along the other traveler's directed road route. Natun Bazar → Badda can match Natun Bazar → Rampura only if that selected road route passes through/near Badda.
 - [x] Added a pure-Python Dhaka-scale directed polyline projection helper and symmetric same-origin overlap function, with unit tests for corridor, route direction, endpoints and invalid geometry. Merged after Windows/macOS/Ubuntu and MySQL CI passed.
-- [ ] Verify Dhaka extract boundary, Docker resource budget and self-hosted service feasibility.
-- [ ] Integrate the geometry helper with OSRM-generated routes, road-snapped destinations, MySQL persistence, map UI and trip search.
+- [ ] Verify Dhaka offline extract boundary, Docker resource budget and local service feasibility.
+- [ ] Test hosted geocoding/routing/tile coverage and select provider only after quota/terms/quality checks.
+- [ ] Integrate the geometry helper with hosted/local route geometry, road-snapped destinations, MySQL persistence, map UI and trip search.
 
 No geocoder, router or map tile service is currently integrated. The current trip-search query still uses stored ordered route-stop records. The new pure geometry helper is merged but is not yet used by live trips.
 
