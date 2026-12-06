@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Current gate:** Trip-edit verification and remaining authorization review  
-**Mapping status:** Architecture accepted; Dhaka service feasibility and implementation not started
+**Mapping status:** Architecture accepted; pure geometry matcher merged; mapping services and application integration pending
 
 ## Completed
 
@@ -34,10 +34,11 @@
 - [x] Users work with addresses/place names and map selection; coordinates are stored and used internally, not manually entered.
 - [x] Target architecture: Leaflet + OpenStreetMap data + self-hosted Nominatim + self-hosted OSRM + self-hosted Dhaka map tiles.
 - [x] Matching is symmetric: with the same origin, either destination may be a point along the other traveler's directed road route. Natun Bazar → Badda can match Natun Bazar → Rampura only if that selected road route passes through/near Badda.
+- [x] Added a pure-Python Dhaka-scale directed polyline projection helper and symmetric same-origin overlap function, with unit tests for corridor, route direction, endpoints and invalid geometry. Merged after Windows/macOS/Ubuntu and MySQL CI passed.
 - [ ] Verify Dhaka extract boundary, Docker resource budget and self-hosted service feasibility.
-- [ ] Implement geocoding, routing, route geometry persistence, map UI and route-corridor matching.
+- [ ] Integrate the geometry helper with OSRM-generated routes, road-snapped destinations, MySQL persistence, map UI and trip search.
 
-No mapping service is currently integrated. The existing academic matching implementation still uses stored ordered route-stop records; the road-based design is planned.
+No geocoder, router or map tile service is currently integrated. The current trip-search query still uses stored ordered route-stop records. The new pure geometry helper is merged but is not yet used by live trips.
 
 ## Remaining submission work
 

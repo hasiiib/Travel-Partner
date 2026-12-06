@@ -31,12 +31,13 @@
 
 - [x] Documented target stack: Leaflet, OpenStreetMap data, self-hosted Nominatim, self-hosted OSRM, self-hosted Dhaka map tiles and application-owned route matching.
 - [x] Documented symmetric matching: with the same origin, either destination can qualify when it lies along the other traveler's directed road route.
+- [x] Added and cross-platform tested a pure-Python directed polyline projection helper with symmetric same-origin checks; it is a geometry foundation, not yet connected to trip search or OSRM.
 - [ ] Confirm Dhaka service boundary/buffer and developer machine Docker memory/disk budget.
 - [ ] Build Dhaka-area OSM extract and verify OSM/ODbL attribution and data-refresh process.
 - [ ] Prototype self-hosted Nominatim, OSRM and map-tile serving; record resource usage.
 - [ ] Design backward-compatible MySQL migration for canonical addresses, internal coordinates and route geometry metadata.
 - [ ] Implement provider adapters, route calculation/caching and map selection UI.
-- [ ] Implement directed route-corridor matching and explain proposed join/leave point.
+- [ ] Integrate the geometry matcher with OSRM route geometry and road-snapped destination coordinates; explain the proposed join/leave point.
 - [ ] Test Natun Bazar → Badda against Natun Bazar → Rampura, including a route that bypasses Badda.
 - [ ] Add Dhaka road edge-case tests: river crossings, parallel roads, one-way roads, route direction and corridor threshold.
 - [ ] Complete manual map/matching acceptance before expanding beyond Dhaka.
