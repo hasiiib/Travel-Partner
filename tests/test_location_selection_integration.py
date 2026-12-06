@@ -94,11 +94,17 @@ class CanonicalLocationIntegrationTests(unittest.TestCase):
                     (first.json["location_id"],),
                 )
                 saved = cursor.fetchone()
+                cursor.execute(
+                    "SELECT provider FROM locations WHERE location_id = %s",
+                    (local_saved.json["location_id"],),
+                )
+                local_provider = cursor.fetchone()
             finally:
                 cursor.close()
         self.assertEqual(saved["display_name"], address["label"])
         self.assertAlmostEqual(float(saved["latitude"]), 23.7806, places=5)
         self.assertAlmostEqual(float(saved["longitude"]), 90.4250, places=5)
+        self.assertEqual(local_provider["provider"], "local")
 
 
 if __name__ == "__main__":
