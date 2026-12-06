@@ -47,9 +47,10 @@
       <label for="location-search-query">Place or landmark in Dhaka (Bangla or English)</label>
       <div class="location-search-row">
         <input id="location-search-query" type="search" maxlength="200" placeholder="e.g. Natun Bazar / নতুন বাজার, Dhaka">
-        <button id="add-address" class="secondary-link" type="button">Add address</button>
+        <button id="add-address" class="secondary-link" type="button">Search places</button>
       </div>
-      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Or click a point on the map below, then confirm the place.</p>
+      <div id="location-search-results" class="location-search-results" role="listbox" aria-label="Dhaka place suggestions"></div>
+      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Search in Bangla or English, select the correct suggestion, or click a point on the map below.</p>
     </section>
 
     <section class="route-preview" aria-labelledby="route-preview-title">
