@@ -57,6 +57,20 @@ Indexes: `(origin_location_id, departure_at, trip_status)`, `(owner_user_id, dep
 
 Unique constraints: `(trip_id, stop_order)`, `(trip_id, location_id)`. Index: `(location_id, trip_id)`. Triggers validate endpoint locations, ordering and endpoint preservation.
 
+### trip_route_geometry
+
+| Column | Type | Null | Key / rule | Meaning |
+|---|---|---:|---|---|
+| trip_id | BIGINT UNSIGNED | No | PK; FK → trips.trip_id; ON DELETE CASCADE | One saved road route per trip |
+| provider | VARCHAR(30) | No | | Routing engine/provider identifier |
+| profile | VARCHAR(20) | No | DEFAULT drive | Route profile used for calculation |
+| geometry_json | JSON | No | | Ordered GeoJSON road geometry |
+| distance_m | DECIMAL(12,2) | Yes | CHECK >= 0 when present | Provider route distance in metres |
+| duration_s | DECIMAL(12,2) | Yes | CHECK >= 0 when present | Estimated route duration in seconds |
+| calculated_at | TIMESTAMP | No | DEFAULT CURRENT_TIMESTAMP | Route calculation time |
+
+This one-to-one extension keeps provider-specific geometry and metadata out of trips and avoids duplicating route data for every route stop. Deleting a trip cascades to its saved geometry.
+
 ### travel_preferences
 
 | Column | Type | Null | Key / rule | Meaning |
@@ -130,5 +144,7 @@ Indexes: `(created_at, event_type)`, `(entity_type, entity_id)`.
 - Connection-request recipient identity is derived from the trip owner rather than duplicated in connection_requests.
 - Route stops, blocks, requests and activity events are separate relationship/event relations.
 - No non-key descriptive attribute is intentionally used to determine another non-key descriptive attribute within its table.
+
+- trip_route_geometry: `trip_id → provider, profile, geometry_json, distance_m, duration_s, calculated_at`; trip_id is the one-to-one key and foreign key to trips.
 
 The final submission must include any decomposition/table-by-table proof specifically requested by the instructor's original handout.
