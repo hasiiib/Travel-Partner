@@ -41,9 +41,9 @@ Wait for the Nominatim import to finish before using address search. The app can
 
 ## Resource starting points
 
-These are conservative starting settings, not measured guarantees:
+These are conservative starting settings, not measured guarantees. Nominatim's Docker image supports PBF_PATH, PostgreSQL memory tuning and persistent PostgreSQL storage; the Compose override configures those settings for a bounded import.
 
-- 8 GB Ubuntu machine: Nominatim 2 threads, 1 GB shared buffers, 2 GB maintenance work memory, Planetiler 3 GB heap. Avoid running other heavy applications during import.
+- 8 GB Ubuntu machine: Nominatim 2 threads, 512 MB shared buffers, 1 GB maintenance work memory, Planetiler 3 GB heap. Avoid running other heavy applications during import.
 - 24 GB Mac: increase `NOMINATIM_THREADS`, PostgreSQL memory and `PLANETILER_MEMORY` gradually if Docker has enough memory allocated.
 
 A Dhaka-only extract is deliberately used instead of a planet-wide import. If the import is killed for memory or disk pressure, reduce Nominatim threads/memory settings or shrink the extract; do not switch to a full-planet dataset.
@@ -58,4 +58,4 @@ docker compose -f compose.yaml -f compose.offline.yaml down
 
 The `nominatim_data` volume persists the imported geocoder database. To force a clean re-import, intentionally remove that volume with `docker compose -f compose.yaml -f compose.offline.yaml down -v`; this deletes the local Nominatim database.
 
-This offline profile is Dhaka-bounded. Places and routes outside the downloaded bounding box may not geocode or route. Check the map tiles and route coverage in the target area before relying on this mode.
+The app image bundles Leaflet locally, so the browser does not need a CDN at runtime. Once the PBF, OSRM graph, MBTiles and Docker images are prepared/pulled, the offline profile can run without Geoapify or public tile services. This offline profile is Dhaka-bounded. Places and routes outside the downloaded bounding box may not geocode or route. Check the map tiles and route coverage in the target area before relying on this mode.
