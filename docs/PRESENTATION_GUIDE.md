@@ -62,7 +62,7 @@ Use two separate browser profiles so two accounts can act as two travelers.
 4. Set **Cox's Bazar** as the final destination.
 5. Preview the driving route and save the trip.
 
-The same searched Dhaka place is deduplicated by the Geoapify place ID, so both trips use the same canonical origin record.
+The same searched Dhaka place is deduplicated by the Geoapify place ID, so both trips use the same canonical origin record. If the place search returns different provider results, check the displayed place label and select the same saved canonical origin for both trips.
 
 ### Show route-based matching
 
