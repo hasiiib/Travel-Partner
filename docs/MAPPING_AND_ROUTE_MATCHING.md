@@ -125,13 +125,13 @@ The backend now has an environment-configured Geoapify adapter (`app/mapping_ser
 - Routing currently supports `drive`, `walk` and `bicycle`; intermediate points use `pass_through` so route direction remains continuous.
 - The API adapter has unit tests for input validation and provider response handling. Real provider calls and Dhaka coverage have not yet been verified in this environment.
 
-The endpoints do not yet persist routes or attach geometry to trips, and they do not yet update trip matching. The authenticated POST route endpoint requires a CSRF token.
+The authenticated POST route endpoint requires a CSRF token. When Geoapify is configured, trip creation geocodes the selected saved locations, calculates the ordered driving route before opening the database transaction, and atomically saves its GeoJSON geometry and provider/profile/distance/duration metadata in `trip_route_geometry` with the trip.
 
 ### Implemented Leaflet trip route preview
 
-The trip creation page now renders a Leaflet map with OpenStreetMap tiles and attribution. When the user chooses saved origin, intermediate stops and destination, browser code calls the authenticated backend geocoder and routing endpoints, draws the ordered driving route and displays provider distance/time. The browser never receives the Geoapify server key. The map preview uses the existing saved `locations` records; it is not yet arbitrary address/map-point persistence. The route geometry is not yet stored with the trip or used by live matching. The public OSM tile service is suitable only for a small demo and must follow its usage policy.
+The trip creation page renders a Leaflet map with OpenStreetMap tiles and attribution. When the user chooses saved origin, intermediate stops and destination, browser code calls the authenticated backend geocoder and routing endpoints, draws the ordered driving route and displays provider distance/time. The browser never receives the Geoapify server key. The map preview and saved route currently use the existing saved `locations` records; arbitrary address/map-point persistence is still pending. The public OSM tile service is suitable only for a small demo and must follow its usage policy.
 
-### Implemented geometry foundation (not yet wired into trip search)
+### Implemented geometry matching integration
 
 The repository now contains app/route_matching.py and tests/test_route_matching.py. The pure-Python helper:
 - accepts ordered (latitude, longitude) points and a candidate destination;
@@ -140,7 +140,7 @@ The repository now contains app/route_matching.py and tests/test_route_matching.
 - checks both travelers' destinations against the other route and requires identical canonical origin IDs;
 - has unit coverage for positive, negative, endpoint, direction and invalid-input cases.
 
-This helper does not geocode addresses, snap destinations to the OSM road graph, call OSRM/hosted routing, store route geometry or alter the live trip-search query. Those integrations remain pending. The initial 250 m corridor is only a test default and must be tuned against real Dhaka road cases.
+`app/route_matching_service.py` converts stored GeoJSON into the matcher's ordered latitude/longitude polyline and safely rejects disconnected MultiLineString fragments. Live trip search now requires a saved route for both trips, enforces the same canonical origin and existing eligibility/block filters, checks both directions, and explains which destination lies near which route. The initial 250 m corridor is configurable and remains a prototype value; it must be tuned against real Dhaka roads. Older trips without route geometry are not matched until routes are recalculated.
 
 ## 7. Initial travel mode
 
@@ -191,15 +191,16 @@ Do not store users' live location or continuously track them. Only planned trip 
 
 ### Phase M2 — Database and backend
 - [ ] Design migration for canonical locations and coordinates.
-- [ ] Add route geometry and routing metadata persistence.
+- [x] Add route geometry and routing metadata persistence, plus a migration for existing databases.
 - [x] Add Geoapify geocoding/routing adapter and authenticated JSON endpoints; keep provider-specific logic out of trip/matching views.
 - [ ] Implement route calculation, caching and validation.
 - [x] Implement pure-Python directed polyline projection and symmetric same-origin overlap helper with unit tests.
 - [ ] Integrate the helper with hosted/local route geometry and road-snapped destination coordinates; connect it to trip search and return a match explanation.
-- [ ] Add positive, negative, boundary, parallel-road, one-way and blocked-user tests.
+- [x] Add GeoJSON conversion, symmetric/bypassed-road tests and MySQL matching/block integration tests; Dhaka-specific parallel-road/one-way acceptance remains pending.
 
 ### Phase M3 — User interface
-- [ ] Add Leaflet map and address search.
+- [x] Add Leaflet map and Geoapify road-route preview for saved locations.
+- [ ] Add arbitrary address search and map-point selection with canonical location persistence.
 - [ ] Support selecting and confirming a point on the map.
 - [ ] Show road route, origin, destination and ordered waypoints.
 - [ ] Show exact join/leave point and a clear match explanation.
