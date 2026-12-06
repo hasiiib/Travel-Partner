@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Pinned browser map dependency for the Travel Companion Docker image",
+  "dependencies": {
+    "leaflet": "1.9.4"
+  }
+}
