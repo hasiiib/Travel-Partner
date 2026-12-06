@@ -220,6 +220,7 @@ def trip_detail(trip_id):
                    COALESCE(origin.display_name, origin.city) AS origin_city, COALESCE(destination.display_name, destination.city) AS destination_city,
                    t.departure_at, t.seats_available, t.trip_status, t.notes,
                    route.geometry_json AS route_geometry,
+                   route.provider AS route_provider,
                    route.distance_m AS route_distance_m,
                    route.duration_s AS route_duration_s
             FROM trips AS t
