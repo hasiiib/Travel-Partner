@@ -165,8 +165,8 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [ ] Confirm host resource budget and exact Dhaka extract boundary.
 
 ### Phase M1 — Provider and data feasibility
-- [ ] Prototype Geoapify geocoding, Dhaka road routing and map tiles; verify coverage, quotas, attribution, terms and latency.
-- [ ] Compare at least one alternative hosted provider before selecting the online default.
+- [ ] Integrate Geoapify tiles, geocoding and routing behind configurable adapters; verify quota accounting, attribution, privacy, latency and Dhaka route quality.
+- [ ] Evaluate an alternative only if Geoapify fails documented acceptance tests.
 - [ ] Prepare a small Dhaka-area OSM extract with buffer and attribution for offline fallback.
 - [ ] Prototype self-hosted Nominatim import/search/reverse lookup.
 - [ ] Prototype self-hosted OSRM route generation and route geometry.
