@@ -83,8 +83,10 @@ def profile():
                 if size > 2*1024*1024: raise ValueError("Profile photo must be 2 MB or smaller.")
                 directory = Path(current_app.instance_path) / "private_uploads" / "profile_photos"
                 directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+                directory.chmod(0o700)
                 photo_path = uuid.uuid4().hex + ext
                 photo.save(directory / photo_path)
+                (directory / photo_path).chmod(0o600)
         except (ValueError, OverflowError) as exc:
             flash(str(exc),"error")
             return render_template("profile.html", profile=_profile_row()), 400
