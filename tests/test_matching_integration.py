@@ -26,9 +26,23 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
             create_user("CI Match Candidate", candidate_email, password)
             cursor = get_db().cursor(dictionary=True)
             try:
+                test_places = [
+                    ("CI Match Dhaka", 23.7800, 90.4000),
+                    ("CI Match Badda", 23.7800, 90.4300),
+                    ("CI Match Rampura", 23.7600, 90.4200),
+                    ("CI Match Gulshan", 23.7900, 90.4100),
+                ]
+                for city, lat, lon in test_places:
+                    cursor.execute(
+                        """INSERT INTO locations
+                           (city,region,country,display_name,latitude,longitude,provider,provider_place_id)
+                           VALUES (%s,'Dhaka','Bangladesh',%s,%s,%s,'test',%s)
+                           ON DUPLICATE KEY UPDATE latitude=VALUES(latitude),longitude=VALUES(longitude)""",
+                        (city, city + ", Dhaka, Bangladesh", lat, lon, "ci-match-" + city.lower().replace(" ","-")),
+                    )
                 cursor.execute(
-                    "SELECT city, location_id FROM locations WHERE city IN (%s, %s, %s, %s)",
-                    ("Dhaka", "Chattogram", "Cumilla", "Cox's Bazar"),
+                    "SELECT city, location_id FROM locations WHERE city IN (%s,%s,%s,%s)",
+                    ("CI Match Dhaka", "CI Match Badda", "CI Match Rampura", "CI Match Gulshan"),
                 )
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
                 cursor.execute("SELECT user_id, email FROM users WHERE email IN (%s, %s)", (owner_email, candidate_email))
@@ -67,19 +81,6 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
         owner_client = login(owner_email)
         candidate_client = login(candidate_email)
 
-        def fake_geocode(address, limit=1):
-            if address.startswith("Dhaka"):
-                point = {"lat": 23.7800, "lon": 90.4000}
-            elif address.startswith("Cumilla"):
-                point = {"lat": 23.4600, "lon": 91.1800}
-            elif address.startswith("Chattogram"):
-                point = {"lat": 22.3500, "lon": 91.8000}
-            elif address.startswith("Cox's Bazar"):
-                point = {"lat": 21.4300, "lon": 92.0000}
-            else:
-                raise AssertionError("Unexpected geocoding query")
-            return [point]
-
         def fake_route(waypoints, mode="drive"):
             return {
                 "features": [{
@@ -93,32 +94,28 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
                 "summary": {"distance_m": 1000, "duration_s": 120},
             }
 
-        with patch("app.trips.geocode_address", side_effect=fake_geocode), patch(
-            "app.trips.route_geojson", side_effect=fake_route
-        ):
+        with patch("app.trips.route_geojson", side_effect=fake_route):
             owner_trip_id = create_trip(
                 owner_client,
-                locations["Dhaka"],
-                locations["Cox's Bazar"],
+                locations["CI Match Dhaka"],
+                locations["CI Match Gulshan"],
                 "2027-08-20T10:00",
-                locations["Cumilla"],
-                locations["Chattogram"],
+                locations["CI Match Badda"],
+                locations["CI Match Rampura"],
             )
             candidate_trip_id = create_trip(
                 candidate_client,
-                locations["Dhaka"],
-                locations["Chattogram"],
+                locations["CI Match Dhaka"],
+                locations["CI Match Rampura"],
                 "2027-08-20T10:30",
             )
 
         app.config["MAP_PROVIDER"] = "local"
-        with patch("app.trips.geocode_address", side_effect=fake_geocode), patch(
-            "app.trips.route_geojson", side_effect=fake_route
-        ):
+        with patch("app.trips.route_geojson", side_effect=fake_route):
             local_trip_id = create_trip(
                 owner_client,
-                locations["Dhaka"],
-                locations["Cumilla"],
+                locations["CI Match Dhaka"],
+                locations["CI Match Badda"],
                 "2027-08-20T11:00",
             )
 
@@ -142,7 +139,7 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
         results = owner_client.get(matches_url)
         self.assertEqual(results.status_code, 200)
         self.assertIn(b"CI Match Candidate", results.data)
-        self.assertIn(b"Chattogram", results.data)
+        self.assertIn(b"CI Match Rampura", results.data)
         self.assertIn(b'class="route-map match-route-map"', results.data)
         self.assertIn(b'data-candidate-route=', results.data)
         detail = owner_client.get(f"/trips/{owner_trip_id}")
