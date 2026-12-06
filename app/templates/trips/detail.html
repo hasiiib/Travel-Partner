@@ -21,7 +21,7 @@
       <div class="route-map trip-map"
            data-route-geometry="{{ trip.route_geometry_data | tojson | forceescape }}"
            data-own-start-label="{{ trip.origin_city }}"
-           data-own-end-label="{{ trip.destination_city }}"></div>
+           data-own-end-label="{{ trip.destination_city }}" data-tile-url="{{ map_tile_url }}" data-tile-attribution="{{ map_tile_attribution }}"></div>
       {% if trip.route_distance_m is not none or trip.route_duration_s is not none %}
         <p class="route-summary">
           {% if trip.route_distance_m is not none %}{{ (trip.route_distance_m / 1000)|round(1) }} km{% endif %}
