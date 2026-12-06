@@ -1,8 +1,13 @@
+FROM node:22-alpine AS frontend-assets
+WORKDIR /frontend
+COPY frontend/package.json .
+RUN npm install --omit=dev
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /workspace
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
 COPY . .
+COPY --from=frontend-assets /frontend/node_modules/leaflet/dist/ /workspace/app/static/vendor/leaflet/
 EXPOSE 5000
 CMD ["python", "run.py"]
