@@ -25,7 +25,11 @@ echo "Extracting the bounded Dhaka area with complete ways…"
 osmium extract --bbox="$BOUNDS" --strategy=complete_ways --output="$OUTPUT_FILE" "$SOURCE_FILE"
 rm -f "$SOURCE_FILE"
 
-CHECKSUM="$(shasum -a 256 "$OUTPUT_FILE" | awk '{print $1}')"
+if command -v sha256sum >/dev/null 2>&1; then
+  CHECKSUM="$(sha256sum "$OUTPUT_FILE" | awk '{print $1}')"
+else
+  CHECKSUM="$(shasum -a 256 "$OUTPUT_FILE" | awk '{print $1}')"
+fi
 cat > "$OSM_DIR/DATA_INFO.txt" <<EOF
 Source: $SOURCE_URL
 Extracted at (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)
