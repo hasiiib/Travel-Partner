@@ -104,6 +104,8 @@ def list_trips():
                        owner.full_name AS owner_name,
                        COALESCE(origin.display_name,origin.city) AS origin_city,
                        COALESCE(destination.display_name,destination.city) AS destination_city,
+                       origin.latitude AS origin_lat,origin.longitude AS origin_lon,
+                       destination.latitude AS destination_lat,destination.longitude AS destination_lon,
                        candidate_route.geometry_json AS route_geometry
                 FROM trips c
                 JOIN users owner ON owner.user_id=c.owner_user_id AND owner.account_status='active'
@@ -124,7 +126,11 @@ def list_trips():
     for mine in my_trips:
         try: mine_geometry=_decode_route_geometry(mine["route_geometry"])
         except (TypeError,ValueError,json.JSONDecodeError): continue
+        if not is_dhaka_point(mine.get("origin_lat"), mine.get("origin_lon")) or not is_dhaka_point(mine.get("destination_lat"), mine.get("destination_lon")):
+            continue
         for candidate in candidates:
+            if not is_dhaka_point(candidate.get("origin_lat"), candidate.get("origin_lon")) or not is_dhaka_point(candidate.get("destination_lat"), candidate.get("destination_lon")):
+                continue
             if candidate["vehicle_mode"] != mine["vehicle_mode"]: continue
             if abs((candidate["departure_at"]-mine["departure_at"]).total_seconds())>10800: continue
             try:
@@ -137,10 +143,22 @@ def list_trips():
             overlap=min(overlaps,key=lambda item:item.projection.distance_m)
             item=dict(candidate)
             item["route_offset_m"]=round(overlap.projection.distance_m)
-            item["match_explanation"]=(
-                f"Same starting point and compatible {candidate['vehicle_mode'].replace('_',' ')} mode. "
-                f"The trips share a directed road-route segment; route offset about {item['route_offset_m']} m."
-            )
+            if overlap.destination_owner == "B":
+                item["matched_destination"] = candidate["destination_city"]
+                item["match_direction"] = "Their destination is along your route"
+                item["match_explanation"] = (
+                    f"{candidate['destination_city']} lies along your planned directed road route. "
+                    f"You can share the journey from {candidate['origin_city']} and separate near that destination "
+                    f"(route offset about {item['route_offset_m']} m)."
+                )
+            else:
+                item["matched_destination"] = mine["destination_city"]
+                item["match_direction"] = "Your destination is along their route"
+                item["match_explanation"] = (
+                    f"Your destination, {mine['destination_city']}, lies along their planned directed road route. "
+                    f"You can share the journey from {candidate['origin_city']} and separate near your destination "
+                    f"(route offset about {item['route_offset_m']} m)."
+                )
             previous=matched.get(candidate["trip_id"])
             if previous is None or item["route_offset_m"]<previous["route_offset_m"]:
                 matched[candidate["trip_id"]]=item
