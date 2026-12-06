@@ -1,6 +1,6 @@
 # Dhaka Mapping and Road-Route Matching Plan
 
-**Status:** Architecture accepted; pure geometry helper merged; service/UI integration pending  
+**Status:** Geoapify selected as the primary hosted demo provider; integration and Dhaka acceptance testing pending  
 **Updated:** 2026-12-06  
 **Initial coverage:** Dhaka, Bangladesh
 
@@ -40,9 +40,9 @@ The product must support both hosted APIs and a fully local Dhaka fallback. A ho
 
 | Need | Online option | Offline/local option | Responsibility |
 |---|---|---|---|
-| Interactive map | Hosted vector/raster tiles (provider adapter) | Leaflet + local TileServer GL tiles | Browser map, pins, route line and stops |
-| Address search / reverse geocoding | Hosted geocoding API (initial candidate: Geoapify) | Local Nominatim | Resolve addresses and map-selected points |
-| Road routing | Hosted routing API (initial candidate: Geoapify; verify Dhaka coverage) | Local OSRM | Road route geometry, distance and duration |
+| Interactive map | Geoapify OSM raster tiles | Leaflet + local TileServer GL tiles | Browser map, pins, route line and stops |
+| Address search / reverse geocoding | Geoapify Geocoding API | Local Nominatim | Resolve addresses and map-selected points |
+| Road routing | Geoapify Routing API | Local OSRM | Road route geometry, distance and duration |
 | Road/place source | Provider data / OpenStreetMap-derived data | Dhaka-area OpenStreetMap extract | Underlying geographic data |
 | Route matching | Travel Companion Python service | Same Python service | Decide whether either destination lies along the other directed road route |
 
@@ -50,9 +50,9 @@ Leaflet remains the browser map library. Python owns matching regardless of whic
 
 ### Hosted-provider selection rules
 
-Geoapify is the first candidate to prototype because its published free plan currently lists 3,000 credits/day, up to 5 requests/second, geocoding and routing API products, and limited commercial use with required attribution. Its pricing FAQ says simple Geocoding, Places and Routing requests generally cost one credit each. These are quota limits, not a guaranteed uptime commitment; the free plan lists best-effort support, while the published 99.5% SLA applies to paid plans. Re-check current terms, actual route coverage in Dhaka, API costs per operation, attribution and privacy before launch.
+**Demo-provider decision (accepted):** Use Geoapify as the primary online provider for the first live demonstration: Geoapify raster OSM tiles with Leaflet, Geoapify Geocoding API for address search/reverse lookup, and Geoapify Routing API for road geometry. This is the best practical starting choice because one provider covers all three map needs and the published Free plan includes 3,000 credits/day with up to 5 requests/second and no credit card. Current official pricing says the Free plan can be used commercially within its limits when attribution is shown; do not describe it as unlimited or as having an uptime SLA. The free plan lists best-effort support. Costs vary by operation: map tiles are 0.25 credits each, simple geocoding is generally 1 credit/request, and routing is charged per waypoint pair (plus applicable surcharges). Show both Geoapify and OpenStreetMap attribution on the map. Sources: [Geoapify pricing](https://www.geoapify.com/pricing/), [Map tiles and attribution](https://apidocs.geoapify.com/docs/maps/), [Routing pricing](https://apidocs.geoapify.com/docs/routing/).\n\nThis is a **demo default, not a claim that Dhaka routing has already passed acceptance testing**. Before calling it reliable, run real Dhaka checks for Bangla/English address lookup, route geometry, river crossings, one-way roads and parallel roads. If those checks fail, keep Geoapify configurable and evaluate another provider; do not silently switch providers or send location searches elsewhere.
 
-MapTiler may be evaluated for map tiles, but its published free plan is for testing, personal or non-commercial use and must not be assumed suitable for a public commercial launch. LocationIQ is another candidate to evaluate, subject to its current rate limits, backlink/attribution and commercial-use conditions. No provider is approved solely because it advertises a free tier.
+MapTiler and LocationIQ remain alternatives only if Geoapify fails the Dhaka acceptance tests or its terms/quotas stop fitting the project. Avoid adding multiple providers to the first demo: extra integration increases setup and failure points.
 
 Selection gates:
 - Test address quality and autocomplete behavior for Dhaka localities, landmarks and Bangla/English spellings.
@@ -161,7 +161,7 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [x] Record Dhaka-first scope and address/map selection flow.
 - [x] Record hybrid hosted-online and local-offline architecture.
 - [x] Define symmetric destination-along-road-route matching with the Natun Bazar example.
-- [x] Identify Geoapify as a hosted prototype candidate, not an approved permanent dependency.
+- [x] Select Geoapify as the primary online demo provider (tiles + geocoding + routing), subject to Dhaka acceptance testing; retain a provider adapter so it can be replaced.
 - [ ] Confirm host resource budget and exact Dhaka extract boundary.
 
 ### Phase M1 — Provider and data feasibility
