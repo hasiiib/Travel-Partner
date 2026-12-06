@@ -184,3 +184,8 @@ h3 { margin: 16px 0 8px; font-size: 17px; }
 .map-legend i { display: inline-block; width: 17px; height: 4px; border-radius: 99px; background: #20bfa6; }
 .map-legend .candidate-line { background: #e39a35; }
 .map-legend .match-point { width: 9px; height: 9px; border-radius: 50%; background: #a78bfa; }
+
+.location-search-results { display: grid; gap: 7px; margin: 4px 0 8px; }
+.place-suggestion { width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #0b1627; color: var(--text); cursor: pointer; font: inherit; font-size: 13px; }
+.place-suggestion:hover, .place-suggestion:focus { border-color: var(--accent); outline: none; }
+.place-suggestion:disabled { opacity: .6; cursor: wait; }

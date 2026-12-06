@@ -8,6 +8,9 @@ from flask_login import current_user, login_required
 from .db import get_db
 from .mapping_service import MappingProviderError, geocode_address, route_geojson
 from .route_matching_service import match_route_geometries
+from .dhaka_scope import is_dhaka_point
+from .fare import calculate_fare_shares
+from .route_eligibility import has_compatible_trip
 
 trips_bp = Blueprint("trips", __name__, url_prefix="/trips")
 
@@ -15,8 +18,8 @@ trips_bp = Blueprint("trips", __name__, url_prefix="/trips")
 def load_locations():
     cursor = get_db().cursor(dictionary=True)
     try:
-        cursor.execute("SELECT location_id, city, region, country, display_name, latitude, longitude FROM locations ORDER BY country, region, city")
-        return cursor.fetchall()
+        cursor.execute("SELECT location_id, city, region, country, display_name, latitude, longitude FROM locations WHERE latitude IS NOT NULL AND longitude IS NOT NULL ORDER BY display_name, city")
+        return [row for row in cursor.fetchall() if is_dhaka_point(row["latitude"], row["longitude"])]
     finally:
         cursor.close()
 
@@ -74,26 +77,96 @@ def _render_trip_form(locations, status=200):
 @trips_bp.get("")
 @login_required
 def list_trips():
+    """Browse only candidates that satisfy same-origin directed-road-route matching."""
     cursor = get_db().cursor(dictionary=True)
     try:
-        cursor.execute(
-            """
-            SELECT t.trip_id, t.owner_user_id, owner.full_name AS owner_name,
-                   COALESCE(origin.display_name, origin.city) AS origin_city, COALESCE(destination.display_name, destination.city) AS destination_city,
-                   t.departure_at, t.seats_available, t.trip_status
-            FROM trips AS t
-            JOIN users AS owner ON owner.user_id = t.owner_user_id
-            JOIN locations AS origin ON origin.location_id = t.origin_location_id
-            JOIN locations AS destination ON destination.location_id = t.destination_location_id
-            WHERE t.trip_status = 'open'
-            ORDER BY t.departure_at, t.trip_id
-            """
-        )
-        trips = cursor.fetchall()
+        cursor.execute("""
+            SELECT t.trip_id,t.origin_location_id,t.departure_at,t.vehicle_mode,t.fare_type,
+                   t.fare_total_paisa,t.owner_share_percent,t.seats_available,
+                   owner.full_name AS owner_name,
+                   COALESCE(origin.display_name,origin.city) AS origin_city,
+                   COALESCE(destination.display_name,destination.city) AS destination_city,
+                   origin.latitude AS origin_lat,origin.longitude AS origin_lon,
+                   destination.latitude AS destination_lat,destination.longitude AS destination_lon,
+                   own_route.geometry_json AS route_geometry
+            FROM trips t
+            JOIN users owner ON owner.user_id=t.owner_user_id AND owner.account_status='active'
+            JOIN locations origin ON origin.location_id=t.origin_location_id
+            JOIN locations destination ON destination.location_id=t.destination_location_id
+            JOIN trip_route_geometry own_route ON own_route.trip_id=t.trip_id
+            WHERE t.owner_user_id=%s AND t.trip_status='open' AND t.seats_available>0 AND t.departure_at>=CURRENT_TIMESTAMP
+        """,(current_user.user_id,))
+        my_trips=cursor.fetchall()
+        candidates=[]
+        if my_trips:
+            origins=sorted({int(t["origin_location_id"]) for t in my_trips})
+            marks=",".join(["%s"]*len(origins))
+            cursor.execute(f"""
+                SELECT c.trip_id,c.owner_user_id,c.origin_location_id,c.departure_at,c.vehicle_mode,
+                       c.fare_type,c.fare_total_paisa,c.owner_share_percent,c.seats_available,
+                       owner.full_name AS owner_name,
+                       COALESCE(origin.display_name,origin.city) AS origin_city,
+                       COALESCE(destination.display_name,destination.city) AS destination_city,
+                       origin.latitude AS origin_lat,origin.longitude AS origin_lon,
+                       destination.latitude AS destination_lat,destination.longitude AS destination_lon,
+                       candidate_route.geometry_json AS route_geometry
+                FROM trips c
+                JOIN users owner ON owner.user_id=c.owner_user_id AND owner.account_status='active'
+                JOIN locations origin ON origin.location_id=c.origin_location_id
+                JOIN locations destination ON destination.location_id=c.destination_location_id
+                JOIN trip_route_geometry candidate_route ON candidate_route.trip_id=c.trip_id
+                WHERE c.origin_location_id IN ({marks}) AND c.trip_status='open'
+                  AND c.seats_available>0 AND c.departure_at>=CURRENT_TIMESTAMP AND c.owner_user_id<>%s
+                  AND NOT EXISTS (SELECT 1 FROM user_blocks b
+                    WHERE (b.blocker_user_id=%s AND b.blocked_user_id=c.owner_user_id)
+                       OR (b.blocker_user_id=c.owner_user_id AND b.blocked_user_id=%s))
+                ORDER BY c.departure_at,c.trip_id
+            """,(*origins,current_user.user_id,current_user.user_id,current_user.user_id))
+            candidates=cursor.fetchall()
     finally:
         cursor.close()
-    return render_template("trips/list.html", trips=trips)
-
+    matched={}
+    for mine in my_trips:
+        try: mine_geometry=_decode_route_geometry(mine["route_geometry"])
+        except (TypeError,ValueError,json.JSONDecodeError): continue
+        if not is_dhaka_point(mine.get("origin_lat"), mine.get("origin_lon")) or not is_dhaka_point(mine.get("destination_lat"), mine.get("destination_lon")):
+            continue
+        for candidate in candidates:
+            if not is_dhaka_point(candidate.get("origin_lat"), candidate.get("origin_lon")) or not is_dhaka_point(candidate.get("destination_lat"), candidate.get("destination_lon")):
+                continue
+            if candidate["vehicle_mode"] != mine["vehicle_mode"]: continue
+            if abs((candidate["departure_at"]-mine["departure_at"]).total_seconds())>10800: continue
+            try:
+                candidate_geometry=_decode_route_geometry(candidate["route_geometry"])
+                overlaps=match_route_geometries(mine["origin_location_id"],mine_geometry,
+                    candidate["origin_location_id"],candidate_geometry,
+                    corridor_m=current_app.config.get("ROUTE_MATCH_CORRIDOR_M",250))
+            except (TypeError,ValueError,json.JSONDecodeError): continue
+            if not overlaps: continue
+            overlap=min(overlaps,key=lambda item:item.projection.distance_m)
+            item=dict(candidate)
+            item["route_offset_m"]=round(overlap.projection.distance_m)
+            if overlap.destination_owner == "B":
+                item["matched_destination"] = candidate["destination_city"]
+                item["match_direction"] = "Their destination is along your route"
+                item["match_explanation"] = (
+                    f"{candidate['destination_city']} lies along your planned directed road route. "
+                    f"You can share the journey from {candidate['origin_city']} and separate near that destination "
+                    f"(route offset about {item['route_offset_m']} m)."
+                )
+            else:
+                item["matched_destination"] = mine["destination_city"]
+                item["match_direction"] = "Your destination is along their route"
+                item["match_explanation"] = (
+                    f"Your destination, {mine['destination_city']}, lies along their planned directed road route. "
+                    f"You can share the journey from {candidate['origin_city']} and separate near your destination "
+                    f"(route offset about {item['route_offset_m']} m)."
+                )
+            previous=matched.get(candidate["trip_id"])
+            if previous is None or item["route_offset_m"]<previous["route_offset_m"]:
+                matched[candidate["trip_id"]]=item
+    trips=sorted(matched.values(),key=lambda item:(item["route_offset_m"],item["departure_at"],item["trip_id"]))
+    return render_template("trips/list.html",trips=trips)
 
 @trips_bp.route("/new", methods=["GET", "POST"])
 @login_required
@@ -118,6 +191,11 @@ def create_trip():
                 intermediate_ids.append(int(raw_value))
         seats_available = int(request.form.get("seats_available", ""))
         departure_at = datetime.strptime(request.form.get("departure_at", "").strip(), "%Y-%m-%dT%H:%M")
+        vehicle_mode = request.form.get("vehicle_mode", "car").strip()
+        offering_own_vehicle = request.form.get("offering_own_vehicle") == "yes"
+        fare_type = request.form.get("fare_type", "free").strip()
+        fare_taka_raw = request.form.get("fare_taka", "0").strip()
+        owner_share_raw = request.form.get("owner_share_percent", "").strip()
     except (TypeError, ValueError):
         flash("Complete the required trip fields using valid values.", "error")
         return _render_trip_form(locations, 400)
@@ -135,6 +213,34 @@ def create_trip():
     if any(location_id not in valid_location_ids for location_id in route_location_ids):
         flash("Choose locations from the available list.", "error")
         return _render_trip_form(locations, 400)
+    if vehicle_mode not in {"rickshaw","auto_rickshaw","car","bus","bike"}:
+        flash("Choose a supported vehicle mode.","error")
+        return _render_trip_form(locations,400)
+    if vehicle_mode in {"rickshaw","bus"} and offering_own_vehicle:
+        flash("Rickshaw and bus trips are passenger trips, not your own vehicle.","error")
+        return _render_trip_form(locations,400)
+    if fare_type not in {"free","paid"}:
+        flash("Choose free or paid fare.","error")
+        return _render_trip_form(locations,400)
+    try:
+        from decimal import Decimal, InvalidOperation
+        fare_decimal=Decimal(fare_taka_raw or "0")
+        if not fare_decimal.is_finite() or fare_decimal<0 or fare_decimal>Decimal("1000000"):
+            raise InvalidOperation
+        if fare_decimal.as_tuple().exponent < -2:
+            raise InvalidOperation
+        fare_paisa=int(fare_decimal*100)
+        owner_share=Decimal(owner_share_raw) if owner_share_raw else None
+        if owner_share is not None and (not owner_share.is_finite() or owner_share.as_tuple().exponent < -2):
+            raise InvalidOperation
+    except (InvalidOperation,ValueError):
+        flash("Enter a valid BDT fare and owner share.","error")
+        return _render_trip_form(locations,400)
+    if fare_type=="free":
+        fare_paisa,owner_share=0,None
+    elif fare_paisa<=0 or owner_share is None or not owner_share.is_finite() or not Decimal("0")<=owner_share<=Decimal("100"):
+        flash("Paid rides need a positive BDT fare and an owner share from 0 to 100%.","error")
+        return _render_trip_form(locations,400)
     if not 1 <= seats_available <= 20:
         flash("Available seats must be between 1 and 20.", "error")
         return _render_trip_form(locations, 400)
@@ -161,11 +267,13 @@ def create_trip():
             """
             INSERT INTO trips (
                 owner_user_id, origin_location_id, destination_location_id,
-                departure_at, seats_available, notes
+                departure_at, seats_available, notes, vehicle_mode, offering_own_vehicle,
+                fare_type, fare_total_paisa, owner_share_percent
             )
-            VALUES (%s, %s, %s, %s, %s, %s)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             """,
-            (current_user.user_id, origin_id, destination_id, departure_at, seats_available, notes or None),
+            (current_user.user_id,origin_id,destination_id,departure_at,seats_available,notes or None,
+             vehicle_mode,offering_own_vehicle,fare_type,fare_paisa,owner_share),
         )
         trip_id = cursor.lastrowid
         ordered_stops = [(origin_id, "origin")]
@@ -219,6 +327,7 @@ def trip_detail(trip_id):
             SELECT t.trip_id, t.owner_user_id, owner.full_name AS owner_name,
                    COALESCE(origin.display_name, origin.city) AS origin_city, COALESCE(destination.display_name, destination.city) AS destination_city,
                    t.departure_at, t.seats_available, t.trip_status, t.notes,
+                   t.vehicle_mode,t.offering_own_vehicle,t.fare_type,t.fare_total_paisa,t.owner_share_percent,
                    route.geometry_json AS route_geometry,
                    route.provider AS route_provider,
                    route.distance_m AS route_distance_m,
@@ -255,11 +364,20 @@ def trip_detail(trip_id):
         stops = cursor.fetchall()
         i_blocked = False
         blocked_by_owner = False
+        route_compatible = False
         cursor.execute(
-            "SELECT EXISTS(SELECT 1 FROM connection_requests WHERE trip_id = %s AND request_status = 'accepted') AS has_accepted",
+            "SELECT COUNT(*) AS accepted_count FROM connection_requests WHERE trip_id=%s AND request_status='accepted'",
             (trip_id,),
         )
-        has_accepted = bool(cursor.fetchone()["has_accepted"])
+        accepted_count = int(cursor.fetchone()["accepted_count"])
+        has_accepted = accepted_count > 0
+        trip["fare_shares"] = None
+        if trip["fare_type"] == "paid" and accepted_count:
+            shares = calculate_fare_shares(int(trip["fare_total_paisa"]), trip["owner_share_percent"], accepted_count)
+            trip["fare_shares"] = {
+                "owner_taka": shares["owner_paisa"] / 100,
+                "passenger_taka": [amount / 100 for amount in shares["passenger_paisa"]],
+            }
         if trip["owner_user_id"] != current_user.user_id:
             cursor.execute(
                 """
@@ -272,12 +390,14 @@ def trip_detail(trip_id):
             block_state = cursor.fetchone()
             i_blocked = bool(block_state["i_blocked"])
             blocked_by_owner = bool(block_state["blocked_by_owner"])
+            if trip["trip_status"] == "open" and trip["seats_available"] > 0 and not i_blocked and not blocked_by_owner:
+                route_compatible = has_compatible_trip(cursor, trip_id, current_user.user_id)
     finally:
         cursor.close()
     return render_template(
         "trips/detail.html", trip=trip, stops=stops,
         i_blocked=i_blocked, blocked_by_owner=blocked_by_owner,
-        has_accepted=has_accepted,
+        route_compatible=route_compatible, has_accepted=has_accepted,
     )
 
 
@@ -439,9 +559,11 @@ def trip_matches(trip_id):
     try:
         cursor.execute(
             """
-            SELECT t.trip_id, t.origin_location_id, t.destination_location_id,
+            SELECT t.trip_id, t.origin_location_id, t.destination_location_id, t.vehicle_mode,
                    t.departure_at, COALESCE(origin.display_name, origin.city) AS origin_city,
                    COALESCE(destination.display_name, destination.city) AS destination_city,
+                   origin.latitude AS origin_lat,origin.longitude AS origin_lon,
+                   destination.latitude AS destination_lat,destination.longitude AS destination_lon,
                    route.geometry_json AS route_geometry
             FROM trips AS t
             JOIN locations AS origin ON origin.location_id = t.origin_location_id
@@ -451,6 +573,7 @@ def trip_matches(trip_id):
               AND t.owner_user_id = %s
               AND t.trip_status = 'open'
               AND t.seats_available > 0
+              AND t.departure_at >= CURRENT_TIMESTAMP
             """,
             (trip_id, current_user.user_id),
         )
@@ -459,15 +582,19 @@ def trip_matches(trip_id):
             abort(404)
 
         candidates = []
-        if my_trip["route_geometry"]:
+        if (my_trip["route_geometry"]
+            and is_dhaka_point(my_trip["origin_lat"], my_trip["origin_lon"])
+            and is_dhaka_point(my_trip["destination_lat"], my_trip["destination_lon"])):
             cursor.execute(
                 """
                 SELECT candidate.trip_id,
                        candidate.owner_user_id,
                        candidate_owner.full_name AS candidate_name,
                        candidate.origin_location_id,
-                       candidate.destination_location_id,
+                       candidate.destination_location_id,candidate.vehicle_mode,
                        COALESCE(matched_location.display_name, matched_location.city) AS destination_city,
+                       candidate_origin.latitude AS origin_lat,candidate_origin.longitude AS origin_lon,
+                       matched_location.latitude AS destination_lat,matched_location.longitude AS destination_lon,
                        candidate.departure_at,
                        candidate.seats_available,
                        candidate_route.geometry_json AS route_geometry
@@ -477,11 +604,15 @@ def trip_matches(trip_id):
                  AND candidate_owner.account_status = 'active'
                 JOIN locations AS matched_location
                   ON matched_location.location_id = candidate.destination_location_id
+                JOIN locations AS candidate_origin
+                  ON candidate_origin.location_id = candidate.origin_location_id
                 JOIN trip_route_geometry AS candidate_route
                   ON candidate_route.trip_id = candidate.trip_id
                 WHERE candidate.origin_location_id = %s
+                  AND candidate.vehicle_mode = %s
                   AND candidate.trip_status = 'open'
                   AND candidate.seats_available > 0
+                  AND candidate.departure_at >= CURRENT_TIMESTAMP
                   AND candidate.owner_user_id <> %s
                   AND ABS(TIMESTAMPDIFF(MINUTE, %s, candidate.departure_at)) <= 180
                   AND NOT EXISTS (
@@ -495,6 +626,7 @@ def trip_matches(trip_id):
                 """,
                 (
                     my_trip["origin_location_id"],
+                    my_trip["vehicle_mode"],
                     current_user.user_id,
                     my_trip["departure_at"],
                     current_user.user_id,
@@ -516,6 +648,9 @@ def trip_matches(trip_id):
 
         if my_geometry:
             for candidate in candidates:
+                if (not is_dhaka_point(candidate["origin_lat"], candidate["origin_lon"])
+                    or not is_dhaka_point(candidate["destination_lat"], candidate["destination_lon"])):
+                    continue
                 try:
                     candidate_geometry = _decode_route_geometry(candidate["route_geometry"])
                     overlaps = match_route_geometries(

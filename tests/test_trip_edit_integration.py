@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import unittest
@@ -25,11 +26,24 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
                 create_user(name, email, password)
             cursor = get_db().cursor(dictionary=True)
             try:
+                test_places = [
+                    ("CI Trip Edit Dhaka", 23.7800, 90.4000),
+                    ("CI Trip Edit Badda", 23.7800, 90.4300),
+                ]
+                for city, lat, lon in test_places:
+                    cursor.execute(
+                        """INSERT INTO locations
+                           (city,region,country,display_name,latitude,longitude,provider,provider_place_id)
+                           VALUES (%s,'Dhaka','Bangladesh',%s,%s,%s,'test',%s)
+                           ON DUPLICATE KEY UPDATE latitude=VALUES(latitude),longitude=VALUES(longitude)""",
+                        (city,city + ", Dhaka, Bangladesh",lat,lon,"ci-trip-edit-" + city.lower().replace(" ","-")),
+                    )
                 cursor.execute(
-                    "SELECT city, location_id FROM locations WHERE city IN (%s, %s)",
-                    ("Dhaka", "Chattogram"),
+                    "SELECT city, location_id FROM locations WHERE city IN (%s,%s)",
+                    ("CI Trip Edit Dhaka", "CI Trip Edit Badda"),
                 )
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
+                get_db().commit()
             finally:
                 cursor.close()
 
@@ -55,8 +69,8 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
                 "/trips/new",
                 data={
                     "csrf_token": token(client, "/trips/new"),
-                    "origin_location_id": str(locations["Dhaka"]),
-                    "destination_location_id": str(locations["Chattogram"]),
+                    "origin_location_id": str(locations["CI Trip Edit Dhaka"]),
+                    "destination_location_id": str(locations["CI Trip Edit Badda"]),
                     "stop_1": "",
                     "stop_2": "",
                     "stop_3": "",
@@ -66,12 +80,25 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
                 },
             )
             self.assertEqual(response.status_code, 302)
-            return int(response.headers["Location"].rsplit("/", 1)[-1])
+            trip_id = int(response.headers["Location"].rsplit("/", 1)[-1])
+            with app.app_context():
+                cursor = get_db().cursor()
+                try:
+                    geometry = {"type":"LineString","coordinates":[[90.4000,23.7800],[90.4300,23.7800]]}
+                    cursor.execute(
+                        "INSERT INTO trip_route_geometry (trip_id,provider,profile,geometry_json) VALUES (%s,'test','drive',%s)",
+                        (trip_id,json.dumps(geometry)),
+                    )
+                    get_db().commit()
+                finally:
+                    cursor.close()
+            return trip_id
 
         owner = login(owner_email)
         requester = login(requester_email)
         other = login(other_email)
 
+        requester_own_trip = create_trip(requester, "Requester active route", 2)
         editable_trip = create_trip(owner, "Before edit", 2)
         sent = requester.post(
             f"/requests/trips/{editable_trip}",

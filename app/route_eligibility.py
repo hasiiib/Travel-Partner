@@ -1,0 +1,78 @@
+"""Shared hard eligibility check for requesting a seat on another Dhaka trip."""
+import json
+
+from flask import current_app
+
+from .dhaka_scope import is_dhaka_point
+from .route_matching_service import match_route_geometries
+
+
+def _decode(value):
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, (bytes, bytearray)):
+        value = value.decode("utf-8")
+    return json.loads(value)
+
+
+def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
+    """True only when the traveler owns an active same-origin, same-mode trip
+    whose directed road route has the candidate destination on/near it, or vice versa.
+    """
+    cursor.execute("""
+        SELECT t.trip_id,t.owner_user_id,t.origin_location_id,t.departure_at,t.vehicle_mode,
+               t.trip_status,t.seats_available,route.geometry_json,
+               origin.latitude AS origin_lat,origin.longitude AS origin_lon,
+               destination.latitude AS destination_lat,destination.longitude AS destination_lon
+        FROM trips t
+        JOIN users owner ON owner.user_id=t.owner_user_id AND owner.account_status='active'
+        JOIN locations origin ON origin.location_id=t.origin_location_id
+        JOIN locations destination ON destination.location_id=t.destination_location_id
+        JOIN trip_route_geometry route ON route.trip_id=t.trip_id
+        WHERE t.trip_id=%s AND t.trip_status='open' AND t.seats_available>0
+          AND t.departure_at>=CURRENT_TIMESTAMP AND t.owner_user_id<>%s
+    """,(candidate_trip_id,traveler_user_id))
+    candidate=cursor.fetchone()
+    if not candidate:
+        return False
+    if (not is_dhaka_point(candidate["origin_lat"],candidate["origin_lon"])
+        or not is_dhaka_point(candidate["destination_lat"],candidate["destination_lon"])):
+        return False
+    try:
+        candidate_geometry=_decode(candidate["geometry_json"])
+    except (TypeError,ValueError,json.JSONDecodeError):
+        return False
+
+    cursor.execute("""
+        SELECT t.trip_id,t.origin_location_id,t.departure_at,t.vehicle_mode,route.geometry_json,
+               origin.latitude AS origin_lat,origin.longitude AS origin_lon,
+               destination.latitude AS destination_lat,destination.longitude AS destination_lon
+        FROM trips t
+        JOIN users owner ON owner.user_id=t.owner_user_id AND owner.account_status='active'
+        JOIN locations origin ON origin.location_id=t.origin_location_id
+        JOIN locations destination ON destination.location_id=t.destination_location_id
+        JOIN trip_route_geometry route ON route.trip_id=t.trip_id
+        WHERE t.owner_user_id=%s AND t.origin_location_id=%s AND t.vehicle_mode=%s
+          AND t.trip_status='open' AND t.seats_available>0
+          AND t.departure_at>=CURRENT_TIMESTAMP
+        ORDER BY t.departure_at,t.trip_id
+    """,(traveler_user_id,candidate["origin_location_id"],candidate["vehicle_mode"]))
+    own_trips=cursor.fetchall()
+    for own in own_trips:
+        if (not is_dhaka_point(own["origin_lat"],own["origin_lon"])
+            or not is_dhaka_point(own["destination_lat"],own["destination_lon"])):
+            continue
+        if abs((own["departure_at"]-candidate["departure_at"]).total_seconds())>3*3600:
+            continue
+        try:
+            own_geometry=_decode(own["geometry_json"])
+            matches=match_route_geometries(
+                own["origin_location_id"],own_geometry,
+                candidate["origin_location_id"],candidate_geometry,
+                corridor_m=current_app.config.get("ROUTE_MATCH_CORRIDOR_M",250),
+            )
+        except (TypeError,ValueError,json.JSONDecodeError):
+            continue
+        if matches:
+            return True
+    return False

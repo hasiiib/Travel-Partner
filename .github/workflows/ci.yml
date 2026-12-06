@@ -64,6 +64,8 @@ jobs:
           docker compose -f compose.yaml -f compose.offline.yaml config -q
       - name: Build Docker image with bundled Leaflet assets
         run: docker build -t travel-companion-ci .
+      - name: Verify versioned Dhaka geofence is present in container
+        run: docker run --rm --entrypoint python travel-companion-ci -c "from app.dhaka_scope import is_dhaka_point; assert is_dhaka_point(23.7806, 90.4250)"
       - name: Validate offline preparation scripts
         run: bash -n scripts/prepare_dhaka_extract.sh scripts/build_osrm_dhaka.sh scripts/build_tiles_dhaka.sh scripts/prepare_offline_mapping.sh scripts/install_frontend_assets.sh scripts/check_offline_services.sh scripts/check_geoapify.sh scripts/quickstart.sh
       - name: Set up Python for database integration
@@ -131,6 +133,13 @@ jobs:
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/03_performance_index_test.sql
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.users')" -ge 15
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.connection_requests')" -eq 15
+      - name: Apply and re-run Dhaka ride/profile migration
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261208_dhaka_rides_and_profiles.sql
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261208_dhaka_rides_and_profiles.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='trips' AND column_name IN ('vehicle_mode','offering_own_vehicle','fare_type','fare_total_paisa','owner_share_percent')")" -eq 5
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name='user_profiles'")" -eq 1
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='travel_companion' AND table_name='trips' AND constraint_name IN ('chk_trip_fare_consistency','chk_trip_vehicle_ownership')")" -eq 2
       - name: Verify Flask MySQL connectivity with restricted app role
         env:
           DB_HOST: 127.0.0.1

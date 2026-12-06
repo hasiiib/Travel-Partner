@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow">TRAVEL PLANS</p>
     <h1 class="page-title">Browse trips</h1>
-    <p class="auth-intro">Explore open trips and the routes travelers have shared.</p>
+    <p class="auth-intro">Only trips with the same starting point and a compatible directed road route are shown.</p>
   </div>
   <a class="primary-link" href="{{ url_for('trips.create_trip') }}">Create a trip</a>
 </section>
@@ -16,15 +16,17 @@
         <p class="trip-date">{{ trip.departure_at.strftime('%d %b %Y · %H:%M') }}</p>
         <h2>{{ trip.origin_city }} <span>→</span> {{ trip.destination_city }}</h2>
         <p class="trip-owner">Hosted by {{ trip.owner_name }}</p>
-        <div class="trip-meta"><span>{{ trip.seats_available }} seat(s)</span><span>{{ trip.trip_status }}</span></div>
+        <p class="form-hint">{{ trip.match_explanation }}</p>
+        <div class="trip-meta"><span>{{ trip.seats_available }} seat(s)</span><span>{{ trip.vehicle_mode|replace('_',' ')|title }}</span></div>
+        <div class="trip-meta"><span>{% if trip.fare_type == 'free' %}Free ride{% else %}BDT {{ '%.2f'|format(trip.fare_total_paisa / 100) }}{% endif %}</span></div>
         <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">View route</a>
       </article>
     {% endfor %}
   </div>
 {% else %}
   <section class="auth-card empty-state">
-    <h2>No open trips yet</h2>
-    <p class="auth-intro">Create the first trip and add its ordered stops.</p>
+    <h2>No route-compatible trips yet</h2>
+    <p class="auth-intro">Create a Dhaka trip with a saved road route. Browse only shows eligible route matches.</p>
     <a class="primary-link" href="{{ url_for('trips.create_trip') }}">Create a trip</a>
   </section>
 {% endif %}

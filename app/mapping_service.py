@@ -10,6 +10,8 @@ from urllib.request import Request, urlopen
 
 from flask import current_app
 
+from .dhaka_scope import is_dhaka_point
+
 
 class MappingProviderError(Exception):
     """A safe, user-facing mapping-provider failure."""
@@ -51,7 +53,7 @@ def _normalize_geocode_result(item):
         return None
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         return None
-    if not (20.5 <= lat <= 26.7 and 88.0 <= lon <= 92.8):
+    if not is_dhaka_point(lat, lon):
         return None
     return {
         "label": item.get("formatted") or item.get("address_line1") or "Selected place",
@@ -69,7 +71,7 @@ def _normalize_nominatim_result(item):
         return None
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         return None
-    if not (20.5 <= lat <= 26.7 and 88.0 <= lon <= 92.8):
+    if not is_dhaka_point(lat, lon):
         return None
     country = address.get("country") or "Bangladesh"
     if str(country).strip().lower() not in {"bangladesh", "বাংলাদেশ"}:
@@ -122,8 +124,8 @@ def reverse_geocode(latitude, longitude):
         raise ValueError("Map coordinates must be valid numbers.") from exc
     if not math.isfinite(latitude) or not math.isfinite(longitude):
         raise ValueError("Map coordinates must be finite numbers.")
-    if not (20.5 <= latitude <= 26.7 and 88.0 <= longitude <= 92.8):
-        raise ValueError("Choose a point inside Bangladesh.")
+    if not is_dhaka_point(latitude, longitude):
+        raise ValueError("Choose a point inside the Dhaka service area.")
     provider = current_app.config.get("MAP_PROVIDER", "geoapify")
     if provider == "geoapify":
         payload = _request_json(current_app.config["GEOAPIFY_GEOCODING_BASE_URL"] + "/reverse", {
@@ -147,7 +149,7 @@ def reverse_geocode(latitude, longitude):
             normalized = normalize(item)
             if normalized:
                 return normalized
-    raise MappingProviderError("No Bangladesh address was found at that map point.")
+    raise MappingProviderError("No Dhaka address was found at that map point.")
 
 
 def route_geojson(waypoints, mode="drive"):
@@ -168,8 +170,8 @@ def route_geojson(waypoints, mode="drive"):
             raise ValueError("Route coordinates must be valid numbers.")
         if not math.isfinite(lat) or not math.isfinite(lon):
             raise ValueError("Route coordinates must be finite numbers.")
-        if not (20.5 <= lat <= 26.7 and 88.0 <= lon <= 92.8):
-            raise ValueError("All route points must be inside Bangladesh.")
+        if not is_dhaka_point(lat, lon):
+            raise ValueError("All route points must be inside the Dhaka service area.")
         normalized.append((lat, lon))
 
     provider = current_app.config.get("MAP_PROVIDER", "geoapify")

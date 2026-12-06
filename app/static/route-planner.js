@@ -10,9 +10,22 @@
   const locationStatus = document.getElementById("location-add-status");
   const addressInput = document.getElementById("location-search-query");
   const addAddressButton = document.getElementById("add-address");
+  const searchResults = document.getElementById("location-search-results");
   const mapTarget = document.getElementById("map-target");
   const csrf = form.querySelector('input[name="csrf_token"]')?.value || "";
-  const map = L.map(mapElement, { scrollWheelZoom: false }).setView([23.7806, 90.4070], 11);
+  const vehicleMode = document.getElementById("vehicle_mode");
+  const ownVehicle = form.querySelector('input[name="offering_own_vehicle"]');
+  function syncVehicleOwnership() {
+    if (!vehicleMode || !ownVehicle) return;
+    const passengerOnly = ["rickshaw", "bus"].includes(vehicleMode.value);
+    ownVehicle.disabled = passengerOnly;
+    if (passengerOnly) ownVehicle.checked = false;
+  }
+  vehicleMode?.addEventListener("change", syncVehicleOwnership);
+  syncVehicleOwnership();
+  const map = L.map(mapElement, { scrollWheelZoom: false, maxBoundsViscosity: 1 }).setView([23.7806, 90.4070], 12);
+  const dhakaBounds = L.latLngBounds([23.6691869360, 90.3289078340], [23.9006933880, 90.5119809920]);
+  map.setMaxBounds(dhakaBounds.pad(0.04));
   const tileUrl = mapElement.dataset.tileUrl || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
   const tileAttribution = mapElement.dataset.tileAttribution || '&copy; OpenStreetMap contributors';
   L.tileLayer(tileUrl, { maxZoom: 19, attribution: tileAttribution }).addTo(map);
@@ -64,7 +77,7 @@
     const targetId = mapTarget.value;
     const target = document.getElementById(targetId);
     if (!target) throw new Error("Choose which trip point this place should replace.");
-    locationStatus.textContent = "Resolving and saving the selected Bangladesh place…";
+    locationStatus.textContent = "Resolving and saving the selected Dhaka place…";
     const response = await fetch("/api/map/locations", {
       method: "POST",
       credentials: "same-origin",
@@ -104,13 +117,45 @@
   addAddressButton?.addEventListener("click", async () => {
     const query = addressInput.value.trim();
     if (!query) {
-      locationStatus.textContent = "Enter an address or landmark first.";
+      locationStatus.textContent = "Enter a Dhaka place or landmark first.";
       return;
     }
     addAddressButton.disabled = true;
+    searchResults?.replaceChildren();
     try {
-      await saveLocation({ query });
-      addressInput.value = "";
+      locationStatus.textContent = "Searching Dhaka places…";
+      const response = await fetch("/api/map/geocode?q=" + encodeURIComponent(query), {
+        headers: { "Accept": "application/json" },
+        credentials: "same-origin"
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Place search is unavailable.");
+      const places = payload.results || [];
+      if (!places.length) {
+        locationStatus.textContent = "No matching place was found inside the Dhaka service area. Try a more specific name.";
+        return;
+      }
+      places.forEach((place) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "place-suggestion";
+        option.setAttribute("role", "option");
+        option.textContent = place.label;
+        option.addEventListener("click", async () => {
+          option.disabled = true;
+          searchResults?.replaceChildren();
+          try {
+            await saveLocation({ lat: place.lat, lon: place.lon });
+            addressInput.value = "";
+          } catch (error) {
+            locationStatus.textContent = error.message;
+          } finally {
+            option.disabled = false;
+          }
+        });
+        searchResults?.append(option);
+      });
+      locationStatus.textContent = "Select the exact place you mean. The app will confirm its readable address before saving.";
     } catch (error) {
       locationStatus.textContent = error.message;
     } finally {

@@ -78,3 +78,14 @@ Preserve same-origin and destination-along-route matching. Keep local-first and 
 - [ ] Preserve existing data through additive migrations; never reset the user's local database during upgrade.
 
 Fare-share rule accepted: if the ride owner's share is 60%, the remaining 40% is split equally among the passengers. For example, two passengers pay 20% each. The app must state whether percentages represent shares of the total fare and calculate BDT amounts with deterministic rounding.
+
+
+## Implementation delivered in feature branch — pending CI/manual acceptance
+- [x] Add additive/idempotent profile and ride-offer migration.
+- [x] Add owner-only profile editing, private profile-photo upload and authenticated photo delivery.
+- [x] Add Bangladesh phone normalization without OTP verification.
+- [x] Add Dhaka service-area validation to geocoding, reverse geocoding, location saving, route preview and saved trip locations.
+- [x] Add vehicle modes, own-vehicle flag, free/paid BDT fare and fare-share calculation.
+- [x] Restrict Browse Trips to symmetric directed-route matches before vehicle/time/seat/account/block filters.
+- [ ] Replace the temporary Dhaka GIS bounding envelope with authoritative DNCC+DSCC polygons.
+- [ ] Pass CI and complete live Geoapify Bangla/English and two-account browser acceptance.

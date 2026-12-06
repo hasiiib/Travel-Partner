@@ -28,11 +28,11 @@ Then run this **single command** in Terminal (macOS/Linux) or Git Bash (Windows)
 
     git clone https://github.com/hasiiib/Travel-Partner.git && cd Travel-Partner && bash scripts/quickstart.sh
 
-The script asks for your Geoapify key without echoing it, creates a private local `.env` with fresh passwords/session secret, chooses free local ports, builds the containers and waits for the Flask+MySQL health check. It prints the exact local URL when ready. Leave the key blank only if you want to explore the app without live road routing; new route geometry and geometry-based matching require a configured key. The instructor does not need Python or MySQL installed separately; Docker is required.
+The script asks for your Geoapify key without echoing it, creates a private local `.env` on first run, preserves existing credentials and ports on later runs, builds the containers, waits for the Flask+MySQL health check and applies the additive Dhaka/profile migration without deleting the database volume. It prints the exact local URL when ready. Leave the key blank only if you want to explore the app without live road routing; new route geometry and geometry-based matching require a configured key. The instructor does not need Python or MySQL installed separately; Docker is required.
 
 The script never uploads your key. Never paste it into source code, a URL, screenshots or GitHub, and never commit `.env`; it is ignored by Git and excluded from the Docker build context. For an existing clone, run `bash scripts/quickstart.sh` from the repository directory.
 
-If ports 5000 or 3306 are already in use, change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED in .env. Trip creation now previews a Geoapify road route on Leaflet and, when the key is configured, saves its geometry for route-based matching. The browser never receives the server geocoding/routing key.
+If ports 5000 or 3306 are already in use, change APP_PORT_PUBLISHED and/or MYSQL_PORT_PUBLISHED in .env. Trip creation now previews a Geoapify road route on Leaflet and, when the key is configured, saves its geometry for route-based matching. The profile editor stores private optional details and serves profile photos only to the signed-in owner. Photos persist in the ignored local `instance/private_uploads` directory mounted into the web container; this folder is excluded from Git and Docker build context. Fare amounts are stored in paisa; the owner's percentage is applied first and the remainder is divided among accepted passengers. The browser never receives the server geocoding/routing key.
 
 ## Database initialization
 
@@ -44,7 +44,7 @@ On the first run, MySQL automatically executes the SQL files in database/init/:
 - 05_roles_and_grants.sql — least-privilege MySQL roles and GRANT/REVOKE demonstration.
 - 06_performance_indexes.sql — additional composite index for activity-log lookups.
 
-For an existing database created before route geometry was added, apply the required migration files once as a MySQL administrator: first `database/migrations/20261206_add_trip_route_geometry.sql`, then `database/migrations/20261207_add_geocoded_locations.sql`. Do not delete your database volume just to apply migrations. MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
+For an existing database created before route geometry was added, apply the required migration files once as a MySQL administrator: first `database/migrations/20261206_add_trip_route_geometry.sql`, then `database/migrations/20261207_add_geocoded_locations.sql`. The quickstart automatically applies the repeatable `database/migrations/20261208_dhaka_rides_and_profiles.sql` migration. Do not delete your database volume just to apply migrations. MySQL initialization scripts run only when its data directory is empty. After intentionally changing the initial schema/seed, rebuild the local volume with docker compose down -v followed by docker compose up --build. Warning: down -v permanently deletes the database volume and its data.
 
 ## Project concept
 

@@ -17,7 +17,7 @@
         <a href="{{ url_for('connection_requests.list_requests') }}">Requests</a>
         <a href="{{ url_for('blocks.list_blocks') }}">Blocked users</a>
         <a href="{{ url_for('preferences.edit_preferences') }}">Preferences</a>
-        <a href="{{ url_for('profile') }}">My profile</a>
+        <a href="{{ url_for('profile.profile') }}">My profile</a>
         <form action="{{ url_for('auth.logout') }}" method="post" class="nav-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="nav-button" type="submit">Sign out</button>

@@ -36,6 +36,13 @@ class CanonicalLocationIntegrationTests(unittest.TestCase):
         csrf = re.search(rb'name="csrf_token" value="([^"]+)"', trip_page.data).group(1).decode()
         headers = {"X-CSRFToken": csrf, "Content-Type": "application/json"}
 
+        outside_point = client.post("/api/map/locations", json={"lat": 23.7806, "lon": 90.60}, headers=headers)
+        self.assertEqual(outside_point.status_code, 400)
+        outside_route = client.post("/api/map/route", json={"waypoints": [
+            {"lat": 23.7806, "lon": 90.4250}, {"lat": 23.7806, "lon": 90.60}
+        ]}, headers=headers)
+        self.assertEqual(outside_route.status_code, 400)
+
         address = {
             "label": "Natun Bazar, Dhaka, Bangladesh",
             "lat": 23.7806,

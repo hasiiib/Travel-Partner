@@ -5,12 +5,44 @@
 <section class="auth-card">
   <p class="eyebrow">PLAN YOUR JOURNEY</p>
   <h1 class="auth-title">Create a trip</h1>
-  <p class="auth-intro">Choose a starting point, final destination and up to three ordered intermediate stops. Preview the actual road route before saving.</p>
-  {% if not locations %}
-    <p class="flash flash-warning">No locations are available. Seed the database before creating a trip.</p>
-  {% else %}
+  <p class="auth-intro">Set your pickup and drop-off pins first, then add optional stops and choose your ride details. Search Dhaka places in Bangla or English, or tap the map.</p>
+  {% if not locations %}<p class="form-hint">No saved Dhaka places yet. Search a place or select a point on the map to add your pickup and drop-off.</p>{% endif %}
   <form method="post" class="auth-form trip-form" id="trip-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <section class="location-tools" aria-labelledby="location-tools-title">
+      <p class="eyebrow">CUSTOM LOCATION</p>
+      <h2 id="location-tools-title">Search an address or pick it on the map</h2>
+      <label for="map-target">Add this place as</label>
+      <select id="map-target">
+        <option value="origin_location_id">Starting point</option>
+        <option value="stop_1">Intermediate stop 1</option>
+        <option value="stop_2">Intermediate stop 2</option>
+        <option value="stop_3">Intermediate stop 3</option>
+        <option value="destination_location_id">Final destination</option>
+      </select>
+      <label for="location-search-query">Place or landmark in Dhaka (Bangla or English)</label>
+      <div class="location-search-row">
+        <input id="location-search-query" type="search" maxlength="200" placeholder="e.g. Natun Bazar / নতুন বাজার, Dhaka">
+        <button id="add-address" class="secondary-link" type="button">Search places</button>
+      </div>
+      <div id="location-search-results" class="location-search-results" role="listbox" aria-label="Dhaka place suggestions"></div>
+      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Search in Bangla or English, select the correct suggestion, or click a point on the map below.</p>
+    </section>
+
+    <section class="route-preview" aria-labelledby="route-preview-title">
+      <div class="route-preview-heading">
+        <div>
+          <p class="eyebrow">ROAD ROUTE PREVIEW</p>
+          <h2 id="route-preview-title">Your planned journey</h2>
+        </div>
+        <span class="route-provider">Geoapify routing</span>
+      </div>
+      <div id="trip-map" class="trip-map" role="region" aria-label="Map showing the selected road route" data-tile-url="{{ map_tile_url }}" data-tile-attribution="{{ map_tile_attribution }}"></div>
+      <p id="route-status" class="form-hint" role="status" aria-live="polite">Choose a starting point and destination to preview the road route.</p>
+      <div id="route-summary" class="route-summary" hidden></div>
+      <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Routing by Geoapify.</p>
+    </section>
+
     <label for="origin_location_id">Starting point</label>
     <select id="origin_location_id" name="origin_location_id" class="route-location" required>
       <option value="">Choose starting point</option>
@@ -35,39 +67,23 @@
       {% endfor %}
     </select>
 
-    <section class="location-tools" aria-labelledby="location-tools-title">
-      <p class="eyebrow">CUSTOM LOCATION</p>
-      <h2 id="location-tools-title">Search an address or pick it on the map</h2>
-      <label for="map-target">Add this place as</label>
-      <select id="map-target">
-        <option value="origin_location_id">Starting point</option>
-        <option value="stop_1">Intermediate stop 1</option>
-        <option value="stop_2">Intermediate stop 2</option>
-        <option value="stop_3">Intermediate stop 3</option>
-        <option value="destination_location_id">Final destination</option>
-      </select>
-      <label for="location-search-query">Address or landmark in Bangladesh</label>
-      <div class="location-search-row">
-        <input id="location-search-query" type="search" maxlength="200" placeholder="e.g. Natun Bazar, Dhaka">
-        <button id="add-address" class="secondary-link" type="button">Add address</button>
-      </div>
-      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Or click a point on the map below, then confirm the place.</p>
-    </section>
-
-    <section class="route-preview" aria-labelledby="route-preview-title">
-      <div class="route-preview-heading">
-        <div>
-          <p class="eyebrow">ROAD ROUTE PREVIEW</p>
-          <h2 id="route-preview-title">Your planned journey</h2>
-        </div>
-        <span class="route-provider">Geoapify routing</span>
-      </div>
-      <div id="trip-map" class="trip-map" role="region" aria-label="Map showing the selected road route" data-tile-url="{{ map_tile_url }}" data-tile-attribution="{{ map_tile_attribution }}"></div>
-      <p id="route-status" class="form-hint" role="status" aria-live="polite">Choose a starting point and destination to preview the road route.</p>
-      <div id="route-summary" class="route-summary" hidden></div>
-      <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Routing by Geoapify.</p>
-    </section>
-
+    <label for="vehicle_mode">How are you travelling?</label>
+    <select id="vehicle_mode" name="vehicle_mode" required>
+      <option value="rickshaw">Rickshaw (passenger)</option>
+      <option value="auto_rickshaw">Auto-rickshaw</option>
+      <option value="car">Car</option>
+      <option value="bus">Bus (passenger)</option>
+      <option value="bike">Bike</option>
+    </select>
+    <label class="checkbox-label"><input type="checkbox" name="offering_own_vehicle" value="yes"> I am offering seats in my own vehicle</label>
+    <p class="form-hint">Rickshaw and bus are passenger modes and cannot be marked as your own vehicle.</p>
+    <label for="fare_type">Ride fare</label>
+    <select id="fare_type" name="fare_type"><option value="free">Free ride</option><option value="paid">Paid fare offer (BDT)</option></select>
+    <label for="fare_taka">Total fare (BDT, paid rides only)</label>
+    <input id="fare_taka" name="fare_taka" type="number" min="0" max="1000000" step="0.01" value="0">
+    <label for="owner_share_percent">Owner's share of total fare (%)</label>
+    <input id="owner_share_percent" name="owner_share_percent" type="number" min="0" max="100" step="0.01" value="60">
+    <p class="form-hint">Remaining fare is divided equally among passengers. Example: 60% owner share and two passengers means 20% each.</p>
     <label for="departure_at">Departure date and time</label>
     <input id="departure_at" name="departure_at" type="datetime-local" required value="{{ request.form.get('departure_at', '') }}">
     <label for="seats_available">Available seats</label>
@@ -77,7 +93,6 @@
     <p class="form-hint">Stops are saved in the order shown. A location cannot be repeated in one route. The map preview uses saved locations and any custom addresses or map points you add.</p>
     <button class="primary-link auth-submit" type="submit">Save trip and route</button>
   </form>
-  {% endif %}
 </section>
 {% endblock %}
 {% block scripts %}

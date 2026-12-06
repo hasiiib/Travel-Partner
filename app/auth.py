@@ -86,7 +86,7 @@ def load_user(user_id: str):
 @limiter.limit("3 per hour", methods=["POST"], error_message="Too many registration attempts. Please try again later.")
 def register():
     if current_user.is_authenticated:
-        return redirect(url_for("profile"))
+        return redirect(url_for("profile.profile"))
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip().lower()
@@ -114,7 +114,7 @@ def register():
                 session.clear()
                 login_user(user, remember=False, fresh=True)
                 flash("Your account has been created.", "success")
-                return redirect(url_for("profile"))
+                return redirect(url_for("profile.profile"))
     return render_template("auth/register.html")
 
 
@@ -122,7 +122,7 @@ def register():
 @limiter.limit("5 per minute", methods=["POST"], error_message="Too many sign-in attempts. Please wait before trying again.")
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("profile"))
+        return redirect(url_for("profile.profile"))
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
@@ -137,7 +137,7 @@ def login():
             if user.is_active and check_password_hash(password_hash, password):
                 session.clear()
                 login_user(user, remember=False, fresh=True)
-                return redirect(url_for("profile"))
+                return redirect(url_for("profile.profile"))
         flash("Email or password is incorrect.", "error")
     return render_template("auth/login.html")
 

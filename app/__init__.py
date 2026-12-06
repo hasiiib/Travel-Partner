@@ -13,6 +13,7 @@ from .connection_requests import requests_bp
 from .db import get_db, init_app as init_db_app
 from .extensions import limiter
 from .preferences import preferences_bp
+from .profile import profile_bp
 from .mapping_config import load_mapping_config
 from .mapping import mapping_bp
 from .trips import trips_bp
@@ -33,7 +34,7 @@ def create_app(test_config=None) -> Flask:
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.getenv("SESSION_COOKIE_SECURE", "0") == "1",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
-        MAX_CONTENT_LENGTH=1 * 1024 * 1024,
+        MAX_CONTENT_LENGTH=3 * 1024 * 1024,
         RATELIMIT_ENABLED=os.getenv("RATELIMIT_ENABLED", "1") == "1",
         RATELIMIT_STORAGE_URI=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
         RATELIMIT_HEADERS_ENABLED=True,
@@ -58,6 +59,7 @@ def create_app(test_config=None) -> Flask:
     app.register_blueprint(requests_bp)
     app.register_blueprint(blocks_bp)
     app.register_blueprint(preferences_bp)
+    app.register_blueprint(profile_bp)
     app.register_blueprint(mapping_bp)
 
     @app.after_request
@@ -84,11 +86,6 @@ def create_app(test_config=None) -> Flask:
     @app.get("/")
     def home():
         return render_template("index.html")
-
-    @app.get("/profile")
-    @login_required
-    def profile():
-        return render_template("profile.html")
 
     @app.get("/health")
     def health():
