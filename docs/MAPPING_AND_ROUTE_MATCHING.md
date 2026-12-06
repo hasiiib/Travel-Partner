@@ -1,6 +1,6 @@
 # Dhaka Mapping and Road-Route Matching Plan
 
-**Status:** Accepted architecture direction; implementation not started  
+**Status:** Architecture accepted; pure geometry helper merged; service/UI integration pending  
 **Updated:** 2026-12-06  
 **Initial coverage:** Dhaka, Bangladesh
 
@@ -99,6 +99,17 @@ Start with a configurable corridor threshold (initial test candidate: 250 metres
 
 Exact saved waypoint matches should remain a clear positive case. A destination near a road but on an inaccessible parallel road must not be accepted solely because its coordinate is close.
 
+### Implemented geometry foundation (not yet wired into trip search)
+
+The repository now contains app/route_matching.py and tests/test_route_matching.py. The pure-Python helper:
+- accepts ordered (latitude, longitude) points and a candidate destination;
+- projects the destination onto route segments using a local metre-based approximation suitable for Dhaka-scale geometry;
+- enforces a configurable corridor and directed progress, rejecting points behind the origin or beyond the final route endpoint;
+- checks both travelers' destinations against the other route and requires identical canonical origin IDs;
+- has unit coverage for positive, negative, endpoint, direction and invalid-input cases.
+
+This helper does not geocode addresses, snap destinations to the OSM road graph, call OSRM, store route geometry or alter the live trip-search query. Those integrations remain pending. The initial 250 m corridor is only a test default and must be tuned against real Dhaka road cases.
+
 ## 7. Initial travel mode
 
 Start with car/road routing for the Dhaka prototype. Keep the routing adapter profile-aware so bus, bicycle or walking can be added only after suitable OSM tags, profile behavior and product rules are tested. Do not label a car route as a bus route.
@@ -146,7 +157,8 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [ ] Add route geometry and routing metadata persistence.
 - [ ] Add provider adapters; keep provider-specific logic out of trip/matching views.
 - [ ] Implement route calculation, caching and validation.
-- [ ] Implement directed, symmetric destination-to-route corridor matching.
+- [x] Implement pure-Python directed polyline projection and symmetric same-origin overlap helper with unit tests.
+- [ ] Integrate the helper with OSRM route geometry and road-snapped destination coordinates; connect it to trip search and return a match explanation.
 - [ ] Add positive, negative, boundary, parallel-road, one-way and blocked-user tests.
 
 ### Phase M3 — User interface
