@@ -1,6 +1,6 @@
 # Dhaka Mapping and Road-Route Matching Plan
 
-**Status:** Geoapify backend adapter and authenticated JSON endpoints implemented; Leaflet UI, persistence and live Dhaka acceptance pending  
+**Status:** Geoapify backend adapter and authenticated JSON endpoints implemented; interactive Leaflet road-route preview added; persistence and live Dhaka acceptance pending  
 **Updated:** 2026-12-06  
 **Initial coverage:** Dhaka, Bangladesh
 
@@ -125,7 +125,11 @@ The backend now has an environment-configured Geoapify adapter (`app/mapping_ser
 - Routing currently supports `drive`, `walk` and `bicycle`; intermediate points use `pass_through` so route direction remains continuous.
 - The API adapter has unit tests for input validation and provider response handling. Real provider calls and Dhaka coverage have not yet been verified in this environment.
 
-These endpoints do not yet persist routes, attach geometry to trips, update trip matching or render a Leaflet map. A CSRF token is required for the authenticated POST route endpoint.
+The endpoints do not yet persist routes or attach geometry to trips, and they do not yet update trip matching. The authenticated POST route endpoint requires a CSRF token.
+
+### Implemented Leaflet trip route preview
+
+The trip creation page now renders a Leaflet map with OpenStreetMap tiles and attribution. When the user chooses saved origin, intermediate stops and destination, browser code calls the authenticated backend geocoder and routing endpoints, draws the ordered driving route and displays provider distance/time. The browser never receives the Geoapify server key. The map preview uses the existing saved `locations` records; it is not yet arbitrary address/map-point persistence. The route geometry is not yet stored with the trip or used by live matching. The public OSM tile service is suitable only for a small demo and must follow its usage policy.
 
 ### Implemented geometry foundation (not yet wired into trip search)
 

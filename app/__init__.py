@@ -13,8 +13,8 @@ from .connection_requests import requests_bp
 from .db import get_db, init_app as init_db_app
 from .extensions import limiter
 from .preferences import preferences_bp
-from .mapping import mapping_bp
 from .mapping_config import load_mapping_config
+from .mapping import mapping_bp
 from .trips import trips_bp
 
 csrf = CSRFProtect()
@@ -68,7 +68,11 @@ def create_app(test_config=None) -> Flask:
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; base-uri 'self'; form-action 'self'; "
-            "frame-ancestors 'none'; object-src 'none'",
+            "frame-ancestors 'none'; object-src 'none'; "
+            "script-src 'self' https://unpkg.com; "
+            "style-src 'self' https://unpkg.com 'unsafe-inline'; "
+            "img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; "
+            "connect-src 'self'",
         )
         return response
 

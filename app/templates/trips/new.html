@@ -1,17 +1,18 @@
 {% extends "auth/base.html" %}
 {% block title %}Create a trip · Travel Companion{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
 {% block content %}
 <section class="auth-card">
   <p class="eyebrow">PLAN YOUR JOURNEY</p>
   <h1 class="auth-title">Create a trip</h1>
-  <p class="auth-intro">Choose a starting point, final destination and up to three ordered intermediate stops.</p>
+  <p class="auth-intro">Choose a starting point, final destination and up to three ordered intermediate stops. Preview the actual road route before saving.</p>
   {% if not locations %}
     <p class="flash flash-warning">No locations are available. Seed the database before creating a trip.</p>
   {% else %}
-  <form method="post" class="auth-form trip-form">
+  <form method="post" class="auth-form trip-form" id="trip-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="origin_location_id">Starting point</label>
-    <select id="origin_location_id" name="origin_location_id" required>
+    <select id="origin_location_id" name="origin_location_id" class="route-location" required>
       <option value="">Choose starting point</option>
       {% for location in locations %}
         <option value="{{ location.location_id }}" {% if request.form.get('origin_location_id') == location.location_id|string %}selected{% endif %}>{{ location.city }}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}</option>
@@ -19,7 +20,7 @@
     </select>
     {% for stop_number in (1, 2, 3) %}
       <label for="stop_{{ stop_number }}">Intermediate stop {{ stop_number }} (optional)</label>
-      <select id="stop_{{ stop_number }}" name="stop_{{ stop_number }}">
+      <select id="stop_{{ stop_number }}" name="stop_{{ stop_number }}" class="route-location">
         <option value="">No stop</option>
         {% for location in locations %}
           <option value="{{ location.location_id }}" {% if request.form.get('stop_' ~ stop_number|string) == location.location_id|string %}selected{% endif %}>{{ location.city }}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}</option>
@@ -27,21 +28,40 @@
       </select>
     {% endfor %}
     <label for="destination_location_id">Final destination</label>
-    <select id="destination_location_id" name="destination_location_id" required>
+    <select id="destination_location_id" name="destination_location_id" class="route-location" required>
       <option value="">Choose final destination</option>
       {% for location in locations %}
         <option value="{{ location.location_id }}" {% if request.form.get('destination_location_id') == location.location_id|string %}selected{% endif %}>{{ location.city }}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}</option>
       {% endfor %}
     </select>
+
+    <section class="route-preview" aria-labelledby="route-preview-title">
+      <div class="route-preview-heading">
+        <div>
+          <p class="eyebrow">ROAD ROUTE PREVIEW</p>
+          <h2 id="route-preview-title">Your planned journey</h2>
+        </div>
+        <span class="route-provider">Geoapify routing</span>
+      </div>
+      <div id="trip-map" class="trip-map" role="region" aria-label="Map showing the selected road route"></div>
+      <p id="route-status" class="form-hint" role="status" aria-live="polite">Choose a starting point and destination to preview the road route.</p>
+      <div id="route-summary" class="route-summary" hidden></div>
+      <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Routing by Geoapify.</p>
+    </section>
+
     <label for="departure_at">Departure date and time</label>
     <input id="departure_at" name="departure_at" type="datetime-local" required value="{{ request.form.get('departure_at', '') }}">
     <label for="seats_available">Available seats</label>
     <input id="seats_available" name="seats_available" type="number" min="1" max="20" value="{{ request.form.get('seats_available', '1') }}" required>
     <label for="notes">Trip notes (optional)</label>
     <textarea id="notes" name="notes" rows="3" maxlength="500">{{ request.form.get('notes', '') }}</textarea>
-    <p class="form-hint">Stops are saved in the order shown. A location cannot be repeated in one route.</p>
+    <p class="form-hint">Stops are saved in the order shown. A location cannot be repeated in one route. The map preview is based on the selected saved locations.</p>
     <button class="primary-link auth-submit" type="submit">Save trip and route</button>
   </form>
   {% endif %}
 </section>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="{{ url_for('static', filename='route-planner.js') }}" defer></script>
 {% endblock %}
