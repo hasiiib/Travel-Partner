@@ -76,6 +76,8 @@ If a real provider route differs from the expected corridor, inspect the actual 
 
 ## 4. What to point out to the DBMS evaluator
 
+Use [the table-by-table 3NF proof](3NF_PROOF.md) to explain candidate keys, functional dependencies, 1NF/2NF/3NF and the JSON payload caveat.
+
 - **Relational model:** users, locations, trips, ordered trip stops, saved trip route geometry, preferences, connection requests, blocks and activity logs.
 - **Canonical place identity:** `locations.provider + provider_place_id` deduplicates searched/map-selected places; coordinates are stored internally.
 - **Ordered route:** `trip_stops.stop_order` preserves intermediate-stop order.
