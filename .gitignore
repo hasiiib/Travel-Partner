@@ -30,3 +30,9 @@ htmlcov/
 *.dump
 *.bak
 *.tmp
+
+# Local/offline OSM extracts and generated routing/tile artifacts
+data/osm/*
+!data/osm/.gitkeep
+data/tiles/*
+!data/tiles/.gitkeep
