@@ -57,6 +57,6 @@ Re-run `bash scripts/prepare_offline_mapping.sh` to rebuild from the latest Geof
 docker compose -f compose.yaml -f compose.offline.yaml down
 ```
 
-The `nominatim_data` volume persists the imported geocoder database. To force a clean re-import, intentionally remove that volume with `docker compose -f compose.yaml -f compose.offline.yaml down -v`; this deletes the local Nominatim database.
+The `nominatim_data` volume persists the imported geocoder database. To force a clean re-import, intentionally remove that volume with `docker compose -f compose.yaml -f compose.offline.yaml down -v`; this deletes both the local Nominatim database and the Travel Companion MySQL database volume.
 
 The app image bundles Leaflet locally, so the browser does not need a CDN at runtime. Once the PBF, OSRM graph, MBTiles and Docker images are prepared/pulled, the offline profile can run without Geoapify or public tile services. This offline profile is Dhaka-bounded. Places and routes outside the downloaded bounding box may not geocode or route. Check the map tiles and route coverage in the target area before relying on this mode.
