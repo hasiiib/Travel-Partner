@@ -42,6 +42,7 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
                     ("CI Trip Edit Dhaka", "CI Trip Edit Badda"),
                 )
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
+                get_db().commit()
             finally:
                 cursor.close()
 
