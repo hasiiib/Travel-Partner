@@ -19,14 +19,12 @@
     return node;
   }
 
-  function addEndpointMarker(pair, label, style) {
+  function addEndpointMarker(map, pair, label, style) {
     if (!Array.isArray(pair) || pair.length < 2) return;
     L.circleMarker([pair[1], pair[0]], style)
       .bindPopup(popupContent(label))
       .addTo(map);
   }
-
-  let map;
 
   function initialize(element) {
     try {
@@ -35,7 +33,7 @@
       const matchPoint = parse(element, "matchPoint");
       if (!ownRoute) throw new Error("No saved road route is available.");
 
-      map = L.map(element, { scrollWheelZoom: false });
+      const map = L.map(element, { scrollWheelZoom: false });
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -47,10 +45,10 @@
         style: { color: "#20bfa6", weight: 5, opacity: 0.9 }
       }).addTo(map);
       if (ownLayer.getBounds().isValid()) bounds.extend(ownLayer.getBounds());
-      addEndpointMarker(ownCoordinates[0], element.dataset.ownStartLabel || "Shared starting point", {
+      addEndpointMarker(map, ownCoordinates[0], element.dataset.ownStartLabel || "Shared starting point", {
         radius: 6, color: "#0f766e", fillColor: "#5eead4", fillOpacity: 1
       });
-      addEndpointMarker(ownCoordinates[ownCoordinates.length - 1], element.dataset.ownEndLabel || "Your destination", {
+      addEndpointMarker(map, ownCoordinates[ownCoordinates.length - 1], element.dataset.ownEndLabel || "Your destination", {
         radius: 6, color: "#0f766e", fillColor: "#20bfa6", fillOpacity: 1
       });
 
@@ -60,10 +58,10 @@
           style: { color: "#e39a35", weight: 5, opacity: 0.9, dashArray: "7 5" }
         }).addTo(map);
         if (candidateLayer.getBounds().isValid()) bounds.extend(candidateLayer.getBounds());
-        addEndpointMarker(candidateCoordinates[0], "Candidate shared starting point", {
+        addEndpointMarker(map, candidateCoordinates[0], "Candidate shared starting point", {
           radius: 5, color: "#92400e", fillColor: "#fcd34d", fillOpacity: 1
         });
-        addEndpointMarker(candidateCoordinates[candidateCoordinates.length - 1], element.dataset.candidateEndLabel || "Candidate destination", {
+        addEndpointMarker(map, candidateCoordinates[candidateCoordinates.length - 1], element.dataset.candidateEndLabel || "Candidate destination", {
           radius: 6, color: "#92400e", fillColor: "#f59e0b", fillOpacity: 1
         });
       }
