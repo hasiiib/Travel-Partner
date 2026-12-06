@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import unittest
@@ -79,12 +80,25 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
                 },
             )
             self.assertEqual(response.status_code, 302)
-            return int(response.headers["Location"].rsplit("/", 1)[-1])
+            trip_id = int(response.headers["Location"].rsplit("/", 1)[-1])
+            with app.app_context():
+                cursor = get_db().cursor()
+                try:
+                    geometry = {"type":"LineString","coordinates":[[90.4000,23.7800],[90.4300,23.7800]]}
+                    cursor.execute(
+                        "INSERT INTO trip_route_geometry (trip_id,provider,profile,geometry_json) VALUES (%s,'test','drive',%s)",
+                        (trip_id,json.dumps(geometry)),
+                    )
+                    get_db().commit()
+                finally:
+                    cursor.close()
+            return trip_id
 
         owner = login(owner_email)
         requester = login(requester_email)
         other = login(other_email)
 
+        requester_own_trip = create_trip(requester, "Requester active route", 2)
         editable_trip = create_trip(owner, "Before edit", 2)
         sent = requester.post(
             f"/requests/trips/{editable_trip}",
