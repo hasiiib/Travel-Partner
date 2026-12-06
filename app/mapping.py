@@ -66,7 +66,7 @@ def create_location():
                 """
                 INSERT INTO locations
                     (city, region, country, display_name, latitude, longitude, provider, provider_place_id)
-                VALUES (%s, NULL, %s, %s, %s, %s, 'geoapify', %s)
+                VALUES (%s, NULL, %s, %s, %s, %s, %s, %s)
                 ON DUPLICATE KEY UPDATE
                     location_id = LAST_INSERT_ID(location_id),
                     display_name = VALUES(display_name),
@@ -75,7 +75,7 @@ def create_location():
                     city = VALUES(city),
                     country = VALUES(country)
                 """,
-                (city, country, label[:255], latitude, longitude, place_id),
+                (city, country, label[:255], latitude, longitude, current_app.config.get('MAP_PROVIDER', 'geoapify'), place_id),
             )
             location_id = cursor.lastrowid
             connection.commit()
