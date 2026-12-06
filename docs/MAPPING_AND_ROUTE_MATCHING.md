@@ -199,9 +199,9 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [x] Add GeoJSON conversion, symmetric/bypassed-road tests and MySQL matching/block integration tests; Dhaka-specific parallel-road/one-way acceptance remains pending.
 
 ### Phase M3 — User interface
-- [x] Add Leaflet map and Geoapify road-route preview for saved locations.
+- [x] Add Leaflet map and Geoapify road-route preview for saved and custom locations.
 - [x] Add Bangladesh address search and map-point selection with canonical location persistence.
-- [ ] Support selecting and confirming a point on the map.
+- [x] Support selecting and confirming a point on the map.
 - [ ] Show road route, origin, destination and ordered waypoints.
 - [x] Explain which destination matches which route and show approximate route offset.
 - [ ] Show the road-snapped join/leave point on the map.
