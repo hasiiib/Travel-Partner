@@ -7,7 +7,7 @@ This proof is based on the current MySQL schema in `database/init/01_schema.sql`
 | Relation | Primary key | Additional candidate/alternate keys |
 |---|---|---|
 | `users` | `user_id` | `email` |
-| `locations` | `location_id` | `(city, region, country)`; `(provider, provider_place_id)` when both provider fields are non-NULL |
+| `locations` | `location_id` | `(city, region, country)` when `region` is non-NULL; `(provider, provider_place_id)` when both provider fields are non-NULL |
 | `trips` | `trip_id` | — |
 | `trip_stops` | `trip_stop_id` | `(trip_id, stop_order)`; `(trip_id, location_id)` |
 | `trip_route_geometry` | `trip_id` | — |
@@ -16,14 +16,14 @@ This proof is based on the current MySQL schema in `database/init/01_schema.sql`
 | `user_blocks` | `block_id` | `(blocker_user_id, blocked_user_id)` |
 | `activity_logs` | `log_id` | — |
 
-A nullable MySQL UNIQUE key permits multiple rows containing NULL, so the provider/place alternate key applies only to provider-backed rows where both values are present.
+A nullable MySQL UNIQUE key permits multiple rows containing NULL. Therefore the city/region/country alternate key applies only when `region` is non-NULL, and the provider/place alternate key applies only to provider-backed rows where both values are present.
 
 ## 2. Functional dependencies
 
 The declared keys imply these principal dependencies. Each listed key determines every non-key attribute in its relation.
 
 - **users:** `user_id → full_name, email, password_hash, account_status, created_at`; `email → user_id, full_name, password_hash, account_status, created_at`.
-- **locations:** `location_id → city, region, country, display_name, latitude, longitude, provider, provider_place_id, created_at`; `(city, region, country)` determines the remaining location attributes; a non-NULL `(provider, provider_place_id)` also identifies one canonical provider place.
+- **locations:** `location_id → city, region, country, display_name, latitude, longitude, provider, provider_place_id, created_at`; `(city, region, country)` with non-NULL `region` determines the remaining location attributes; a non-NULL `(provider, provider_place_id)` also identifies one canonical provider place.
 - **trips:** `trip_id → owner_user_id, origin_location_id, destination_location_id, departure_at, seats_available, trip_status, notes, created_at`.
 - **trip_stops:** `trip_stop_id → trip_id, location_id, stop_order, stop_type, estimated_arrival`; `(trip_id, stop_order)` and `(trip_id, location_id)` each identify one stop row.
 - **trip_route_geometry:** `trip_id → provider, profile, geometry_json, distance_m, duration_s, calculated_at`.
@@ -52,7 +52,7 @@ For relations with composite alternate keys:
 - In `trip_stops`, a trip alone has many stops and a location can appear in many trips; the stop's order/type/arrival are properties of the complete stop identity, not of only `trip_id` or only `location_id`.
 - In `connection_requests`, a trip can have many requesters and a requester can request many trips; status/message/timestamps belong to the complete `(trip_id, requester_user_id)` pair.
 - In `user_blocks`, the directed block is identified by the complete blocker/blocked pair.
-- In `locations`, city, region and country together identify a named place; no subset is assumed to uniquely identify a place.
+- In `locations`, city, region and country together identify a named place when region is supplied; no subset is assumed to uniquely identify a place.
 
 There are no declared partial dependencies of non-key attributes on a proper subset of these composite candidate keys.
 
