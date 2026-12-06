@@ -10,6 +10,7 @@
   const locationStatus = document.getElementById("location-add-status");
   const addressInput = document.getElementById("location-search-query");
   const addAddressButton = document.getElementById("add-address");
+  const searchResults = document.getElementById("location-search-results");
   const mapTarget = document.getElementById("map-target");
   const csrf = form.querySelector('input[name="csrf_token"]')?.value || "";
   const map = L.map(mapElement, { scrollWheelZoom: false, maxBoundsViscosity: 1 }).setView([23.7806, 90.4070], 12);
@@ -106,13 +107,45 @@
   addAddressButton?.addEventListener("click", async () => {
     const query = addressInput.value.trim();
     if (!query) {
-      locationStatus.textContent = "Enter an address or landmark first.";
+      locationStatus.textContent = "Enter a Dhaka place or landmark first.";
       return;
     }
     addAddressButton.disabled = true;
+    searchResults?.replaceChildren();
     try {
-      await saveLocation({ query });
-      addressInput.value = "";
+      locationStatus.textContent = "Searching Dhaka places…";
+      const response = await fetch("/api/map/geocode?q=" + encodeURIComponent(query), {
+        headers: { "Accept": "application/json" },
+        credentials: "same-origin"
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Place search is unavailable.");
+      const places = payload.results || [];
+      if (!places.length) {
+        locationStatus.textContent = "No matching place was found inside the Dhaka service area. Try a more specific name.";
+        return;
+      }
+      places.forEach((place) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "place-suggestion";
+        option.setAttribute("role", "option");
+        option.textContent = place.label;
+        option.addEventListener("click", async () => {
+          option.disabled = true;
+          searchResults?.replaceChildren();
+          try {
+            await saveLocation({ lat: place.lat, lon: place.lon });
+            addressInput.value = "";
+          } catch (error) {
+            locationStatus.textContent = error.message;
+          } finally {
+            option.disabled = false;
+          }
+        });
+        searchResults?.append(option);
+      });
+      locationStatus.textContent = "Select the exact place you mean. The app will confirm its readable address before saving.";
     } catch (error) {
       locationStatus.textContent = error.message;
     } finally {
