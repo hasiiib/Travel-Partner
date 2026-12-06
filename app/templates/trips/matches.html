@@ -1,5 +1,6 @@
 {% extends "auth/base.html" %}
 {% block title %}Route matches · Travel Companion{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
 {% block content %}
 <section class="page-heading">
   <div>
@@ -32,6 +33,19 @@
           <span>{{ match.route_offset_m }} m from route</span>
         </div>
         <p class="match-note">{{ match.match_explanation }}</p>
+        <div class="route-map match-route-map"
+             data-own-route="{{ own_route_geometry | tojson | forceescape }}"
+             data-candidate-route="{{ match.route_geometry_data | tojson | forceescape }}"
+             data-match-point="{{ match.match_point | tojson | forceescape }}"
+             data-own-start-label="{{ trip.origin_city }}"
+             data-own-end-label="{{ trip.destination_city }}"
+             data-candidate-end-label="{{ match.destination_city }}"
+             data-match-label="{{ match.matched_destination }}"></div>
+        <div class="map-legend" aria-label="Route map legend">
+          <span><i></i>Your trip</span>
+          <span><i class="candidate-line"></i>Candidate trip</span>
+          <span><i class="match-point"></i>Destination near route</span>
+        </div>
         <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=match.trip_id) }}">View candidate trip</a>
         <form method="post" action="{{ url_for('connection_requests.create_request', trip_id=match.trip_id) }}" class="request-form compact-request">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -49,4 +63,8 @@
     <a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Browse all open trips</a>
   </section>
 {% endif %}
+{% endblock %}
+{% block scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="{{ url_for('static', filename='route-viewer.js') }}" defer></script>
 {% endblock %}
