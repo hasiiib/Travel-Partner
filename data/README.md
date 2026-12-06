@@ -38,7 +38,7 @@ The application uses:
 
 Open the application on the same computer at `http://localhost:5000`. The local tile endpoint is exposed at `http://localhost:8080`; the application backend reaches Nominatim and OSRM through the private Compose network.
 
-Wait for the Nominatim import to finish before using address search. The app can start while Nominatim is importing, but geocoding requests will be unavailable until its API is ready.
+Wait for the Nominatim import to finish before using address search. The app can start while Nominatim is importing, but geocoding requests will be unavailable until its API is ready. After startup, run `bash scripts/check_offline_services.sh` to smoke-test Nominatim, OSRM and TileServer GL from the app's network.
 
 ## Resource starting points
 
