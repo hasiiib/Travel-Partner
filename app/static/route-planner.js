@@ -95,6 +95,13 @@
     refreshRoute();
   }
 
+  addressInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addAddressButton?.click();
+    }
+  });
+
   addAddressButton?.addEventListener("click", async () => {
     const query = addressInput.value.trim();
     if (!query) {
