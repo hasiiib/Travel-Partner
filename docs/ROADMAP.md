@@ -9,7 +9,8 @@
 - [x] Route validation, audit triggers and positive/negative integrity tests.
 - [x] 17 core queries, 3 views, roles/grants and composite indexes.
 - [x] EXPLAIN before/after scripts and consolidated SQL clean rebuild verified in CI.
-- [ ] Final 3NF/rubric alignment against the original assignment handout.
+- [x] Draft table-by-table functional dependencies and 3NF proof.
+- [ ] Final 3NF/rubric alignment against the original assignment handout; confirm whether the evaluator treats JSON payloads as atomic.
 
 ## Application
 
@@ -30,17 +31,17 @@
 **Accepted direction:** hybrid hosted-online and local-offline. Users search/select readable addresses; coordinates remain internal. Provider selection is configurable and must not be hard-coded.
 
 - [x] Documented target architecture: Leaflet, provider adapters, optional hosted geocoding/routing/tiles, and local offline OSM + Nominatim + OSRM + Planetiler/TileServer GL.
-- [x] Documented Geoapify as a hosted prototype candidate with free-tier quota/attribution caveats; not yet approved as the production provider.
+- [x] Reviewed published Geoapify pricing/attribution/API docs and selected it as the hosted demo provider; live Dhaka quality and launch-time quota/terms checks remain pending.
 - [x] Documented symmetric matching: with the same origin, either destination can qualify when it lies along the other traveler's directed road route.
-- [x] Added and cross-platform tested a pure-Python directed polyline projection helper with symmetric same-origin checks; it is a geometry foundation, not yet connected to trip search or routing providers.
-- [ ] Prototype Geoapify Dhaka geocoding, route geometry and map tiles; verify coverage, current free quota, credit cost, attribution, privacy and rate limits.
-- [ ] Compare an alternative hosted provider and select the online default only after tests.
-- [ ] Confirm Dhaka offline extract boundary/buffer and developer machine Docker memory/disk budget.
+- [x] Connected the cross-platform tested directed polyline projection helper to persisted trip geometry and symmetric live trip search.
+- [x] Integrate Geoapify address search, road routing, route persistence and Leaflet maps; live Dhaka coverage and current quota/terms recheck remain pending.
+- [x] Select Geoapify as the hosted demo default behind a replaceable adapter; no silent provider fallback.
+- [ ] Run the bounded Dhaka extract/import and measure Docker memory/disk on target hardware.
 - [x] Add a bounded Dhaka-area OSM extract script with ODbL attribution, data timestamp and checksum.
 - [x] Implement local Nominatim, OSRM and TileServer GL adapters/services; target-hardware resource measurement remains pending.
 - [x] Add backward-compatible trip-route geometry and geocoded-location migrations for existing databases; canonical place IDs and coordinates are stored.
 - [x] Implement Geoapify geocoding/routing adapter and ordered route calculation; caching remains pending and the local Nominatim/OSRM adapter is implemented.
-- [x] Integrate persisted hosted GeoJSON with symmetric destination-on-route matching in live trip search; return match direction and route offset.
+- [x] Integrate persisted hosted/local GeoJSON with symmetric destination-on-route matching in live trip search; return match direction and route offset.
 - [ ] Test Natun Bazar → Badda against Natun Bazar → Rampura, including a route that bypasses Badda.
 - [ ] Add Dhaka road edge-case tests: river crossings, parallel roads, one-way roads, route direction and corridor threshold.
 - [ ] Complete manual map/matching acceptance before expanding beyond Dhaka.
@@ -49,10 +50,12 @@ See [MAPPING_AND_ROUTE_MATCHING.md](MAPPING_AND_ROUTE_MATCHING.md) for architect
 
 ## Submission
 
-- [ ] Final 3NF/data dictionary and exact rubric checklist.
+- [x] Draft 3NF proof and functional-dependency summary; data dictionary exists.
+- [ ] Cross-check exact rubric/assignment handout and JSON atomicity requirement.
 - [ ] Final EXPLAIN interpretation and PDF report.
-- [ ] Screenshots, demo flow and viva notes.
-- [ ] Codespaces/physical Docker verification and final privacy/dependency review.
+- [x] Prepare repeatable demo flow, 3NF proof draft and 13-slide presentation deck.
+- [ ] Capture final screenshots and complete report/viva notes.
+- [ ] Run physical Docker/browser acceptance on target hardware and complete final privacy/dependency review.
 
 ## Scope rules
 

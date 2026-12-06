@@ -34,14 +34,16 @@
 - [x] Users choose readable saved locations; map geocoding and route coordinates stay internal.
 - [x] Allow Bangladesh address search and map-point selection with canonical location persistence.
 - [x] Hybrid direction documented: optional hosted APIs behind adapters plus local offline OSM/Nominatim/OSRM/Planetiler/TileServer GL.
-- [x] Geoapify identified as the first hosted prototype candidate; current free quota, Dhaka coverage, attribution, privacy and terms still require verification.
+- [x] Geoapify selected as the hosted demo provider after published pricing, API documentation and attribution review; live Dhaka coverage and launch-time quota/terms recheck remain pending.
 - [x] Matching is symmetric: with the same origin, either destination may be a point along the other traveler's directed road route. Natun Bazar → Badda can match Natun Bazar → Rampura only if that selected road route passes through/near Badda.
 - [x] Added a pure-Python Dhaka-scale directed polyline projection helper and symmetric same-origin overlap function, with unit tests for corridor, route direction, endpoints and invalid geometry. Merged after Windows/macOS/Ubuntu and MySQL CI passed.
-- [ ] Verify Dhaka offline extract boundary, Docker resource budget and local service feasibility.
-- [ ] Test hosted geocoding/routing/tile coverage and select provider only after quota/terms/quality checks.
-- [x] Add Leaflet map and Geoapify route preview to trip creation; browser does not receive the server API key.
+- [x] Implement a bounded Dhaka data-preparation pipeline and local Nominatim/OSRM/TileServer GL profile.
+- [ ] Run the offline data import and measure resource usage on the target 8 GB/24 GB machines.
+- [x] Review published Geoapify pricing, attribution and API documentation; select Geoapify for the hosted demo.
+- [ ] Run live Dhaka geocoding/routing/tile coverage acceptance and recheck current quota/terms before any public launch.
+- [x] Add configurable local Leaflet map and Geoapify/local route preview to trip creation; browser does not receive the Geoapify server key.
 - [x] Show saved route geometry on trip details and compare both road routes plus destination point on match cards.
-- [x] Persist Geoapify road geometry/provider/profile/distance/duration for new trips and use the geometry matcher in live trip search.
+- [x] Persist selected-provider road geometry/profile/distance/duration for new trips and use the geometry matcher in live trip search.
 - [x] Add Bangladesh address search and confirmed Leaflet map-point selection; persist reusable canonical place IDs and coordinates.
 
 Geoapify online and local Nominatim/OSRM geocoding/routing endpoints and a configurable Leaflet map preview are integrated. New trips persist provider-returned GeoJSON geometry and routing metadata when the selected provider is configured and available. Live search checks both destinations against the other directed route while preserving the same-origin, departure, seat, account and block filters. Older trips without saved geometry are not eligible for geometry matching. The trip form supports both seeded locations and newly searched/map-selected canonical places. The first release restricts geocoding and map picks to Bangladesh. The offline Nominatim/OSRM/Planetiler/TileServer GL profile and preparation scripts are implemented; data import, target-hardware validation and real Dhaka road acceptance remain pending.
@@ -50,6 +52,7 @@ Geoapify online and local Nominatim/OSRM geocoding/routing endpoints and a confi
 
 - [x] Draft a table-by-table 3NF proof and functional-dependency summary.
 - [ ] Cross-check the exact original DBMS assignment handout and finalize the 3NF/JSON atomicity position.
-- [ ] Interpret actual EXPLAIN output and prepare report, screenshots, demo and viva notes.
-- [ ] Verify Codespaces and physical Docker runs on available host platforms.
-- [ ] Final privacy and dependency review; repository history metadata review remains separate from new commits.
+- [ ] Interpret actual EXPLAIN output and prepare final report/screenshots.
+- [x] Prepare a repeatable live demo guide, 3NF proof draft and 13-slide presentation deck.
+- [ ] Run the app manually in Docker on the target Mac/Ubuntu machine and complete browser acceptance.
+- [ ] Complete the final privacy/dependency and authorization review; repository history metadata review remains separate from new commits.
