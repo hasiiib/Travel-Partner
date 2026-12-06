@@ -132,4 +132,6 @@ def profile_photo():
     path=Path(current_app.instance_path)/"private_uploads"/"profile_photos"/filename
     if not path.is_file(): abort(404)
     mime={".jpg":"image/jpeg",".png":"image/png",".webp":"image/webp"}.get(path.suffix,"application/octet-stream")
-    return send_file(path,mimetype=mime)
+    response = send_file(path,mimetype=mime)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
