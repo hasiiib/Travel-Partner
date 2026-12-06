@@ -46,9 +46,9 @@
         <option value="stop_3">Intermediate stop 3</option>
         <option value="destination_location_id">Final destination</option>
       </select>
-      <label for="location-search-query">Address or landmark in Bangladesh</label>
+      <label for="location-search-query">Place or landmark in Dhaka (Bangla or English)</label>
       <div class="location-search-row">
-        <input id="location-search-query" type="search" maxlength="200" placeholder="e.g. Natun Bazar, Dhaka">
+        <input id="location-search-query" type="search" maxlength="200" placeholder="e.g. Natun Bazar / নতুন বাজার, Dhaka">
         <button id="add-address" class="secondary-link" type="button">Add address</button>
       </div>
       <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Or click a point on the map below, then confirm the place.</p>
@@ -68,6 +68,23 @@
       <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Routing by Geoapify.</p>
     </section>
 
+    <label for="vehicle_mode">How are you travelling?</label>
+    <select id="vehicle_mode" name="vehicle_mode" required>
+      <option value="rickshaw">Rickshaw (passenger)</option>
+      <option value="auto_rickshaw">Auto-rickshaw</option>
+      <option value="car">Car</option>
+      <option value="bus">Bus (passenger)</option>
+      <option value="bike">Bike</option>
+    </select>
+    <label class="checkbox-label"><input type="checkbox" name="offering_own_vehicle" value="yes"> I am offering seats in my own vehicle</label>
+    <p class="form-hint">Rickshaw and bus are passenger modes and cannot be marked as your own vehicle.</p>
+    <label for="fare_type">Ride fare</label>
+    <select id="fare_type" name="fare_type"><option value="free">Free ride</option><option value="paid">Paid fare offer (BDT)</option></select>
+    <label for="fare_taka">Total fare (BDT, paid rides only)</label>
+    <input id="fare_taka" name="fare_taka" type="number" min="0.01" max="1000000" step="0.01" value="0">
+    <label for="owner_share_percent">Owner's share of total fare (%)</label>
+    <input id="owner_share_percent" name="owner_share_percent" type="number" min="0" max="100" step="0.01" value="60">
+    <p class="form-hint">Remaining fare is divided equally among passengers. Example: 60% owner share and two passengers means 20% each.</p>
     <label for="departure_at">Departure date and time</label>
     <input id="departure_at" name="departure_at" type="datetime-local" required value="{{ request.form.get('departure_at', '') }}">
     <label for="seats_available">Available seats</label>
