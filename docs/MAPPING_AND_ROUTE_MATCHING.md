@@ -190,10 +190,10 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [ ] Document reproducible data-build commands and licences.
 
 ### Phase M2 — Database and backend
-- [ ] Design migration for canonical locations and coordinates.
+- [x] Add a one-to-one trip route-geometry table and a migration for existing databases; arbitrary address-place normalization remains pending.
 - [x] Add route geometry and routing metadata persistence, plus a migration for existing databases.
 - [x] Add Geoapify geocoding/routing adapter and authenticated JSON endpoints; keep provider-specific logic out of trip/matching views.
-- [ ] Implement route calculation, caching and validation.
+- [x] Implement ordered Geoapify route calculation, geometry validation and persistence; route caching remains pending.
 - [x] Implement pure-Python directed polyline projection and symmetric same-origin overlap helper with unit tests.
 - [ ] Integrate the helper with hosted/local route geometry and road-snapped destination coordinates; connect it to trip search and return a match explanation.
 - [x] Add GeoJSON conversion, symmetric/bypassed-road tests and MySQL matching/block integration tests; Dhaka-specific parallel-road/one-way acceptance remains pending.
@@ -203,7 +203,8 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [ ] Add arbitrary address search and map-point selection with canonical location persistence.
 - [ ] Support selecting and confirming a point on the map.
 - [ ] Show road route, origin, destination and ordered waypoints.
-- [ ] Show exact join/leave point and a clear match explanation.
+- [x] Explain which destination matches which route and show approximate route offset.
+- [ ] Show the road-snapped join/leave point on the map.
 - [ ] Show a clear message when online services are unavailable and offline data has not been installed.
 
 ### Phase M4 — Dhaka acceptance and later expansion
