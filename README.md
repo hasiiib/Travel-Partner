@@ -60,7 +60,7 @@ We will support two configurable modes:
 
 Hosted API keys and service URLs will be configuration, never hard-coded or committed. Online and offline modes must be explicit; the app must not silently send address searches to an external provider. The Python matching algorithm remains our own and works with route geometry from either mode.
 
-See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. Geoapify geocoding/routing and the Leaflet route preview support saved and custom canonical places. Route geometry is stored for new trips when the key is configured, and the matching query checks both directions against directed road geometry. Address search and confirmed map-point selection now create reusable canonical location records; offline Dhaka services and real-world Dhaka acceptance remain in progress.
+See docs/MAPPING_AND_ROUTE_MATCHING.md for provider evaluation, quotas, privacy, licensing, offline data preparation and route matching. Geoapify geocoding/routing and the Leaflet route preview support saved and custom canonical places. Route geometry is stored for new trips when the key is configured, shown on trip details and compared on match cards. The matching query checks both directions against directed road geometry. Address search and confirmed map-point selection now create reusable canonical location records; offline Dhaka services and real-world Dhaka acceptance remain in progress.
 
 ## Security and privacy
 
