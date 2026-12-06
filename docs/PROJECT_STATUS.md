@@ -38,7 +38,9 @@
 - [x] Added a pure-Python Dhaka-scale directed polyline projection helper and symmetric same-origin overlap function, with unit tests for corridor, route direction, endpoints and invalid geometry. Merged after Windows/macOS/Ubuntu and MySQL CI passed.
 - [ ] Verify Dhaka offline extract boundary, Docker resource budget and local service feasibility.
 - [ ] Test hosted geocoding/routing/tile coverage and select provider only after quota/terms/quality checks.
-- [ ] Integrate the geometry helper with hosted/local route geometry, road-snapped destinations, MySQL persistence, map UI and trip search.
+- [x] Add Leaflet map and Geoapify route preview to trip creation; browser does not receive the server API key.
+- [ ] Integrate the geometry helper with persisted hosted/local route geometry, road-snapped destinations and live trip search.
+- [ ] Support arbitrary address/map-point selection and persist canonical places; current preview uses the existing saved location list.
 
 No geocoder, router or map tile service is currently integrated. The current trip-search query still uses stored ordered route-stop records. The new pure geometry helper is merged but is not yet used by live trips.
 
