@@ -31,6 +31,14 @@ class RouteGeometryAdapterTests(unittest.TestCase):
         self.assertEqual(overlaps[0].destination_owner, "B")
         self.assertEqual(overlaps[0].route_owner, "A")
 
+    def test_my_destination_can_lie_on_the_candidate_route(self):
+        route_a = {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8]]}
+        route_b = {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8], [90.6, 23.9]]}
+        overlaps = match_route_geometries(7, route_a, 7, route_b, corridor_m=50)
+        self.assertEqual(len(overlaps), 1)
+        self.assertEqual(overlaps[0].destination_owner, "A")
+        self.assertEqual(overlaps[0].route_owner, "B")
+
     def test_destination_on_a_bypassed_road_does_not_match(self):
         route_a = {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8], [90.6, 23.9]]}
         route_b = {"type": "LineString", "coordinates": [[90.4, 23.7], [90.45, 23.65]]}
