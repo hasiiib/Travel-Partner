@@ -17,6 +17,7 @@ services:
       GEOAPIFY_GEOCODING_BASE_URL: ${GEOAPIFY_GEOCODING_BASE_URL:-https://api.geoapify.com/v1/geocode}
       GEOAPIFY_ROUTING_BASE_URL: ${GEOAPIFY_ROUTING_BASE_URL:-https://api.geoapify.com/v1/routing}
       GEOAPIFY_LANGUAGE: ${GEOAPIFY_LANGUAGE:-en}
+      ROUTE_MATCH_CORRIDOR_M: ${ROUTE_MATCH_CORRIDOR_M:-250}
       DB_HOST: db
       DB_PORT: 3306
       DB_NAME: travel_companion
