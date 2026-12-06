@@ -150,7 +150,6 @@ def route_geojson(waypoints, mode="drive"):
         raise ValueError("Choose drive, walk or bicycle routing.")
     if not isinstance(waypoints, list) or not 2 <= len(waypoints) <= 5:
         raise ValueError("A route must contain between 2 and 5 ordered points.")
-
     normalized = []
     for point in waypoints:
         if not isinstance(point, dict):
@@ -166,33 +165,46 @@ def route_geojson(waypoints, mode="drive"):
             raise ValueError("Route coordinates must be finite numbers.")
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             raise ValueError("Route coordinates are outside valid bounds.")
-        normalized.append(f"{lat:.7f},{lon:.7f}")
+        normalized.append((lat, lon))
 
-    payload = _request_json(
-        current_app.config["GEOAPIFY_ROUTING_BASE_URL"],
-        {
-            "waypoints": "|".join(normalized),
-            "mode": mode,
-            "intermediate_waypoint_mode": "pass_through",
-            "format": "geojson",
-            "apiKey": _api_key(),
-        },
-    )
-    features = payload.get("features")
-    if not isinstance(features, list) or not features:
-        raise MappingProviderError("No road route was found for these points.")
-    feature = features[0]
-    geometry = feature.get("geometry") if isinstance(feature, dict) else None
-    if not isinstance(geometry, dict) or geometry.get("type") not in {"LineString", "MultiLineString"}:
-        raise MappingProviderError("The mapping provider returned invalid route geometry.")
-    properties = feature.get("properties", {})
+    provider = current_app.config.get("MAP_PROVIDER", "geoapify")
+    if provider == "geoapify":
+        payload = _request_json(current_app.config["GEOAPIFY_ROUTING_BASE_URL"], {
+            "waypoints": "|".join(f"{lat:.7f},{lon:.7f}" for lat, lon in normalized),
+            "mode": mode, "intermediate_waypoint_mode": "pass_through",
+            "format": "geojson", "apiKey": _api_key(),
+        })
+        features = payload.get("features") if isinstance(payload, dict) else None
+        if not isinstance(features, list) or not features:
+            raise MappingProviderError("No road route was found for these points.")
+        feature = features[0]
+        geometry = feature.get("geometry") if isinstance(feature, dict) else None
+        if not isinstance(geometry, dict) or geometry.get("type") not in {"LineString", "MultiLineString"}:
+            raise MappingProviderError("The mapping provider returned invalid route geometry.")
+        properties = feature.get("properties", {})
+        distance, duration = properties.get("distance"), properties.get("time")
+    elif provider == "local":
+        if mode != "drive":
+            raise ValueError("The local OSRM adapter currently supports driving routes only.")
+        path = ";".join(f"{lon:.7f},{lat:.7f}" for lat, lon in normalized)
+        payload = _request_json(
+            current_app.config["LOCAL_ROUTING_BASE_URL"] + f"/route/v1/driving/{path}",
+            {"overview": "full", "geometries": "geojson", "steps": "false", "alternatives": "false"},
+        )
+        routes = payload.get("routes") if isinstance(payload, dict) else None
+        if not isinstance(routes, list) or not routes:
+            raise MappingProviderError("The local routing service found no road route.")
+        route = routes[0]
+        geometry = route.get("geometry")
+        if not isinstance(geometry, dict) or geometry.get("type") not in {"LineString", "MultiLineString"}:
+            raise MappingProviderError("The local routing service returned invalid route geometry.")
+        distance, duration = route.get("distance"), route.get("duration")
+    else:
+        raise MappingProviderError("The selected mapping provider is not supported.")
+
+    feature = {"type": "Feature", "geometry": geometry, "properties": {}}
     return {
         "type": "FeatureCollection",
         "features": [feature],
-        "summary": {
-            "distance_m": properties.get("distance"),
-            "duration_s": properties.get("time"),
-            "provider": "geoapify",
-            "mode": mode,
-        },
+        "summary": {"distance_m": distance, "duration_s": duration, "provider": provider, "mode": mode},
     }
