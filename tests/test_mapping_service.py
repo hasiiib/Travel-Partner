@@ -163,5 +163,10 @@ class GeoapifyServiceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 route_geojson([{"lat": 23.7, "lon": 90.4}, {"lat": 23.8, "lon": 90.5}], "walk")
 
+    def test_route_rejects_points_outside_bangladesh(self):
+        with self.app.app_context():
+            with self.assertRaises(ValueError):
+                route_geojson([{"lat": 51.5, "lon": -0.12}, {"lat": 23.7, "lon": 90.4}])
+
 if __name__ == "__main__":
     unittest.main()
