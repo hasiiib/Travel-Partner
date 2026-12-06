@@ -171,6 +171,20 @@ jobs:
         run: |
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.match.owner@example.test', 'ci.match.candidate@example.test'))"
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.match.owner@example.test', 'ci.match.candidate@example.test')"
+      - name: Run canonical location selection integration tests
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_NAME: travel_companion
+          DB_USER: travel_app
+          DB_PASSWORD: ci_app_password
+          RUN_MYSQL_INTEGRATION: "1"
+        run: python -m unittest discover -s tests -p test_location_selection_integration.py -v
+      - name: Clean up canonical location integration data
+        if: always()
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.locations WHERE provider='geoapify' AND provider_place_id IN ('ci-natun-bazar-place', 'ci-badda-map-point')"
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.location.owner@example.test'"
       - name: Run connection request integration tests
         env:
           DB_HOST: 127.0.0.1
