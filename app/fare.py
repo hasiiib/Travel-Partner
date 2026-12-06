@@ -14,6 +14,6 @@ def calculate_fare_shares(total_fare_paisa: int, owner_share_percent, passenger_
         raise ValueError("Owner share must be between 0 and 100%.")
     owner = int((Decimal(total_fare_paisa) * percent / 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
     each, remainder = divmod(total_fare_paisa - owner, passenger_count)
-    passengers = [each + (1 if i < remainder else 0) for i in range(passenger_count)]
+    passengers = [each + (1 if i >= passenger_count - remainder else 0) for i in range(passenger_count)]
     assert owner + sum(passengers) == total_fare_paisa
     return {"owner_paisa": owner, "passenger_paisa": passengers}
