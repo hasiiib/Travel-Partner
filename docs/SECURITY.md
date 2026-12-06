@@ -27,7 +27,9 @@
 - Docker Compose explicitly passes mapping configuration into the web container. The mapping provider is selected with `MAP_PROVIDER` (`geoapify` or reserved `local` mode); unsupported values fail application configuration rather than silently switching providers.
 - Keep the server-side geocoding/routing key secret. If a browser-visible tile key is later required, create a separate restricted key and expose only that restricted key. Do not reuse a server key in browser JavaScript.
 - Any key pasted into chat, committed, or exposed in a URL should be considered compromised and rotated in the Geoapify dashboard. Do not put keys in query-string examples, logs, screenshots or issue reports.
-- Mapping requests are not integrated yet; this change prepares secure configuration only and does not claim live geocoding/routing is working.
+- Geoapify geocoding, reverse geocoding and routing are called only by authenticated backend endpoints. Browser code never receives the server API key.
+- Address and map-point save endpoints require CSRF, are rate-limited, accept Bangladesh coordinates only and store only place labels/coordinates/provider IDs needed for planned trips.
+- Do not send account names, email addresses, phone numbers or chat content to mapping providers. Only the address query or selected coordinates are transmitted.
 
 ## Remaining security work
 
