@@ -230,7 +230,7 @@ def create_trip():
             raise InvalidOperation
         fare_paisa=int(fare_decimal*100)
         owner_share=Decimal(owner_share_raw) if owner_share_raw else None
-        if owner_share is not None and owner_share.as_tuple().exponent < -2:
+        if owner_share is not None and (not owner_share.is_finite() or owner_share.as_tuple().exponent < -2):
             raise InvalidOperation
     except (InvalidOperation,ValueError):
         flash("Enter a valid BDT fare and owner share.","error")
@@ -555,9 +555,11 @@ def trip_matches(trip_id):
     try:
         cursor.execute(
             """
-            SELECT t.trip_id, t.origin_location_id, t.destination_location_id,
+            SELECT t.trip_id, t.origin_location_id, t.destination_location_id, t.vehicle_mode,
                    t.departure_at, COALESCE(origin.display_name, origin.city) AS origin_city,
                    COALESCE(destination.display_name, destination.city) AS destination_city,
+                   origin.latitude AS origin_lat,origin.longitude AS origin_lon,
+                   destination.latitude AS destination_lat,destination.longitude AS destination_lon,
                    route.geometry_json AS route_geometry
             FROM trips AS t
             JOIN locations AS origin ON origin.location_id = t.origin_location_id
@@ -575,15 +577,19 @@ def trip_matches(trip_id):
             abort(404)
 
         candidates = []
-        if my_trip["route_geometry"]:
+        if (my_trip["route_geometry"]
+            and is_dhaka_point(my_trip["origin_lat"], my_trip["origin_lon"])
+            and is_dhaka_point(my_trip["destination_lat"], my_trip["destination_lon"])):
             cursor.execute(
                 """
                 SELECT candidate.trip_id,
                        candidate.owner_user_id,
                        candidate_owner.full_name AS candidate_name,
                        candidate.origin_location_id,
-                       candidate.destination_location_id,
+                       candidate.destination_location_id,candidate.vehicle_mode,
                        COALESCE(matched_location.display_name, matched_location.city) AS destination_city,
+                       candidate_origin.latitude AS origin_lat,candidate_origin.longitude AS origin_lon,
+                       matched_location.latitude AS destination_lat,matched_location.longitude AS destination_lon,
                        candidate.departure_at,
                        candidate.seats_available,
                        candidate_route.geometry_json AS route_geometry
@@ -593,9 +599,12 @@ def trip_matches(trip_id):
                  AND candidate_owner.account_status = 'active'
                 JOIN locations AS matched_location
                   ON matched_location.location_id = candidate.destination_location_id
+                JOIN locations AS candidate_origin
+                  ON candidate_origin.location_id = candidate.origin_location_id
                 JOIN trip_route_geometry AS candidate_route
                   ON candidate_route.trip_id = candidate.trip_id
                 WHERE candidate.origin_location_id = %s
+                  AND candidate.vehicle_mode = %s
                   AND candidate.trip_status = 'open'
                   AND candidate.seats_available > 0
                   AND candidate.owner_user_id <> %s
@@ -611,6 +620,7 @@ def trip_matches(trip_id):
                 """,
                 (
                     my_trip["origin_location_id"],
+                    my_trip["vehicle_mode"],
                     current_user.user_id,
                     my_trip["departure_at"],
                     current_user.user_id,
@@ -632,6 +642,9 @@ def trip_matches(trip_id):
 
         if my_geometry:
             for candidate in candidates:
+                if (not is_dhaka_point(candidate["origin_lat"], candidate["origin_lon"])
+                    or not is_dhaka_point(candidate["destination_lat"], candidate["destination_lon"])):
+                    continue
                 try:
                     candidate_geometry = _decode_route_geometry(candidate["route_geometry"])
                     overlaps = match_route_geometries(
