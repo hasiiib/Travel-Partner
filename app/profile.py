@@ -49,6 +49,10 @@ def _profile_row():
 @login_required
 def profile():
     if request.method == "POST":
+        full_name = " ".join(request.form.get("full_name", current_user.full_name).split())
+        if not 2 <= len(full_name) <= 100:
+            flash("Full name must be between 2 and 100 characters.", "error")
+            return render_template("profile.html", profile=_profile_row()), 400
         limits = {"present_address":255,"permanent_address":255,"institution":160,"department":120,
                   "student_id":80,"occupation":120,"emergency_contact_name":100,
                   "emergency_contact_relationship":60,"bio":500}
@@ -78,7 +82,7 @@ def profile():
                 photo.stream.seek(0, os.SEEK_END); size = photo.stream.tell(); photo.stream.seek(0)
                 if size > 2*1024*1024: raise ValueError("Profile photo must be 2 MB or smaller.")
                 directory = Path(current_app.instance_path) / "private_uploads" / "profile_photos"
-                directory.mkdir(parents=True, exist_ok=True)
+                directory.mkdir(parents=True, exist_ok=True, mode=0o700)
                 photo_path = uuid.uuid4().hex + ext
                 photo.save(directory / photo_path)
         except (ValueError, OverflowError) as exc:
@@ -87,6 +91,7 @@ def profile():
 
         connection=get_db(); cursor=connection.cursor()
         try:
+            cursor.execute("UPDATE users SET full_name=%s WHERE user_id=%s", (full_name, current_user.user_id))
             cursor.execute("""
               INSERT INTO user_profiles
                 (user_id,phone,date_of_birth,gender,present_address,permanent_address,institution,department,
@@ -114,6 +119,7 @@ def profile():
             return render_template("profile.html",profile=_profile_row()),503
         finally:
             cursor.close()
+        current_user.full_name = full_name
         flash("Your private profile details were saved.","success")
         return redirect(url_for("profile.profile"))
     return render_template("profile.html",profile=_profile_row())
