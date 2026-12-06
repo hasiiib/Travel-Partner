@@ -31,7 +31,8 @@
 ## Mapping decision and status
 
 - [x] Dhaka is the initial geographic scope.
-- [x] Users work with addresses/place names and map selection; coordinates are stored and used internally, not manually entered.
+- [x] Users choose readable saved locations; map geocoding and route coordinates stay internal.
+- [ ] Allow arbitrary address search and map-point selection with canonical location persistence.
 - [x] Hybrid direction documented: optional hosted APIs behind adapters plus local offline OSM/Nominatim/OSRM/Planetiler/TileServer GL.
 - [x] Geoapify identified as the first hosted prototype candidate; current free quota, Dhaka coverage, attribution, privacy and terms still require verification.
 - [x] Matching is symmetric: with the same origin, either destination may be a point along the other traveler's directed road route. Natun Bazar → Badda can match Natun Bazar → Rampura only if that selected road route passes through/near Badda.
@@ -41,7 +42,6 @@
 - [x] Add Leaflet map and Geoapify route preview to trip creation; browser does not receive the server API key.
 - [x] Persist Geoapify road geometry/provider/profile/distance/duration for new trips and use the geometry matcher in live trip search.
 - [ ] Add arbitrary address/map-point selection and canonical location persistence; current trip form uses the saved location list.
-- [ ] Support arbitrary address/map-point selection and persist canonical places; current preview uses the existing saved location list.
 
 Geoapify geocoding/routing endpoints and a Leaflet/OpenStreetMap map preview are integrated. New trips persist provider-returned GeoJSON geometry and routing metadata when the API key is configured. Live search checks both destinations against the other directed route while preserving the same-origin, departure, seat, account and block filters. Older trips without saved geometry are not eligible for geometry matching. The trip form still uses the seeded saved-location list; arbitrary address/map-point persistence and real Dhaka acceptance remain pending.
 
