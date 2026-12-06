@@ -52,7 +52,7 @@ for key, value in values.items():
     match = re.search(pattern, content)
     if match:
         existing = match.group(1)
-        if existing:
+        if existing and key != "GEOAPIFY_API_KEY":
             value = existing
         content = re.sub(pattern, lambda _: f"{key}={value}", content)
     else:
