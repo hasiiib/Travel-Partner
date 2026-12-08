@@ -1,6 +1,4 @@
 """Per-user travel history and all-participant trip completion."""
-from datetime import datetime
-
 import mysql.connector
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -17,6 +15,7 @@ def trip_history():
     try:
         cursor.execute("""
             SELECT h.trip_id,p.participant_role,p.confirmed_at,t.trip_status,t.departure_at,
+                   (t.departure_at <= CURRENT_TIMESTAMP) AS departure_reached,
                    t.vehicle_mode,t.fare_type,t.fare_total_paisa,
                    COALESCE(o.display_name,o.city) AS origin_city,
                    COALESCE(d.display_name,d.city) AS destination_city,
@@ -36,7 +35,7 @@ def trip_history():
         trips = cursor.fetchall()
     finally:
         cursor.close()
-    return render_template("history.html", trips=trips, now=datetime.now())
+    return render_template("history.html", trips=trips)
 
 
 @history_bp.post("/<int:trip_id>/confirm")
@@ -47,7 +46,7 @@ def confirm_trip(trip_id):
     try:
         connection.rollback()
         connection.start_transaction()
-        cursor.execute("SELECT trip_status,departure_at FROM trips WHERE trip_id=%s FOR UPDATE", (trip_id,))
+        cursor.execute("SELECT trip_status,departure_at,(departure_at <= CURRENT_TIMESTAMP) AS departure_reached FROM trips WHERE trip_id=%s FOR UPDATE", (trip_id,))
         trip = cursor.fetchone()
         if not trip:
             connection.rollback()
@@ -57,7 +56,7 @@ def confirm_trip(trip_id):
             (trip_id, current_user.user_id),
         )
         participant = cursor.fetchone()
-        if not participant or trip["trip_status"] in ("cancelled", "completed") or trip["departure_at"] > datetime.now():
+        if not participant or trip["trip_status"] in ("cancelled", "completed") or not trip["departure_reached"]:
             connection.rollback()
             abort(404)
         cursor.execute(
