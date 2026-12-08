@@ -2,100 +2,78 @@
 {% block title %}Create a trip · Travel Companion{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
 {% block content %}
-<section class="auth-card">
+<section class="auth-card trip-create-card">
   <p class="eyebrow">PLAN YOUR JOURNEY</p>
   <h1 class="auth-title">Create a trip</h1>
-  <p class="auth-intro">Set your pickup and drop-off pins first, then add optional stops and choose your ride details. Search Dhaka places in Bangla or English, or tap the map.</p>
-  {% if not locations %}<p class="form-hint">No saved Dhaka places yet. Search a place or select a point on the map to add your pickup and drop-off.</p>{% endif %}
+  <p class="auth-intro">Choose where you start and where you are going. Add stops only if you need them.</p>
   <form method="post" class="auth-form trip-form" id="trip-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <section class="location-tools" aria-labelledby="location-tools-title">
-      <p class="eyebrow">CUSTOM LOCATION</p>
-      <h2 id="location-tools-title">Search an address or pick it on the map</h2>
-      <label for="map-target">Add this place as</label>
+    <section class="journey-fields" aria-label="Journey locations">
+      <div class="journey-point">
+        <div class="journey-point-marker origin-marker">A</div>
+        <div class="journey-point-content">
+          <label for="origin-query">Starting point</label>
+          <input id="origin-query" class="location-query" type="search" autocomplete="off" placeholder="Search a place in Dhaka" data-target="origin_location_id">
+          <div class="location-search-results" role="listbox"></div>
+          <select id="origin_location_id" name="origin_location_id" class="route-location visually-hidden" required aria-label="Selected starting point"><option value="">Choose starting point</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
+          <p class="selected-location">No starting point selected</p>
+        </div>
+      </div>
+      <div id="stoppages" class="stoppages"></div>
+      <button type="button" id="add-stoppage" class="add-stoppage">＋ Add stoppage</button>
+      <div class="journey-point">
+        <div class="journey-point-marker destination-marker">B</div>
+        <div class="journey-point-content">
+          <label for="destination-query">Destination</label>
+          <input id="destination-query" class="location-query" type="search" autocomplete="off" placeholder="Where do you want to go?" data-target="destination_location_id">
+          <div class="location-search-results" role="listbox"></div>
+          <select id="destination_location_id" name="destination_location_id" class="route-location visually-hidden" required aria-label="Selected destination"><option value="">Choose destination</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
+          <p class="selected-location">No destination selected</p>
+        </div>
+      </div>
+      <template id="stoppage-template">
+        <div class="journey-point stoppage-point">
+          <div class="journey-point-marker stop-marker">+</div>
+          <div class="journey-point-content">
+            <div class="stoppage-heading"><label>Stoppage</label><button type="button" class="remove-stoppage">Remove</button></div>
+            <input class="location-query" type="search" autocomplete="off" placeholder="Search an optional stoppage" data-target="">
+            <div class="location-search-results" role="listbox"></div>
+            <select class="route-location visually-hidden" name="stop_ids" aria-label="Selected stoppage"><option value="">Choose stoppage</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
+            <p class="selected-location">No stoppage selected</p>
+          </div>
+        </div>
+      </template>
+    </section>
+    <section class="location-tools">
+      <p class="eyebrow">MAP SELECTION</p>
+      <label for="map-target">Choose which location to set on the map</label>
       <select id="map-target">
         <option value="origin_location_id">Starting point</option>
-        <option value="stop_1">Intermediate stop 1</option>
-        <option value="stop_2">Intermediate stop 2</option>
-        <option value="stop_3">Intermediate stop 3</option>
-        <option value="destination_location_id">Final destination</option>
+        <option value="destination_location_id">Destination</option>
       </select>
-      <label for="location-search-query">Place or landmark in Dhaka (Bangla or English)</label>
-      <div class="location-search-row">
-        <input id="location-search-query" type="search" maxlength="200" placeholder="e.g. Natun Bazar / নতুন বাজার, Dhaka">
-        <button id="add-address" class="secondary-link" type="button">Search places</button>
-      </div>
-      <div id="location-search-results" class="location-search-results" role="listbox" aria-label="Dhaka place suggestions"></div>
-      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Search in Bangla or English, select the correct suggestion, or click a point on the map below.</p>
+      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Type to see suggestions, or choose a point directly on the map.</p>
     </section>
-
     <section class="route-preview" aria-labelledby="route-preview-title">
-      <div class="route-preview-heading">
-        <div>
-          <p class="eyebrow">ROAD ROUTE PREVIEW</p>
-          <h2 id="route-preview-title">Your planned journey</h2>
-        </div>
-        <span class="route-provider">Geoapify routing</span>
-      </div>
+      <div class="route-preview-heading"><div><p class="eyebrow">ROAD ROUTE PREVIEW</p><h2 id="route-preview-title">Your planned journey</h2></div><span class="route-provider">Geoapify routing</span></div>
       <div id="trip-map" class="trip-map" role="region" aria-label="Map showing the selected road route" data-tile-url="{{ map_tile_url }}" data-tile-attribution="{{ map_tile_attribution }}"></div>
       <p id="route-status" class="form-hint" role="status" aria-live="polite">Choose a starting point and destination to preview the road route.</p>
       <div id="route-summary" class="route-summary" hidden></div>
       <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Routing by Geoapify.</p>
     </section>
-
-    <label for="origin_location_id">Starting point</label>
-    <select id="origin_location_id" name="origin_location_id" class="route-location" required>
-      <option value="">Choose starting point</option>
-      {% for location in locations %}
-        <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('origin_location_id') == location.location_id|string %}selected{% endif %}>{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
-      {% endfor %}
-    </select>
-    {% for stop_number in (1, 2, 3) %}
-      <label for="stop_{{ stop_number }}">Intermediate stop {{ stop_number }} (optional)</label>
-      <select id="stop_{{ stop_number }}" name="stop_{{ stop_number }}" class="route-location">
-        <option value="">No stop</option>
-        {% for location in locations %}
-          <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('stop_' ~ stop_number|string) == location.location_id|string %}selected{% endif %}>{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
-        {% endfor %}
-      </select>
-    {% endfor %}
-    <label for="destination_location_id">Final destination</label>
-    <select id="destination_location_id" name="destination_location_id" class="route-location" required>
-      <option value="">Choose final destination</option>
-      {% for location in locations %}
-        <option value="{{ location.location_id }}" data-lat="{{ location.latitude if location.latitude is not none else '' }}" data-lon="{{ location.longitude if location.longitude is not none else '' }}" {% if request.form.get('destination_location_id') == location.location_id|string %}selected{% endif %}>{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
-      {% endfor %}
-    </select>
-
     <label for="vehicle_mode">How are you travelling?</label>
-    <select id="vehicle_mode" name="vehicle_mode" required>
-      <option value="rickshaw">Rickshaw (passenger)</option>
-      <option value="auto_rickshaw">Auto-rickshaw</option>
-      <option value="car">Car</option>
-      <option value="bus">Bus (passenger)</option>
-      <option value="bike">Bike</option>
-    </select>
+    <select id="vehicle_mode" name="vehicle_mode" required><option value="rickshaw">Rickshaw (passenger)</option><option value="auto_rickshaw">Auto-rickshaw</option><option value="car">Car</option><option value="bus">Bus (passenger)</option><option value="bike">Bike</option></select>
     <label class="checkbox-label"><input type="checkbox" name="offering_own_vehicle" value="yes"> I am offering seats in my own vehicle</label>
     <p class="form-hint">Rickshaw and bus are passenger modes and cannot be marked as your own vehicle.</p>
-    <label for="fare_type">Ride fare</label>
-    <select id="fare_type" name="fare_type"><option value="free">Free ride</option><option value="paid">Paid fare offer (BDT)</option></select>
-    <label for="fare_taka">Total fare (BDT, paid rides only)</label>
-    <input id="fare_taka" name="fare_taka" type="number" min="0" max="1000000" step="0.01" value="0">
-    <label for="owner_share_percent">Owner's share of total fare (%)</label>
-    <input id="owner_share_percent" name="owner_share_percent" type="number" min="0" max="100" step="0.01" value="60">
-    <p class="form-hint">Remaining fare is divided equally among passengers. Example: 60% owner share and two passengers means 20% each.</p>
-    <label for="departure_at">Departure date and time</label>
-    <input id="departure_at" name="departure_at" type="datetime-local" required value="{{ request.form.get('departure_at', '') }}">
-    <label for="seats_available">Available seats</label>
-    <input id="seats_available" name="seats_available" type="number" min="1" max="20" value="{{ request.form.get('seats_available', '1') }}" required>
-    <label for="notes">Trip notes (optional)</label>
-    <textarea id="notes" name="notes" rows="3" maxlength="500">{{ request.form.get('notes', '') }}</textarea>
-    <p class="form-hint">Stops are saved in the order shown. A location cannot be repeated in one route. The map preview uses saved locations and any custom addresses or map points you add.</p>
+    <label for="fare_type">Ride fare</label><select id="fare_type" name="fare_type"><option value="free">Free ride</option><option value="paid">Paid fare offer (BDT)</option></select>
+    <label for="fare_taka">Total fare (BDT, paid rides only)</label><input id="fare_taka" name="fare_taka" type="number" min="0" max="1000000" step="0.01" value="0">
+    <label for="owner_share_percent">Owner's share of total fare (%)</label><input id="owner_share_percent" name="owner_share_percent" type="number" min="0" max="100" step="0.01" value="60">
+    <p class="form-hint">Remaining fare is divided equally among passengers.</p>
+    <label for="departure_at">Departure date and time</label><input id="departure_at" name="departure_at" type="datetime-local" required value="{{ request.form.get('departure_at', '') }}">
+    <label for="seats_available">Available seats</label><input id="seats_available" name="seats_available" type="number" min="1" max="20" value="{{ request.form.get('seats_available', '1') }}" required>
+    <label for="notes">Trip notes (optional)</label><textarea id="notes" name="notes" rows="3" maxlength="500">{{ request.form.get('notes', '') }}</textarea>
+    <p class="form-hint">Stoppages are optional and will be saved in the order you add them.</p>
     <button class="primary-link auth-submit" type="submit">Save trip and route</button>
   </form>
 </section>
 {% endblock %}
-{% block scripts %}
-<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
-<script src="{{ url_for('static', filename='route-planner.js') }}" defer></script>
-{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script><script src="{{ url_for('static', filename='route-planner.js') }}" defer></script>{% endblock %}
