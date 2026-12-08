@@ -34,6 +34,7 @@ jobs:
           node --check app/static/route-planner.js
           node --check app/static/route-viewer.js
           node --check app/static/history.js
+          node --check app/static/saved-locations.js
       - name: Run application tests
         run: python -m unittest discover -s tests -v
       - name: Compile Python files
@@ -146,6 +147,11 @@ jobs:
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261209_trip_history_account_lifecycle.sql
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261209_trip_history_account_lifecycle.sql
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name IN ('trip_participants','user_trip_history')")" -eq 2
+      - name: Apply saved locations migration twice and verify idempotence
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261210_saved_locations.sql
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261210_saved_locations.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name='saved_locations'")" -eq 1
       - name: Verify Flask MySQL connectivity with restricted app role
         env:
           DB_HOST: 127.0.0.1
