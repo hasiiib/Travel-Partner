@@ -1,80 +1,23 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Travel Companion — Local Project</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Travel Companion</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/">Travel<span>Companion</span></a>
-    <nav class="nav-links" aria-label="Account navigation">
-      {% if current_user.is_authenticated %}
-        <a href="{{ url_for("profile.profile") }}">My profile</a>
-        <a href="{{ url_for("trips.list_trips") }}">Trips</a>
-        <form action="{{ url_for("auth.logout") }}" method="post" class="nav-form">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="nav-button" type="submit">Sign out</button>
-        </form>
-      {% else %}
-        <a href="{{ url_for("auth.login") }}">Sign in</a>
-        <a class="nav-cta" href="{{ url_for("auth.register") }}">Create account</a>
-      {% endif %}
-    </nav>
-  </header>
-
-  <main class="shell">
-    <section class="hero">
-      <p class="eyebrow">ROUTE-AWARE TRAVEL MATCHING</p>
-      <h1>Find a companion<br><span>along your journey.</span></h1>
-      <p class="intro">A local-first travel companion project. Share a starting point, follow a route, and discover travelers whose destination is along the way.</p>
-      <div class="hero-actions">
-        <a class="primary-link" href="{{ url_for("auth.register") }}">Get started</a>
-        <span class="local-note">Secure accounts · Route-aware matching</span>
-      </div>
-    </section>
-
-    <section class="route-panel" aria-label="Matching concept example">
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">HOW MATCHING WORKS</p>
-          <h2>One route. Different destinations.</h2>
-        </div>
-        <span class="route-tag">SAMPLE ROUTE</span>
-      </div>
-      <div class="route-line">
-        <div class="stop"><span class="dot origin"></span><strong>Dhaka</strong><small>Same starting point</small></div>
-        <div class="track"><span></span></div>
-        <div class="stop matched"><span class="dot"></span><strong>Chattogram</strong><small>Companion destination</small></div>
-        <div class="track"><span></span></div>
-        <div class="stop"><span class="dot end"></span><strong>Cox's Bazar</strong><small>Trip destination</small></div>
-      </div>
-      <p class="match-note">A traveler going to Chattogram can match with someone traveling from Dhaka to Cox's Bazar because Chattogram is a stored stop along that route.</p>
-    </section>
-
-    <section class="status-grid" id="project-status">
-      <article class="status-card">
-        <span class="card-number">01</span>
-        <h3>Local web app</h3>
-        <p>Runs on your computer. No cloud hosting or external database required.</p>
-      </article>
-      <article class="status-card">
-        <span class="card-number">02</span>
-        <h3>MySQL database</h3>
-        <p>Normalized relational schema, constraints, queries, views, indexes and triggers.</p>
-      </article>
-      <article class="status-card">
-        <span class="card-number">03</span>
-        <h3>Route matching</h3>
-        <p>Find compatible trips using locally stored route stops and clear match reasons.</p>
-      </article>
-    </section>
-
-    <footer class="footer">
-      <span>Travel Companion · DBMS Mini Project</span>
-      <span>Development scaffold · Features are being built incrementally</span>
-    </footer>
-  </main>
-</body>
-</html>
+<header class="topbar"><a class="brand" href="/">Travel<span>Companion</span></a><nav class="nav-links" aria-label="Account navigation">
+{% if current_user.is_authenticated %}<a href="{{ url_for('trips.list_trips') }}">Browse trips</a><a href="{{ url_for('connection_requests.list_requests') }}">Requests</a><a href="{{ url_for('profile.profile') }}">My profile</a><form action="{{ url_for('auth.logout') }}" method="post" class="nav-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-button" type="submit">Sign out</button></form>
+{% else %}<a href="{{ url_for('auth.login') }}">Sign in</a><a class="nav-cta" href="{{ url_for('auth.register') }}">Create account</a>{% endif %}</nav></header>
+<main class="shell dashboard-shell">
+{% if current_user.is_authenticated %}
+<section class="dashboard-welcome"><div><p class="eyebrow">YOUR TRAVEL SPACE</p><h1 class="dashboard-title">Welcome back, {{ current_user.full_name.split(' ')[0] }}.</h1><p class="intro">Plan a ride, find a route-compatible travel companion, and keep your trips organised.</p></div><a class="primary-link" href="{{ url_for('trips.create_trip') }}">＋ Create a trip</a></section>
+<section class="dashboard-grid" aria-label="Travel actions">
+<a class="dashboard-action action-primary" href="{{ url_for('trips.create_trip') }}"><span class="action-icon">＋</span><strong>Create a trip</strong><small>Share your route and available seats</small></a>
+<a class="dashboard-action" href="{{ url_for('trips.list_trips') }}"><span class="action-icon">⌕</span><strong>Browse trips</strong><small>Find travelers along your route</small></a>
+<a class="dashboard-action" href="{{ url_for('connection_requests.list_requests') }}"><span class="action-icon">↔</span><strong>Requests</strong><small>Manage your ride connections</small></a>
+<a class="dashboard-action" href="{{ url_for('profile.profile') }}"><span class="action-icon">◎</span><strong>My profile</strong><small>Keep your details up to date</small></a>
+<a class="dashboard-action" href="{{ url_for('preferences.edit_preferences') }}"><span class="action-icon">⚙</span><strong>Travel preferences</strong><small>Set your travel style and preferences</small></a>
+<a class="dashboard-action" href="{{ url_for('blocks.list_blocks') }}"><span class="action-icon">⊘</span><strong>Blocked users</strong><small>Manage your privacy controls</small></a>
+</section>
+<section class="dashboard-lower"><div class="dashboard-panel"><p class="eyebrow">HOW IT WORKS</p><h2>Same start. Routes that connect.</h2><p>Travelers share the same starting point. You can match when another traveler's destination lies along your actual road route—not just because two places look close on a map.</p></div><div class="dashboard-panel dashboard-note"><p class="eyebrow">DHaka FIRST</p><h2>Made for Dhaka trips</h2><p>Search places in Bangla or English, select your pickup and destination, and add optional stoppages only when needed.</p></div></section>
+{% else %}
+<section class="hero"><p class="eyebrow">ROUTE-AWARE TRAVEL MATCHING</p><h1>Find a companion<br><span>along your journey.</span></h1><p class="intro">Share a starting point, follow a road route, and discover travelers whose destination is along the way.</p><div class="hero-actions"><a class="primary-link" href="{{ url_for('auth.register') }}">Get started</a><a class="secondary-link" href="{{ url_for('auth.login') }}">I already have an account</a></div></section>
+<section class="route-panel"><p class="eyebrow">HOW MATCHING WORKS</p><h2>One starting point. Different destinations.</h2><div class="route-line"><div class="stop"><span class="dot origin"></span><strong>Natun Bazar</strong><small>Shared starting point</small></div><div class="track"><span></span></div><div class="stop matched"><span class="dot"></span><strong>Badda</strong><small>Along the road route</small></div><div class="track"><span></span></div><div class="stop"><span class="dot end"></span><strong>Rampura</strong><small>Another destination</small></div></div><p class="match-note">A match is possible only when the selected road route actually passes near the other traveler's destination.</p></section>
+{% endif %}
+<footer class="footer"><span>Travel Companion · DBMS Mini Project</span><span>Local-first · Dhaka-focused · Route-aware</span></footer></main></body></html>
