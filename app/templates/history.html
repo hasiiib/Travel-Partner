@@ -17,6 +17,7 @@
     <p class="trip-owner">{% if trip.participant_role == 'owner' %}You organised this trip{% else %}Organised by {{ trip.owner_name }}{% endif %}</p><p class="form-hint">Participants: {{ trip.participant_names or '—' }}</p>
     <div class="trip-meta"><span>{{ trip.vehicle_mode|replace('_',' ')|title }}</span><span>{{ trip.participant_count }} participant(s)</span><span>{{ trip.confirmed_count }}/{{ trip.participant_count }} confirmed</span></div>
     {% if trip.trip_status == 'completed' %}<p class="confirm-state">All participants confirmed</p>
+    {% elif trip.trip_status == 'cancelled' %}<p class="form-hint">This trip was cancelled.</p>
     {% elif trip.confirmed_at %}<p class="confirm-state">You confirmed this trip</p>
     {% elif trip.trip_status not in ('completed','cancelled') and trip.departure_at <= now %}
       <form method="post" action="{{ url_for('history.confirm_trip',trip_id=trip.trip_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary-link auth-submit" type="submit">Confirm completed trip</button></form>
