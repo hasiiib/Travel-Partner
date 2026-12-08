@@ -77,7 +77,7 @@ jobs:
       - name: Install MySQL client
         run: |
           sudo apt-get update
-          sudo apt-get install -y mysql-client
+          sudo apt-get install -y mariadb-client
       - name: Test geocoded-location migration against a legacy schema
         run: |
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DROP DATABASE IF EXISTS travel_companion; CREATE DATABASE travel_companion; CREATE ROLE IF NOT EXISTS 'travel_app_role'; CREATE TABLE travel_companion.locations (location_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, city VARCHAR(100) NOT NULL, region VARCHAR(100) NULL, country VARCHAR(100) NOT NULL DEFAULT 'Bangladesh', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (location_id), CONSTRAINT uq_locations_city_region_country UNIQUE (city,region,country)) ENGINE=InnoDB"
