@@ -63,14 +63,7 @@ class SavedLocationsIntegrationTests(unittest.TestCase):
         removed=owner.post(f"/api/saved-locations/{custom.json['saved_location_id']}/delete",json={},headers=headers)
         self.assertEqual(removed.status_code,200)
         self.assertEqual(len(owner.get("/api/saved-locations").json["saved_locations"]),1)
-        with app.app_context():
-            cursor=get_db().cursor()
-            try:
-                cursor.execute("DELETE FROM saved_locations WHERE user_id IN (%s,%s)",tuple(ids))
-                cursor.execute("DELETE FROM users WHERE user_id IN (%s,%s)",tuple(ids))
-                get_db().commit()
-            finally:
-                cursor.close()
+        # CI removes the temporary users with its administrative MySQL connection.
 
 
 if __name__=="__main__":
