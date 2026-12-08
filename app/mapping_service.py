@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 from flask import current_app
 
 from .dhaka_scope import is_dhaka_point
+from .mapping_cache import ttl_cache
 
 
 class MappingProviderError(Exception):
@@ -85,6 +86,7 @@ def _normalize_nominatim_result(item):
         "country": country,
     }
 
+@ttl_cache(seconds=24 * 60 * 60)
 def geocode_address(text, limit=5):
     query = " ".join((text or "").split())
     if not query or len(query) > 200:
@@ -115,6 +117,7 @@ def geocode_address(text, limit=5):
                 results.append(normalized)
     return results
 
+@ttl_cache(seconds=7 * 24 * 60 * 60)
 def reverse_geocode(latitude, longitude):
     if isinstance(latitude, bool) or isinstance(longitude, bool):
         raise ValueError("Map coordinates must be valid numbers.")
@@ -152,6 +155,7 @@ def reverse_geocode(latitude, longitude):
     raise MappingProviderError("No Dhaka address was found at that map point.")
 
 
+@ttl_cache(seconds=6 * 60 * 60)
 def route_geojson(waypoints, mode="drive"):
     if mode not in {"drive", "walk", "bicycle"}:
         raise ValueError("Choose drive, walk or bicycle routing.")

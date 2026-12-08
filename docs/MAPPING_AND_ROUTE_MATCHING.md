@@ -127,6 +127,17 @@ The backend now has environment-configured Geoapify and local Nominatim/OSRM ada
 
 The authenticated POST route endpoint requires a CSRF token. When the selected provider is configured, trip creation uses stored coordinates for custom canonical places and geocodes legacy saved locations as needed, calculates the ordered driving route before opening the database transaction, and atomically saves its GeoJSON geometry and provider/profile/distance/duration metadata in `trip_route_geometry` with the trip.
 
+### Mapping API credit protection
+
+Successful provider responses are cached in a bounded, process-local TTL cache (`app/mapping_cache.py`):
+- Forward geocoding: 24 hours per normalized query and provider configuration.
+- Reverse geocoding: 7 days per coordinate input.
+- Identical ordered route requests: 6 hours.
+- Cache entries are bounded (2,048 maximum), expired entries are replaced, and returned values are copied so callers cannot mutate cached data.
+- Provider errors and failed lookups are never cached. Existing per-user endpoint rate limits remain in place.
+
+This reduces repeated Geoapify credit consumption for identical lookups/routes, including requests from different users handled by the same Flask process. The cache is process-local: it resets on restart and is not shared across multiple workers or replicas. A shared Redis cache is the next step before scaling to multiple app workers. Provider caching terms must be checked before public launch; reduce TTLs or disable caching if required by the active provider terms.
+
 ### Implemented Leaflet trip route preview
 
 The trip creation page renders a Leaflet map with a configurable tile source and attribution. Leaflet assets are bundled locally in the Docker image; online mode uses OpenStreetMap tiles and offline mode uses local TileServer GL tiles. Users can choose saved places, search Bangladesh addresses, or click and confirm a map point. Custom places are forward/reverse geocoded on the backend and stored once by provider place ID with readable label and internal coordinates. The browser never receives the Geoapify server key. The map preview draws the ordered driving route and displays provider distance/time. The public OSM tile service is suitable only for a small demo and must follow its usage policy.
