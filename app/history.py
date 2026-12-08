@@ -21,8 +21,9 @@ def trip_history():
                    COALESCE(o.display_name,o.city) AS origin_city,
                    COALESCE(d.display_name,d.city) AS destination_city,
                    owner.full_name AS owner_name,
-                   (SELECT COUNT(*) FROM trip_participants allp WHERE allp.trip_id=t.trip_id) AS participant_count,
-                   (SELECT COUNT(*) FROM trip_participants donep WHERE donep.trip_id=t.trip_id AND donep.confirmed_at IS NOT NULL) AS confirmed_count
+                   (SELECT COUNT(*) FROM trip_participants allp WHERE allp.trip_id=t.trip_id AND allp.participant_status='active') AS participant_count,
+                   (SELECT COUNT(*) FROM trip_participants donep WHERE donep.trip_id=t.trip_id AND donep.participant_status='active' AND donep.confirmed_at IS NOT NULL) AS confirmed_count,
+                   (SELECT GROUP_CONCAT(pu.full_name ORDER BY pu.full_name SEPARATOR ', ') FROM trip_participants tp JOIN users pu ON pu.user_id=tp.user_id WHERE tp.trip_id=t.trip_id) AS participant_names
             FROM user_trip_history h
             JOIN trips t ON t.trip_id=h.trip_id
             JOIN trip_participants p ON p.trip_id=h.trip_id AND p.user_id=h.user_id
@@ -52,7 +53,7 @@ def confirm_trip(trip_id):
             connection.rollback()
             abort(404)
         cursor.execute(
-            "SELECT participant_role,confirmed_at FROM trip_participants WHERE trip_id=%s AND user_id=%s FOR UPDATE",
+            "SELECT participant_role,confirmed_at FROM trip_participants WHERE trip_id=%s AND user_id=%s AND participant_status='active' FOR UPDATE",
             (trip_id, current_user.user_id),
         )
         participant = cursor.fetchone()
@@ -64,7 +65,7 @@ def confirm_trip(trip_id):
             (trip_id, current_user.user_id),
         )
         cursor.execute(
-            "SELECT COUNT(*) AS total, SUM(confirmed_at IS NOT NULL) AS confirmed FROM trip_participants WHERE trip_id=%s",
+            "SELECT COUNT(*) AS total, SUM(confirmed_at IS NOT NULL) AS confirmed FROM trip_participants WHERE trip_id=%s AND participant_status='active'",
             (trip_id,),
         )
         counts = cursor.fetchone()
@@ -104,7 +105,7 @@ def delete_history():
     cursor = connection.cursor()
     try:
         cursor.execute(
-            f"DELETE FROM user_trip_history WHERE user_id=%s AND trip_id IN ({marks})",
+            f"DELETE FROM user_trip_history WHERE user_id=%s AND trip_id IN ({marks}) AND trip_id IN (SELECT trip_id FROM trips WHERE trip_status IN ('completed','cancelled'))",
             (current_user.user_id, *ids),
         )
         removed = cursor.rowcount
