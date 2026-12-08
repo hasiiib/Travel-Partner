@@ -39,6 +39,18 @@ def _photo_extension(upload):
     if header.startswith(b"RIFF") and header[8:12] == b"WEBP": return ".webp"
     raise ValueError("Profile photo must be a valid JPG, PNG or WEBP image.")
 
+def _saved_locations():
+    cursor=get_db().cursor(dictionary=True)
+    try:
+        cursor.execute("""SELECT s.saved_location_id,s.location_id,s.category,s.custom_name,
+            COALESCE(s.custom_name,CASE s.category WHEN 'home' THEN 'Home' WHEN 'university' THEN 'University' WHEN 'office' THEN 'Office' END) AS saved_as,
+            COALESCE(l.display_name,l.city) AS label,l.latitude,l.longitude
+            FROM saved_locations s JOIN locations l ON l.location_id=s.location_id
+            WHERE s.user_id=%s ORDER BY FIELD(s.category,'home','university','office','custom'),s.custom_name""",(current_user.user_id,))
+        return cursor.fetchall()
+    finally:
+        cursor.close()
+
 def _profile_row():
     cursor = get_db().cursor(dictionary=True)
     try:
@@ -54,7 +66,7 @@ def profile():
         full_name = " ".join(request.form.get("full_name", current_user.full_name).split())
         if not 2 <= len(full_name) <= 100:
             flash("Full name must be between 2 and 100 characters.", "error")
-            return render_template("profile.html", profile=_profile_row()), 400
+            return render_template("profile.html", profile=_profile_row(), saved_locations=_saved_locations()), 400
         limits = {"present_address":255,"permanent_address":255,"institution":160,"department":120,
                   "student_id":80,"occupation":120,"emergency_contact_name":100,
                   "emergency_contact_relationship":60,"bio":500}
@@ -62,7 +74,7 @@ def profile():
         for key, maximum in limits.items():
             if values[key] and len(values[key]) > maximum:
                 flash(f"{key.replace('_',' ').title()} must be at most {maximum} characters.","error")
-                return render_template("profile.html", profile=_profile_row()), 400
+                return render_template("profile.html", profile=_profile_row(), saved_locations=_saved_locations()), 400
         try:
             phone = normalize_bd_phone(request.form.get("phone",""))
             emergency_phone = normalize_bd_phone(request.form.get("emergency_contact_phone",""))
@@ -92,7 +104,7 @@ def profile():
                 (directory / photo_path).chmod(0o600)
         except (ValueError, OverflowError) as exc:
             flash(str(exc),"error")
-            return render_template("profile.html", profile=_profile_row()), 400
+            return render_template("profile.html", profile=_profile_row(), saved_locations=_saved_locations()), 400
 
         connection=get_db(); cursor=connection.cursor()
         try:
@@ -123,7 +135,7 @@ def profile():
                 (Path(current_app.instance_path) / "private_uploads" / "profile_photos" / photo_path).unlink(missing_ok=True)
             current_app.logger.warning("Private profile save failed: %s",type(exc).__name__)
             flash("Your profile could not be saved. Please try again.","error")
-            return render_template("profile.html",profile=_profile_row()),503
+            return render_template("profile.html",profile=_profile_row(),saved_locations=_saved_locations()),503
         finally:
             cursor.close()
         if photo_path and old_photo_path and old_photo_path != photo_path:
@@ -131,7 +143,7 @@ def profile():
         current_user.full_name = full_name
         flash("Your private profile details were saved.","success")
         return redirect(url_for("profile.profile"))
-    return render_template("profile.html",profile=_profile_row())
+    return render_template("profile.html",profile=_profile_row(),saved_locations=_saved_locations())
 
 @profile_bp.get("/profile/photo")
 @login_required
@@ -195,6 +207,7 @@ def delete_profile():
         cursor.execute("UPDATE trips t JOIN connection_requests cr ON cr.trip_id=t.trip_id SET t.seats_available=t.seats_available+1,t.trip_status='open' WHERE cr.requester_user_id=%s AND cr.request_status='accepted' AND t.trip_status IN ('open','full') AND t.departure_at>CURRENT_TIMESTAMP AND t.seats_available<20", (current_user.user_id,))
         cursor.execute("UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP WHERE requester_user_id=%s AND request_status='accepted' AND trip_id IN (SELECT trip_id FROM trips WHERE trip_status IN ('open','full'))", (current_user.user_id,))
         cursor.execute("UPDATE connection_requests SET message=NULL WHERE requester_user_id=%s", (current_user.user_id,))
+        cursor.execute("DELETE FROM saved_locations WHERE user_id=%s", (current_user.user_id,))
         cursor.execute("DELETE FROM user_trip_history WHERE user_id=%s", (current_user.user_id,))
         connection.commit()
     except mysql.connector.Error as exc:

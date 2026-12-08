@@ -34,6 +34,7 @@ jobs:
           node --check app/static/route-planner.js
           node --check app/static/route-viewer.js
           node --check app/static/history.js
+          node --check app/static/saved-locations.js
       - name: Run application tests
         run: python -m unittest discover -s tests -v
       - name: Compile Python files
@@ -146,6 +147,13 @@ jobs:
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261209_trip_history_account_lifecycle.sql
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261209_trip_history_account_lifecycle.sql
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name IN ('trip_participants','user_trip_history')")" -eq 2
+      - name: Apply saved locations migration twice and verify idempotence
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261210_saved_locations.sql
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261210_saved_locations.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name='saved_locations'")" -eq 1
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='saved_locations' AND column_name='preset_key'")" -eq 1
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema='travel_companion' AND table_name='saved_locations' AND index_name IN ('uq_saved_locations_preset','uq_saved_locations_custom_name')")" -eq 2
       - name: Verify Flask MySQL connectivity with restricted app role
         env:
           DB_HOST: 127.0.0.1
@@ -277,6 +285,19 @@ jobs:
         run: |
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.history.owner@example.test','ci.history.passenger@example.test'))"
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.history.owner@example.test','ci.history.passenger@example.test') OR email LIKE 'deleted+%@deleted.invalid'"
+      - name: Run saved locations API integration tests
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_NAME: travel_companion
+          DB_USER: travel_app
+          DB_PASSWORD: ci_app_password
+          RUN_MYSQL_INTEGRATION: "1"
+        run: python -m unittest discover -s tests -p test_saved_locations_integration.py -v
+      - name: Clean up saved location integration accounts
+        if: always()
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.saved.owner@example.test','ci.saved.other@example.test')"
       - name: Upload MySQL evidence
         if: always()
         uses: actions/upload-artifact@v4

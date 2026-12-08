@@ -86,3 +86,12 @@ Not yet certified: the v1 geofence is a bounding envelope derived from a GIS lay
 
 ## Account lifecycle and history update (2026-12-09)
 Implementation is in a feature branch pending CI: per-participant completion confirmations, participant-scoped history rows, bulk personal history deletion, account anonymisation with private profile/photo removal, profile-photo replacement cleanup, and UI polish/animations. Account rows are retained as minimal anonymised tombstones because trips and requests reference them; this preserves historical integrity while showing “Deleted Profile”. A user's history deletion removes only that user's history rows, never shared trip data or other participants' history.
+
+
+## Saved places and map picker (2026-12-10)
+- [x] Private reusable saved places: one Home, University and Office shortcut per user, plus multiple uniquely named custom places.
+- [x] Save a selected place directly from trip location fields or manage saved places from the private profile page.
+- [x] Reuse saved locations in start, destination and optional stoppage selectors; all saved places remain user-private and Dhaka-geofenced.
+- [x] Rename and remove custom saved places; update the existing Home/University/Office shortcut by saving a replacement.
+- [x] Hide the map by default; expose it only after the user chooses “Pin from map”. Search and saved-place selection work without opening the map.
+- [ ] Complete live browser acceptance for saved-place shortcuts and map pinning on Ubuntu, including multiple users and custom labels.

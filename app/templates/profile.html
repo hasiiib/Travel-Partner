@@ -28,6 +28,17 @@
     <label for="bio">About me</label><textarea id="bio" name="bio" maxlength="500" rows="4">{{ profile.bio or '' }}</textarea>
     <button class="primary-link auth-submit" type="submit">Save private profile</button>
   </form>
+
+  <section class="saved-locations-panel" aria-labelledby="saved-locations-title">
+    <p class="eyebrow">QUICK PICK LOCATIONS</p><h2 id="saved-locations-title">Your saved places</h2>
+    <p class="form-hint">Save Home, University, Office or any custom place once. They will appear in trip location selectors. Only you can see these saved places.</p>
+    <div class="saved-place-create">
+      <label for="saved-place-query">Find a place in Dhaka</label><input id="saved-place-query" type="search" autocomplete="off" placeholder="Search an address or place"><div id="saved-place-results" class="location-search-results" role="listbox"></div>
+      <div class="saved-place-actions"><select id="saved-place-category"><option value="home">Home</option><option value="university">University</option><option value="office">Office</option><option value="custom">Custom name</option></select><input id="saved-place-custom-name" maxlength="60" placeholder="Name this place" hidden><button id="saved-place-save" type="button" class="secondary-link" disabled>Save selected place</button></div>
+      <button id="saved-place-map-toggle" type="button" class="secondary-link" aria-expanded="false">Pin from map</button><div id="saved-place-map" class="trip-map" hidden></div><p id="saved-place-status" class="form-hint" role="status" aria-live="polite"></p>
+    </div>
+    <div class="saved-place-list">{% for saved in saved_locations %}<article class="saved-place-row" data-saved-id="{{ saved.saved_location_id }}" data-category="{{ saved.category }}"><div><strong>{{ saved.saved_as }}</strong><p>{{ saved.label }}</p></div><div class="saved-place-row-actions">{% if saved.category == 'custom' %}<input class="saved-place-rename" maxlength="60" value="{{ saved.custom_name }}" aria-label="Rename {{ saved.custom_name }}"><button type="button" class="secondary-link" data-rename="{{ saved.saved_location_id }}">Rename</button>{% endif %}<button type="button" class="danger-button compact" data-delete="{{ saved.saved_location_id }}">Remove</button></div></article>{% else %}<p class="form-hint">No saved places yet. Search above to add your first one.</p>{% endfor %}</div>
+  </section>
   <div class="profile-actions"><a class="secondary-link" href="{{ url_for('history.trip_history') }}">Travel history</a><a class="primary-link" href="{{ url_for('trips.create_trip') }}">Create a trip</a><a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Browse compatible trips</a><a class="secondary-link" href="{{ url_for('preferences.edit_preferences') }}">Travel preferences</a></div>
   <section class="danger-zone">
     <h2>Delete profile</h2>
@@ -41,4 +52,5 @@
   </section>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static',filename='history.js') }}" defer></script>{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='vendor/leaflet/leaflet.js') }}" defer></script><script src="{{ url_for('static',filename='history.js') }}" defer></script><script src="{{ url_for('static',filename='saved-locations.js') }}" defer></script>{% endblock %}

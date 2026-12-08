@@ -19,16 +19,13 @@ This uses GitHub-hosted Codespaces compute. The normal repository page does not 
 
 ## Run a downloaded copy (Windows / macOS / Linux)
 
-Install Docker first:
-- Windows 10/11: Docker Desktop (WSL 2 backend recommended).
-- macOS: Docker Desktop matching Apple Silicon or Intel.
-- Linux: Docker Engine and Docker Compose v2 plugin.
+For Ubuntu/Debian, you do not need to pre-install Docker, Docker Compose or Python 3: the quickstart detects missing packages and installs them automatically. It starts the Docker service, handles the common Docker socket permission case, builds the containers, waits for the Flask+MySQL health check, applies repeatable additive migrations and opens the app in your default browser when ready. The operating system may request your sudo password to authorize package/service installation; no separate installer confirmation is required.
 
-Then run this **single command** in Terminal (macOS/Linux) or Git Bash (Windows):
+On Windows 10/11 and macOS, install and start Docker Desktop once (WSL 2 backend recommended on Windows; choose the build matching your Mac CPU). Then run this **single command** in Terminal (macOS/Linux) or Git Bash (Windows):
 
     git clone https://github.com/hasiiib/Travel-Partner.git && cd Travel-Partner && bash scripts/quickstart.sh
 
-The script asks for your Geoapify key without echoing it, creates a private local `.env` on first run, preserves existing credentials and ports on later runs, builds the containers, waits for the Flask+MySQL health check and applies the additive Dhaka/profile migration without deleting the database volume. It prints the exact local URL when ready. Leave the key blank only if you want to explore the app without live road routing; new route geometry and geometry-based matching require a configured key. The instructor does not need Python or MySQL installed separately; Docker is required.
+The quickstart creates a private local `.env` on first run and preserves existing credentials and ports on later runs. If a Geoapify key is already saved in `.env`, it is reused silently; if it is missing, the script offers one optional hidden-input prompt. You can change the key yourself at any time by editing `.env` and rerunning the command. Without a key, the app still starts, but live road routing and geometry-based matching need the key. You do not need to install Python or MySQL separately on the host.
 
 The script never uploads your key. Never paste it into source code, a URL, screenshots or GitHub, and never commit `.env`; it is ignored by Git and excluded from the Docker build context. For an existing clone, run `bash scripts/quickstart.sh` from the repository directory.
 

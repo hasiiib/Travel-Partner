@@ -18,6 +18,7 @@ from .mapping_config import load_mapping_config
 from .mapping import mapping_bp
 from .trips import trips_bp
 from .history import history_bp
+from .saved_locations import saved_locations_bp
 
 csrf = CSRFProtect()
 login_manager = LoginManager()
@@ -62,6 +63,7 @@ def create_app(test_config=None) -> Flask:
     app.register_blueprint(preferences_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(history_bp)
+    app.register_blueprint(saved_locations_bp)
     app.register_blueprint(mapping_bp)
 
     @app.after_request
