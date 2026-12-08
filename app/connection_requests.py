@@ -190,6 +190,8 @@ def _change_request_status(request_id, new_status):
                     connection.rollback()
                     abort(409)
                 remaining = trip["seats_available"] - 1
+                cursor.execute("INSERT INTO trip_participants (trip_id,user_id,participant_role) VALUES (%s,%s,'passenger')", (item["trip_id"],item["requester_user_id"]))
+                cursor.execute("INSERT INTO user_trip_history (user_id,trip_id) VALUES (%s,%s)", (item["requester_user_id"],item["trip_id"]))
                 cursor.execute(
                     """
                     UPDATE trips

@@ -168,3 +168,9 @@ Blood group, emergency contact, phone, precise addresses and student identifiers
 Apply normalization consistently on both client and server; server-side validation is authoritative. Safe deterministic normalization may include trimming surrounding whitespace, collapsing repeated spaces in names/addresses, lowercasing email addresses, and normalizing accepted Bangladesh phone formats to a single canonical representation. Preserve the user's display form where useful.
 
 Validate email and phone syntax, dates/times, positive or zero BDT fare as applicable, integer seat counts, percentages, image MIME/type/size and Dhaka geographic bounds. Reject malformed, ambiguous or semantically invalid input with field-specific messages. Never silently invent missing information, change a location to a different place, or auto-correct an ambiguous value. Use parameterized SQL and database constraints for critical invariants. Add tests for client bypass and direct API/form submissions.
+
+## Trip completion, history and account deletion
+- Each organiser and accepted passenger is a trip participant. A trip becomes completed only after all participants individually confirm after scheduled departure.
+- Completed trips disappear from active Browse Trips and remain in each participant's travel history.
+- Users may bulk-delete their own history entries; shared trip and other participants' records remain.
+- Profile deletion removes private profile/photo/preferences and anonymises the account identity as “Deleted Profile”. A minimal account tombstone remains to satisfy historical foreign keys; active trips are cancelled.

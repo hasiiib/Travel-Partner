@@ -83,3 +83,6 @@ Implemented in the current feature branch:
 - Browse Trips now returns only same-origin, symmetric directed-road-route matches, with mode, time, seats, account and bidirectional block filters.
 
 Not yet certified: the v1 geofence is a bounding envelope derived from a GIS layer extent, not an authoritative DNCC+DSCC polygon; live Geoapify Bangla/English coverage, real Dhaka road edge cases, manual browser acceptance, and two-account end-to-end fare-split testing still require local verification. CI results must pass before merging this implementation.
+
+## Account lifecycle and history update (2026-12-09)
+Implementation is in a feature branch pending CI: per-participant completion confirmations, participant-scoped history rows, bulk personal history deletion, account anonymisation with private profile/photo removal, profile-photo replacement cleanup, and UI polish/animations. Account rows are retained as minimal anonymised tombstones because trips and requests reference them; this preserves historical integrity while showing “Deleted Profile”. A user's history deletion removes only that user's history rows, never shared trip data or other participants' history.

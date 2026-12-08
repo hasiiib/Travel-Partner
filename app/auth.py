@@ -45,7 +45,7 @@ def find_user_by_id(user_id: int):
         row = cursor.fetchone()
     finally:
         cursor.close()
-    if row is None:
+    if row is None or row["account_status"] != "active":
         return None
     return User(row["user_id"], row["full_name"], row["email"], row["account_status"])
 

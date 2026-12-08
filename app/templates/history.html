@@ -1,0 +1,32 @@
+{% extends "auth/base.html" %}
+{% block title %}Travel history · Travel Companion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">YOUR JOURNEY ARCHIVE</p><h1 class="page-title">Travel history</h1><p class="auth-intro">A trip is marked completed only after every participant confirms.</p></div>
+  <a class="secondary-link" href="{{ url_for('trips.create_trip') }}">＋ Plan another trip</a>
+</section>
+{% if trips %}
+<form method="post" action="{{ url_for('history.delete_history') }}" id="history-delete-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+<div class="history-toolbar"><label class="history-select"><input type="checkbox" id="select-all-history"> Select all</label><button class="danger-button" type="submit" form="history-delete-form" id="delete-history-button">Delete selected</button></div>
+<div class="trip-grid">
+{% for trip in trips %}
+  <article class="trip-card history-card">
+    <div class="history-card-top"><label class="history-select"><input type="checkbox" name="trip_ids" value="{{ trip.trip_id }}" form="history-delete-form" {% if trip.trip_status not in ('completed','cancelled') %}disabled{% endif %}> Select trip #{{ trip.trip_id }}</label><span class="status-pill">{{ trip.trip_status|title }}</span></div>
+    <p class="trip-date">{{ trip.departure_at.strftime('%d %b %Y · %H:%M') }}</p>
+    <h2>{{ trip.origin_city }} <span>→</span> {{ trip.destination_city }}</h2>
+    <p class="trip-owner">{% if trip.participant_role == 'owner' %}You organised this trip{% else %}Organised by {{ trip.owner_name }}{% endif %}</p><p class="form-hint">Participants: {{ trip.participant_names or '—' }}</p>
+    <div class="trip-meta"><span>{{ trip.vehicle_mode|replace('_',' ')|title }}</span><span>{{ trip.participant_count }} participant(s)</span><span>{{ trip.confirmed_count }}/{{ trip.participant_count }} confirmed</span></div>
+    {% if trip.trip_status == 'completed' %}<p class="confirm-state">All participants confirmed</p>
+    {% elif trip.trip_status == 'cancelled' %}<p class="form-hint">This trip was cancelled.</p>
+    {% elif trip.confirmed_at %}<p class="confirm-state">You confirmed this trip</p>
+    {% elif trip.trip_status not in ('completed','cancelled') and trip.departure_reached %}
+      <form method="post" action="{{ url_for('history.confirm_trip',trip_id=trip.trip_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary-link auth-submit" type="submit">Confirm completed trip</button></form>
+    {% else %}<p class="form-hint">Confirmation becomes available after departure.</p>{% endif %}
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<section class="auth-card empty-state"><h2>Your travel history is empty</h2><p class="auth-intro">Trips you organise and rides you join will appear here.</p><a class="primary-link" href="{{ url_for('trips.create_trip') }}">Create your first trip</a></section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='history.js') }}" defer></script>{% endblock %}
