@@ -53,15 +53,15 @@
         <option value="origin_location_id">Starting point</option>
         <option value="destination_location_id">Destination</option>
       </select>
-      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Search a place or choose a saved location. Open the map only when you want to pin a point.</p>
       </div>
+      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Search a place or choose a saved location. Open the map only when you want to pin a point.</p>
     </section>
     <section class="route-preview" aria-labelledby="route-preview-title">
       <div class="route-preview-heading"><div><p class="eyebrow">ROAD ROUTE PREVIEW</p><h2 id="route-preview-title">Your planned journey</h2></div><span class="route-provider">Geoapify routing</span></div>
       <div id="trip-map" class="trip-map" hidden role="region" aria-label="Map showing the selected road route" data-tile-url="{{ map_tile_url }}" data-tile-attribution="{{ map_tile_attribution }}"></div>
       <p id="route-status" class="form-hint" role="status" aria-live="polite">Choose a starting point and destination to calculate the road route. Open “Pin from map” only if you need to select a point manually.</p>
       <div id="route-summary" class="route-summary" hidden></div>
-      <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Routing by Geoapify.</p>
+      <p class="map-attribution" hidden>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Routing by Geoapify.</p>
     </section>
     <label for="vehicle_mode">How are you travelling?</label>
     <select id="vehicle_mode" name="vehicle_mode" required><option value="rickshaw">Rickshaw (passenger)</option><option value="auto_rickshaw">Auto-rickshaw</option><option value="car">Car</option><option value="bus">Bus (passenger)</option><option value="bike">Bike</option></select>
