@@ -184,11 +184,15 @@ def create_trip():
     try:
         origin_id = int(request.form.get("origin_location_id", ""))
         destination_id = int(request.form.get("destination_location_id", ""))
-        intermediate_ids = []
-        for field in ("stop_1", "stop_2", "stop_3"):
-            raw_value = request.form.get(field, "").strip()
-            if raw_value:
-                intermediate_ids.append(int(raw_value))
+        raw_stops = request.form.getlist("stop_ids")
+        if raw_stops:
+            intermediate_ids = [int(value) for value in raw_stops if value.strip()]
+        else:
+            # Backward compatibility with older open forms during deployment.
+            intermediate_ids = [
+                int(request.form[field]) for field in ("stop_1", "stop_2", "stop_3")
+                if request.form.get(field, "").strip()
+            ]
         seats_available = int(request.form.get("seats_available", ""))
         departure_at = datetime.strptime(request.form.get("departure_at", "").strip(), "%Y-%m-%dT%H:%M")
         vehicle_mode = request.form.get("vehicle_mode", "car").strip()
