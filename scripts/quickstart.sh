@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 fail() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 info() { printf '\n[Travel Companion] %s\n' "$*"; }
@@ -10,21 +10,21 @@ missing_packages=()
 command -v python3 >/dev/null 2>&1 || missing_packages+=(python3)
 command -v docker >/dev/null 2>&1 || missing_packages+=(docker.io docker-compose-v2)
 if command -v docker >/dev/null 2>&1 && ! docker compose version >/dev/null 2>&1; then missing_packages+=(docker-compose-v2); fi
-if (("\${#missing_packages[@]}")); then
+if (("${#missing_packages[@]}")); then
   if command -v apt-get >/dev/null 2>&1 && [[ -r /etc/os-release ]]; then
-    mapfile -t missing_packages < <(printf '%s\n' "\${missing_packages[@]}" | sort -u)
-    info "Installing missing prerequisites: \${missing_packages[*]}"
+    mapfile -t missing_packages < <(printf '%s\n' "${missing_packages[@]}" | sort -u)
+    info "Installing missing prerequisites: ${missing_packages[*]}"
     if [[ "$EUID" -eq 0 ]]; then
       apt-get update
-      DEBIAN_FRONTEND=noninteractive apt-get install -y "\${missing_packages[@]}"
+      DEBIAN_FRONTEND=noninteractive apt-get install -y "${missing_packages[@]}"
     elif command -v sudo >/dev/null 2>&1; then
       sudo apt-get update
-      sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "\${missing_packages[@]}"
+      sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "${missing_packages[@]}"
     else
-      fail "Missing \${missing_packages[*]}. Install them with your system package manager, then rerun."
+      fail "Missing ${missing_packages[*]}. Install them with your system package manager, then rerun."
     fi
   else
-    fail "Missing \${missing_packages[*]}. Automatic installation is supported on Ubuntu/Debian; install Docker Desktop on macOS/Windows."
+    fail "Missing ${missing_packages[*]}. Automatic installation is supported on Ubuntu/Debian; install Docker Desktop on macOS/Windows."
   fi
 fi
 command -v docker >/dev/null 2>&1 || fail "Docker installation did not provide the docker command."
@@ -108,7 +108,7 @@ docker_cmd compose up --build -d || {
   fail "Docker Compose could not start. Review the logs above."
 }
 APP_PORT="$(sed -n 's/^APP_PORT_PUBLISHED=//p' .env | tail -n 1)"
-APP_PORT="\${APP_PORT:-5000}"
+APP_PORT="${APP_PORT:-5000}"
 printf 'Waiting for Flask + MySQL health check'
 if ! python3 - "$APP_PORT" <<'PY'
 import sys, time, urllib.request
@@ -135,7 +135,7 @@ docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" trave
 docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261209_trip_history_account_lifecycle.sql
 docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261210_saved_locations.sql
 
-APP_URL="http://localhost:\${APP_PORT}"
+APP_URL="http://localhost:${APP_PORT}"
 printf '\nTravel Companion is running.\n'
 printf 'App: %s\nRegister: %s/auth/register\nHealth: %s/health/db\n' "$APP_URL" "$APP_URL" "$APP_URL"
 printf 'Stop later with: docker compose down  (keeps your database data)\n'
