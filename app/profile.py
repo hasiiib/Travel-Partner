@@ -189,6 +189,7 @@ def delete_profile():
             "(SELECT trip_id FROM trips WHERE owner_user_id=%s))",
             (current_user.user_id, current_user.user_id),
         )
+        cursor.execute("UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP WHERE user_id=%s AND participant_role='passenger' AND trip_id IN (SELECT trip_id FROM trips WHERE trip_status IN ('open','full'))", (current_user.user_id,))
         cursor.execute("DELETE FROM user_trip_history WHERE user_id=%s", (current_user.user_id,))
         connection.commit()
     except mysql.connector.Error as exc:
