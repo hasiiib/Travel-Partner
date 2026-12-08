@@ -97,6 +97,7 @@ fi
 
 printf '\nApplying safe additive database migration...\n'
 docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261208_dhaka_rides_and_profiles.sql
+docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261209_trip_history_account_lifecycle.sql
 
 printf '\nTravel Companion is running.\n'
 printf 'Open: http://localhost:%s\n' "$APP_PORT"
