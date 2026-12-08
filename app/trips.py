@@ -65,10 +65,24 @@ def _decode_route_geometry(value):
     raise ValueError("stored route geometry is missing or invalid")
 
 
+def _saved_locations_for_user():
+    cursor=get_db().cursor(dictionary=True)
+    try:
+        cursor.execute("""SELECT s.saved_location_id,s.location_id,s.category,s.custom_name,
+            COALESCE(s.custom_name,CASE s.category WHEN 'home' THEN 'Home' WHEN 'university' THEN 'University' WHEN 'office' THEN 'Office' END) AS saved_as,
+            COALESCE(l.display_name,l.city) AS label,l.latitude,l.longitude
+            FROM saved_locations s JOIN locations l ON l.location_id=s.location_id
+            WHERE s.user_id=%s ORDER BY FIELD(s.category,'home','university','office','custom'),s.custom_name""",(current_user.user_id,))
+        return cursor.fetchall()
+    finally:
+        cursor.close()
+
+
 def _render_trip_form(locations, status=200):
     return render_template(
         "trips/new.html",
         locations=locations,
+        saved_locations=_saved_locations_for_user(),
         map_tile_url=current_app.config.get("MAP_TILE_URL"),
         map_tile_attribution=current_app.config.get("MAP_TILE_ATTRIBUTION"),
     ), status
