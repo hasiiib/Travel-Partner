@@ -11,10 +11,10 @@
 <div class="trip-grid">
 {% for trip in trips %}
   <article class="trip-card history-card">
-    <div class="history-card-top"><label class="history-select"><input type="checkbox" name="trip_ids" value="{{ trip.trip_id }}" form="history-delete-form"> Select trip #{{ trip.trip_id }}</label><span class="status-pill">{{ trip.trip_status|title }}</span></div>
+    <div class="history-card-top"><label class="history-select"><input type="checkbox" name="trip_ids" value="{{ trip.trip_id }}" form="history-delete-form" {% if trip.trip_status not in ('completed','cancelled') %}disabled{% endif %}> Select trip #{{ trip.trip_id }}</label><span class="status-pill">{{ trip.trip_status|title }}</span></div>
     <p class="trip-date">{{ trip.departure_at.strftime('%d %b %Y · %H:%M') }}</p>
     <h2>{{ trip.origin_city }} <span>→</span> {{ trip.destination_city }}</h2>
-    <p class="trip-owner">{% if trip.participant_role == 'owner' %}You organised this trip{% else %}Organised by {{ trip.owner_name }}{% endif %}</p>
+    <p class="trip-owner">{% if trip.participant_role == 'owner' %}You organised this trip{% else %}Organised by {{ trip.owner_name }}{% endif %}</p><p class="form-hint">Participants: {{ trip.participant_names or '—' }}</p>
     <div class="trip-meta"><span>{{ trip.vehicle_mode|replace('_',' ')|title }}</span><span>{{ trip.participant_count }} participant(s)</span><span>{{ trip.confirmed_count }}/{{ trip.participant_count }} confirmed</span></div>
     {% if trip.confirmed_at %}<p class="confirm-state">You confirmed this trip</p>
     {% elif trip.trip_status not in ('completed','cancelled') and trip.departure_at <= now %}
