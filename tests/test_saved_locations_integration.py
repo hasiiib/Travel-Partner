@@ -44,6 +44,9 @@ class SavedLocationsIntegrationTests(unittest.TestCase):
         page=owner.get("/profile")
         token=re.search(rb'name="csrf_token" value="([^"]+)"',page.data).group(1).decode()
         headers={"X-CSRFToken":token}
+        other_page=other.get("/profile")
+        other_token=re.search(rb'name="csrf_token" value="([^"]+)"',other_page.data).group(1).decode()
+        other_headers={"X-CSRFToken":other_token}
         home=owner.post("/api/saved-locations",json={"location_id":location_id,"category":"home"},headers=headers)
         self.assertEqual(home.status_code,201)
         home_again=owner.post("/api/saved-locations",json={"location_id":location_id,"category":"home"},headers=headers)
@@ -55,7 +58,7 @@ class SavedLocationsIntegrationTests(unittest.TestCase):
         self.assertEqual(renamed.status_code,200)
         self.assertEqual(owner.get("/api/saved-locations").json["saved_locations"][1]["custom_name"],"Fitness Centre")
         self.assertEqual(other.get("/api/saved-locations").json["saved_locations"],[])
-        forbidden=other.post(f"/api/saved-locations/{custom.json['saved_location_id']}/delete",json={},headers=headers)
+        forbidden=other.post(f"/api/saved-locations/{custom.json['saved_location_id']}/delete",json={},headers=other_headers)
         self.assertEqual(forbidden.status_code,404)
         removed=owner.post(f"/api/saved-locations/{custom.json['saved_location_id']}/delete",json={},headers=headers)
         self.assertEqual(removed.status_code,200)
