@@ -4,7 +4,7 @@ A Dhaka-focused ride-sharing companion. Travelers share the same starting point;
 
 ## Run the app
 
-**Ubuntu / Debian** — open a terminal and copy-paste:
+**Ubuntu / Debian — first-time setup:** open a terminal and copy-paste:
 
 ```bash
 git clone https://github.com/hasiiib/Travel-Partner.git && cd Travel-Partner && bash scripts/quickstart.sh
@@ -16,11 +16,19 @@ The setup script checks for required software, installs missing Docker/Python pa
 
 **Windows / macOS:** install and start Docker Desktop first, then run the same command in Git Bash (Windows) or Terminal (macOS).
 
-To start an existing clone again:
+## Upgrade an existing installation
+
+When a newer version is available, run this from your existing project folder:
 
 ```bash
 cd ~/Travel-Partner && git switch main && git pull --ff-only origin main && bash scripts/quickstart.sh
 ```
+
+This updates your local code to the latest `main` branch, rebuilds/restarts the app, checks the database, applies any new migrations, and opens the updated app in your browser. Your existing local `.env` file (including the Geoapify key), generated secrets, and Docker database volume are preserved.
+
+If Git refuses to switch or pull because you have uncommitted changes, commit or stash those changes first, then rerun the upgrade command. Do not use `docker compose down -v` during an upgrade; that permanently deletes the database volume and its data.
+
+## Stop the app
 
 To stop the app without deleting your data:
 
