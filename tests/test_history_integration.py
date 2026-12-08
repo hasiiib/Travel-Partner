@@ -162,15 +162,7 @@ class TripHistoryLifecycleIntegrationTests(unittest.TestCase):
             finally:
                 cursor.close()
 
-        with app.app_context():
-            cursor = get_db().cursor()
-            try:
-                cursor.execute("DELETE FROM trips WHERE trip_id=%s", (trip_id,))
-                cursor.execute("DELETE FROM users WHERE user_id IN (%s,%s,%s)", tuple(user_ids))
-                get_db().commit()
-            finally:
-                cursor.close()
-
+        # The MySQL CI job performs fixture cleanup with its administrative connection.
 
 if __name__ == "__main__":
     unittest.main()
