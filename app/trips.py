@@ -280,6 +280,8 @@ def create_trip():
              vehicle_mode,offering_own_vehicle,fare_type,fare_paisa,owner_share),
         )
         trip_id = cursor.lastrowid
+        cursor.execute("INSERT INTO trip_participants (trip_id,user_id,participant_role) VALUES (%s,%s,'owner')", (trip_id,current_user.user_id))
+        cursor.execute("INSERT INTO user_trip_history (user_id,trip_id) VALUES (%s,%s)", (current_user.user_id,trip_id))
         ordered_stops = [(origin_id, "origin")]
         ordered_stops.extend((value, "intermediate") for value in intermediate_ids)
         ordered_stops.append((destination_id, "destination"))
