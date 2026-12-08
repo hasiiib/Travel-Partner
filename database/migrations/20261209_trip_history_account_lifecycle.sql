@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS trip_participants (
  participant_role ENUM('owner','passenger') NOT NULL,
  joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  confirmed_at DATETIME NULL,
+ participant_status ENUM('active','withdrawn') NOT NULL DEFAULT 'active',
+ withdrawn_at DATETIME NULL,
  PRIMARY KEY (trip_id,user_id),
  CONSTRAINT fk_trip_participants_trip FOREIGN KEY (trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE CASCADE,
  CONSTRAINT fk_trip_participants_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
