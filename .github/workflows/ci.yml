@@ -283,6 +283,19 @@ jobs:
         run: |
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.history.owner@example.test','ci.history.passenger@example.test'))"
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.history.owner@example.test','ci.history.passenger@example.test') OR email LIKE 'deleted+%@deleted.invalid'"
+      - name: Run saved locations API integration tests
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_NAME: travel_companion
+          DB_USER: travel_app
+          DB_PASSWORD: ci_app_password
+          RUN_MYSQL_INTEGRATION: "1"
+        run: python -m unittest discover -s tests -p test_saved_locations_integration.py -v
+      - name: Clean up saved location integration accounts
+        if: always()
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.saved.owner@example.test','ci.saved.other@example.test')"
       - name: Upload MySQL evidence
         if: always()
         uses: actions/upload-artifact@v4
