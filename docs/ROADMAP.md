@@ -89,3 +89,12 @@ Fare-share rule accepted: if the ride owner's share is 60%, the remaining 40% is
 - [x] Restrict Browse Trips to symmetric directed-route matches before vehicle/time/seat/account/block filters.
 - [ ] Replace the temporary Dhaka GIS bounding envelope with authoritative DNCC+DSCC polygons.
 - [ ] Pass CI and complete live Geoapify Bangla/English and two-account browser acceptance.
+
+## Account lifecycle, trip completion and history (2026-12-09)
+- [x] Track each trip participant independently and require every participant to confirm completion before a trip becomes completed.
+- [x] Keep completed trips out of active Browse Trips while retaining each participant's personal history.
+- [x] Allow users to remove one or many of their own history association rows without deleting another participant's history or the shared trip.
+- [x] Anonymise deleted accounts and remove private profile/photo data while preserving foreign-key-safe historical records.
+- [x] Replace old profile photo files after a successful photo update.
+- [x] Add responsive history/profile UI and reduced-motion-aware micro-animations.
+- [ ] Complete CI and manual multi-account lifecycle acceptance.
