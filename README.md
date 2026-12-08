@@ -19,7 +19,7 @@ The setup script checks for required software, installs missing Docker/Python pa
 To start an existing clone again:
 
 ```bash
-cd ~/Travel-Partner && git pull --ff-only origin main && bash scripts/quickstart.sh
+cd ~/Travel-Partner && git switch main && git pull --ff-only origin main && bash scripts/quickstart.sh
 ```
 
 To stop the app without deleting your data:
