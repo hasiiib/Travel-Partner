@@ -14,31 +14,23 @@
         <div class="journey-point-content">
           <label for="origin-query">Starting point</label>
           <input id="origin-query" class="location-query" type="search" autocomplete="off" placeholder="Search a place in Dhaka" data-target="origin_location_id">
-          <div class="location-search-results" data-results-for="origin-query" role="listbox"></div>
-          <select id="origin_location_id" name="origin_location_id" class="route-location visually-hidden" required aria-label="Selected starting point">
-            <option value="">Choose starting point</option>{% for location in locations %}
-<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
-{% endfor %}
-          </select>
-          <p class="selected-location" data-selected-for="origin-query">No starting point selected</p>
+          <div class="location-search-results" role="listbox"></div>
+          <select id="origin_location_id" name="origin_location_id" class="route-location visually-hidden" required aria-label="Selected starting point"><option value="">Choose starting point</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
+          <p class="selected-location">No starting point selected</p>
         </div>
       </div>
+      <div id="stoppages" class="stoppages"></div>
+      <button type="button" id="add-stoppage" class="add-stoppage">＋ Add stoppage</button>
       <div class="journey-point">
         <div class="journey-point-marker destination-marker">B</div>
         <div class="journey-point-content">
           <label for="destination-query">Destination</label>
           <input id="destination-query" class="location-query" type="search" autocomplete="off" placeholder="Where do you want to go?" data-target="destination_location_id">
-          <div class="location-search-results" data-results-for="destination-query" role="listbox"></div>
-          <select id="destination_location_id" name="destination_location_id" class="route-location visually-hidden" required aria-label="Selected destination">
-            <option value="">Choose destination</option>{% for location in locations %}
-<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
-{% endfor %}
-          </select>
-          <p class="selected-location" data-selected-for="destination-query">No destination selected</p>
+          <div class="location-search-results" role="listbox"></div>
+          <select id="destination_location_id" name="destination_location_id" class="route-location visually-hidden" required aria-label="Selected destination"><option value="">Choose destination</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
+          <p class="selected-location">No destination selected</p>
         </div>
       </div>
-      <div id="stoppages" class="stoppages"></div>
-      <button type="button" id="add-stoppage" class="add-stoppage">＋ Add stoppage</button>
       <template id="stoppage-template">
         <div class="journey-point stoppage-point">
           <div class="journey-point-marker stop-marker">+</div>
@@ -46,9 +38,7 @@
             <div class="stoppage-heading"><label>Stoppage</label><button type="button" class="remove-stoppage">Remove</button></div>
             <input class="location-query" type="search" autocomplete="off" placeholder="Search an optional stoppage" data-target="">
             <div class="location-search-results" role="listbox"></div>
-            <select class="route-location visually-hidden" name="stop_ids" aria-label="Selected stoppage"><option value="">Choose stoppage</option>{% for location in locations %}
-<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>
-{% endfor %}</select>
+            <select class="route-location visually-hidden" name="stop_ids" aria-label="Selected stoppage"><option value="">Choose stoppage</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
             <p class="selected-location">No stoppage selected</p>
           </div>
         </div>
