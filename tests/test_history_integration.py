@@ -80,6 +80,7 @@ class TripHistoryLifecycleIntegrationTests(unittest.TestCase):
         owner = login(emails[0])
         passenger = login(emails[1])
         deleted = login(emails[2])
+        deleted_other_session = login(emails[2])
 
         owner_confirm = owner.post(
             f"/history/{trip_id}/confirm",
@@ -126,6 +127,9 @@ class TripHistoryLifecycleIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(deleted_response.status_code, 302)
         self.assertIn("/auth/login", deleted_response.headers["Location"])
+        blocked_old_session = deleted_other_session.get("/history")
+        self.assertEqual(blocked_old_session.status_code, 302)
+        self.assertIn("/auth/login", blocked_old_session.headers["Location"])
 
         owner_history = owner.get("/history")
         self.assertEqual(owner_history.status_code, 200)
