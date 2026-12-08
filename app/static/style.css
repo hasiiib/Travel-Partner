@@ -189,3 +189,39 @@ h3 { margin: 16px 0 8px; font-size: 17px; }
 .place-suggestion { width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #0b1627; color: var(--text); cursor: pointer; font: inherit; font-size: 13px; }
 .place-suggestion:hover, .place-suggestion:focus { border-color: var(--accent); outline: none; }
 .place-suggestion:disabled { opacity: .6; cursor: wait; }
+
+/* Journey picker and dashboard */
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.journey-fields{display:grid;gap:14px;margin:8px 0 18px}
+.journey-point{display:grid;grid-template-columns:34px minmax(0,1fr);gap:13px;align-items:start;padding:17px;background:rgba(8,19,34,.55);border:1px solid var(--line);border-radius:12px}
+.journey-point-marker{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;background:rgba(114,223,193,.15);color:var(--accent)}
+.destination-marker{background:rgba(145,166,193,.18);color:#c4d2e3}.stop-marker{background:rgba(230,190,120,.15);color:#e6be78}
+.journey-point-content{min-width:0}.journey-point-content label{display:block;margin:0 0 8px!important}
+.journey-point-content input.location-query{margin:0}
+.location-search-results{display:grid;gap:5px;position:relative;z-index:5}
+.location-search-results:empty{display:none}
+.place-suggestion{width:100%;text-align:left;background:#17263b;color:var(--text);border:1px solid #34465e;border-radius:8px;padding:11px 13px;cursor:pointer;font:inherit;font-size:13px}
+.place-suggestion:hover,.place-suggestion:focus{border-color:var(--accent);background:#20364d}
+.suggestion-status{color:var(--muted);font-size:12px;padding:10px}
+.selected-location{color:var(--accent);font-size:11px;margin:7px 0 0;overflow-wrap:anywhere}
+.add-stoppage{justify-self:start;background:transparent;color:var(--accent);border:1px dashed rgba(114,223,193,.55);border-radius:9px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer}
+.stoppage-heading{display:flex;align-items:center;justify-content:space-between}
+.stoppage-heading label{margin:0 0 8px!important}
+.remove-stoppage{background:transparent;border:0;color:#f0a9a0;font:inherit;font-size:12px;cursor:pointer}
+.location-tools{display:grid;gap:8px;padding:18px;background:rgba(8,19,34,.35);border:1px solid var(--line);border-radius:12px;margin:16px 0}
+.location-tools .eyebrow{margin-bottom:0}
+.location-tools select{background:#0b1627;color:var(--text);border:1px solid #34465e;border-radius:8px;padding:12px}
+.dashboard-shell{padding-top:52px}
+.dashboard-welcome{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:28px 0 34px}
+.dashboard-title{font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.055em;margin:0}
+.dashboard-welcome .intro{margin:13px 0 0;font-size:15px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dashboard-action{display:grid;gap:9px;text-decoration:none;color:var(--text);background:rgba(17,29,48,.82);border:1px solid var(--line);border-radius:14px;padding:21px;transition:border-color .15s,transform .15s}
+.dashboard-action:hover{border-color:var(--accent);transform:translateY(-2px)}
+.dashboard-action strong{font-size:16px}.dashboard-action small{font-size:12px;color:var(--muted);line-height:1.5}
+.action-icon{font-size:24px;color:var(--accent);font-weight:800}.action-primary{background:linear-gradient(145deg,rgba(28,75,69,.65),rgba(17,29,48,.9));border-color:rgba(114,223,193,.35)}
+.dashboard-lower{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin:18px 0 42px}
+.dashboard-panel{background:rgba(17,29,48,.65);border:1px solid var(--line);border-radius:14px;padding:23px}
+.dashboard-panel .eyebrow{margin-bottom:9px}.dashboard-panel h2{font-size:21px}.dashboard-panel p:last-child{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:0}
+@media(max-width:760px){.dashboard-welcome{align-items:flex-start;flex-direction:column}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-lower{grid-template-columns:1fr}}
+@media(max-width:480px){.dashboard-grid{grid-template-columns:1fr}.journey-point{padding:13px}.dashboard-shell{padding-top:30px}}
