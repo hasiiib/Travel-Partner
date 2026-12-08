@@ -2,12 +2,14 @@
 import os
 import re
 import uuid
+import secrets
 from datetime import date
 from pathlib import Path
 
 import mysql.connector
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, send_file, url_for
-from flask_login import current_user, login_required
+from flask_login import current_user, login_required, logout_user
+from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
 from .db import get_db
@@ -75,6 +77,7 @@ def profile():
             if dob and dob >= date.today(): raise ValueError("Date of birth must be in the past.")
             if batch is not None and not 1950 <= batch <= date.today().year + 8:
                 raise ValueError("Enter a valid batch or graduation year.")
+            old_photo_path = _profile_row().get("profile_photo_path")
             photo = request.files.get("profile_photo")
             photo_path = None
             if photo and photo.filename:
@@ -116,6 +119,8 @@ def profile():
             connection.commit()
         except mysql.connector.Error as exc:
             connection.rollback()
+            if photo_path:
+                (Path(current_app.instance_path) / "private_uploads" / "profile_photos" / photo_path).unlink(missing_ok=True)
             current_app.logger.warning("Private profile save failed: %s",type(exc).__name__)
             flash("Your profile could not be saved. Please try again.","error")
             return render_template("profile.html",profile=_profile_row()),503
@@ -137,3 +142,67 @@ def profile_photo():
     response = send_file(path,mimetype=mime)
     response.headers["Cache-Control"] = "private, no-store"
     return response
+
+
+@profile_bp.post("/profile/delete")
+@login_required
+def delete_profile():
+    """Remove private data and anonymise the account while retaining historical FK integrity."""
+    if request.form.get("confirmation", "").strip() != "DELETE":
+        flash("Type DELETE exactly to confirm profile deletion.", "error")
+        return redirect(url_for("profile.profile"))
+
+    connection = get_db()
+    cursor = connection.cursor(dictionary=True)
+    photo_path = None
+    try:
+        connection.rollback()
+        connection.start_transaction()
+        cursor.execute(
+            "SELECT password_hash FROM users WHERE user_id=%s AND account_status='active' FOR UPDATE",
+            (current_user.user_id,),
+        )
+        account = cursor.fetchone()
+        if not account or not check_password_hash(account["password_hash"], request.form.get("password", "")):
+            connection.rollback()
+            flash("Your password is incorrect. No changes were made.", "error")
+            return redirect(url_for("profile.profile"))
+        cursor.execute("SELECT profile_photo_path FROM user_profiles WHERE user_id=%s FOR UPDATE", (current_user.user_id,))
+        profile_row = cursor.fetchone()
+        photo_path = profile_row.get("profile_photo_path") if profile_row else None
+        cursor.execute(
+            "UPDATE users SET full_name='Deleted Profile', email=%s, password_hash=%s, account_status='closed' WHERE user_id=%s",
+            (f"deleted+{current_user.user_id}@deleted.invalid",
+             generate_password_hash(secrets.token_urlsafe(48), method="scrypt"), current_user.user_id),
+        )
+        cursor.execute("DELETE FROM user_profiles WHERE user_id=%s", (current_user.user_id,))
+        cursor.execute("DELETE FROM travel_preferences WHERE user_id=%s", (current_user.user_id,))
+        cursor.execute("DELETE FROM user_blocks WHERE blocker_user_id=%s OR blocked_user_id=%s",
+                       (current_user.user_id, current_user.user_id))
+        cursor.execute(
+            "UPDATE trips SET trip_status='cancelled' WHERE owner_user_id=%s AND trip_status IN ('open','full')",
+            (current_user.user_id,),
+        )
+        cursor.execute(
+            "UPDATE connection_requests SET request_status='cancelled', responded_at=CURRENT_TIMESTAMP "
+            "WHERE request_status='pending' AND (requester_user_id=%s OR trip_id IN "
+            "(SELECT trip_id FROM trips WHERE owner_user_id=%s))",
+            (current_user.user_id, current_user.user_id),
+        )
+        cursor.execute("DELETE FROM user_trip_history WHERE user_id=%s", (current_user.user_id,))
+        connection.commit()
+    except mysql.connector.Error as exc:
+        connection.rollback()
+        current_app.logger.warning("Account anonymization failed: %s", type(exc).__name__)
+        flash("Your profile could not be deleted right now. Please try again.", "error")
+        return redirect(url_for("profile.profile"))
+    finally:
+        cursor.close()
+
+    if photo_path:
+        (Path(current_app.instance_path) / "private_uploads" / "profile_photos" / photo_path).unlink(missing_ok=True)
+    logout_user()
+    from flask import session
+    session.clear()
+    flash("Your profile was deleted. Historical trip records now show Deleted Profile.", "success")
+    return redirect(url_for("auth.login"))
