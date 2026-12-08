@@ -36,16 +36,22 @@ This runs on GitHub-hosted Codespaces compute, not on the normal repository page
 
 5. Open http://localhost:5000. Stop with Ctrl+C.
 
-## Option D — Linux
+## Option D — Ubuntu/Debian (recommended one-command setup)
 
-1. Install Docker Engine and the Docker Compose v2 plugin for your distribution.
-2. Ensure your account has permission to run Docker commands.
-3. Open a terminal in the extracted/cloned project directory.
-4. Run:
+1. Clone the repository and enter its directory.
+2. Run:
 
-       docker compose up --build
+       bash scripts/quickstart.sh
 
-5. Open http://localhost:5000. Stop with Ctrl+C.
+The quickstart detects and installs missing Docker Engine, Docker Compose v2 and Python 3 packages using apt, starts the Docker service, and uses sudo for Docker only when the current account lacks socket access. It creates or preserves the local .env, reuses an existing Geoapify key without prompting, starts the containers, waits for the database health check, applies safe repeatable migrations and opens the app in the default browser. The operating system may request your sudo password for installation/service authorization.
+
+If a Geoapify key is not already configured, the script offers one optional hidden-input prompt. You can instead leave it blank and edit .env manually later. Rerunning the same command after changing .env applies the new key without losing the database.
+
+To stop the app later, run docker compose down. This keeps the database volume and its data. Never use docker compose down -v unless you intentionally want to permanently erase the database volume.
+
+## Windows/macOS note
+
+Install and start Docker Desktop once using its official installer. The quickstart can use the existing Docker Desktop engine, but does not attempt a silent installation of the desktop application.
 
 ## Configuration and data
 
@@ -63,8 +69,9 @@ This runs on GitHub-hosted Codespaces compute, not on the normal repository page
 
 ## Troubleshooting
 
-- Docker command not found: install/start Docker Desktop (Windows/macOS) or Docker Engine + Compose v2 (Linux).
-- Docker daemon unavailable: open Docker Desktop or start the Docker service.
+- Docker command not found on Ubuntu/Debian: rerun bash scripts/quickstart.sh; it attempts to install Docker Engine and Compose v2 automatically.
+- Docker daemon unavailable: the quickstart attempts to start the Linux Docker service; on Windows/macOS, open Docker Desktop and wait for its engine to start.
+- Browser did not open: visit the App URL printed by the quickstart (normally http://localhost:5000).
 - Port 5000 or 3306 is busy: set APP_PORT_PUBLISHED or MYSQL_PORT_PUBLISHED in .env.
 - MySQL is still starting: wait for its health check; the web service depends on it.
 - SQL changes do not appear: init scripts run only on an empty volume. Back up important data, then deliberately rebuild the volume if appropriate.
