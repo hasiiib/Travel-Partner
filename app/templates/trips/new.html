@@ -13,7 +13,7 @@
         <div class="journey-point-marker origin-marker">A</div>
         <div class="journey-point-content">
           <label for="origin-query">Starting point</label>
-          <input id="origin-query" class="location-query" type="search" autocomplete="off" placeholder="Search a place in Dhaka" data-target="origin_location_id">
+          {savedSelect}<input id="origin-query" class="location-query" type="search" autocomplete="off" placeholder="Search a place in Dhaka" data-target="origin_location_id">{saveTools}
           <div class="location-search-results" role="listbox"></div>
           <select id="origin_location_id" name="origin_location_id" class="route-location visually-hidden" required aria-label="Selected starting point"><option value="">Choose starting point</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
           <p class="selected-location">No starting point selected</p>
@@ -25,7 +25,7 @@
         <div class="journey-point-marker destination-marker">B</div>
         <div class="journey-point-content">
           <label for="destination-query">Destination</label>
-          <input id="destination-query" class="location-query" type="search" autocomplete="off" placeholder="Where do you want to go?" data-target="destination_location_id">
+          {savedSelect}<input id="destination-query" class="location-query" type="search" autocomplete="off" placeholder="Where do you want to go?" data-target="destination_location_id">{saveTools}
           <div class="location-search-results" role="listbox"></div>
           <select id="destination_location_id" name="destination_location_id" class="route-location visually-hidden" required aria-label="Selected destination"><option value="">Choose destination</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
           <p class="selected-location">No destination selected</p>
@@ -36,7 +36,7 @@
           <div class="journey-point-marker stop-marker">+</div>
           <div class="journey-point-content">
             <div class="stoppage-heading"><label>Stoppage</label><button type="button" class="remove-stoppage">Remove</button></div>
-            <input class="location-query" type="search" autocomplete="off" placeholder="Search an optional stoppage" data-target="">
+            {savedSelect}<input class="location-query" type="search" autocomplete="off" placeholder="Search an optional stoppage" data-target="">{saveTools}
             <div class="location-search-results" role="listbox"></div>
             <select class="route-location visually-hidden" name="stop_ids" aria-label="Selected stoppage"><option value="">Choose stoppage</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
             <p class="selected-location">No stoppage selected</p>
@@ -45,18 +45,21 @@
       </template>
     </section>
     <section class="location-tools">
-      <p class="eyebrow">MAP SELECTION</p>
+      <p class="eyebrow">OPTIONAL MAP PICKER</p>
+      <button type="button" id="map-toggle" class="secondary-link" aria-expanded="false">Pin from map</button>
+      <div id="map-picker-controls" hidden>
       <label for="map-target">Choose which location to set on the map</label>
       <select id="map-target">
         <option value="origin_location_id">Starting point</option>
         <option value="destination_location_id">Destination</option>
       </select>
-      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Type to see suggestions, or choose a point directly on the map.</p>
+      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Search a place or choose a saved location. Open the map only when you want to pin a point.</p>
+      </div>
     </section>
     <section class="route-preview" aria-labelledby="route-preview-title">
       <div class="route-preview-heading"><div><p class="eyebrow">ROAD ROUTE PREVIEW</p><h2 id="route-preview-title">Your planned journey</h2></div><span class="route-provider">Geoapify routing</span></div>
-      <div id="trip-map" class="trip-map" role="region" aria-label="Map showing the selected road route" data-tile-url="{{ map_tile_url }}" data-tile-attribution="{{ map_tile_attribution }}"></div>
-      <p id="route-status" class="form-hint" role="status" aria-live="polite">Choose a starting point and destination to preview the road route.</p>
+      <div id="trip-map" class="trip-map" hidden role="region" aria-label="Map showing the selected road route" data-tile-url="{{ map_tile_url }}" data-tile-attribution="{{ map_tile_attribution }}"></div>
+      <p id="route-status" class="form-hint" role="status" aria-live="polite">Choose a starting point and destination to calculate the road route. Open “Pin from map” only if you need to select a point manually.</p>
       <div id="route-summary" class="route-summary" hidden></div>
       <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Routing by Geoapify.</p>
     </section>
