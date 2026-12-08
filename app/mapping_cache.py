@@ -12,6 +12,20 @@ _LOCK = RLock()
 _MAX_ENTRIES = 2048
 
 
+def _freeze(value):
+    if isinstance(value, dict):
+        return tuple(sorted((str(key), _freeze(item)) for key, item in value.items()))
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze(item) for item in value)
+    if isinstance(value, set):
+        return tuple(sorted(_freeze(item) for item in value))
+    try:
+        hash(value)
+        return value
+    except TypeError:
+        return repr(value)
+
+
 def ttl_cache(seconds):
     """Cache successful JSON-like results; never cache exceptions or provider failures."""
     def decorate(function):
@@ -27,7 +41,7 @@ def ttl_cache(seconds):
                 config.get("LOCAL_GEOCODING_BASE_URL"),
                 config.get("LOCAL_ROUTING_BASE_URL"),
             )
-            key = (function.__module__, function.__name__, namespace, args, tuple(sorted(kwargs.items())))
+            key = (function.__module__, function.__name__, namespace, _freeze(args), _freeze(kwargs))
             now = monotonic()
             with _LOCK:
                 cached = _CACHE.get(key)
