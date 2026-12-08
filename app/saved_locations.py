@@ -34,7 +34,11 @@ def list_saved_locations():
                WHERE s.user_id=%s ORDER BY FIELD(s.category,'home','university','office','custom'),s.custom_name""",
             (current_user.user_id,),
         )
-        return jsonify({"saved_locations":cursor.fetchall()})
+        rows=cursor.fetchall()
+        for row in rows:
+            row["latitude"]=float(row["latitude"])
+            row["longitude"]=float(row["longitude"])
+        return jsonify({"saved_locations":rows})
     finally:
         cursor.close()
 
