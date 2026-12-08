@@ -126,6 +126,8 @@ def profile():
             return render_template("profile.html",profile=_profile_row()),503
         finally:
             cursor.close()
+        if photo_path and old_photo_path and old_photo_path != photo_path:
+            (Path(current_app.instance_path) / "private_uploads" / "profile_photos" / old_photo_path).unlink(missing_ok=True)
         current_user.full_name = full_name
         flash("Your private profile details were saved.","success")
         return redirect(url_for("profile.profile"))
@@ -190,6 +192,7 @@ def delete_profile():
             (current_user.user_id, current_user.user_id),
         )
         cursor.execute("UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP WHERE user_id=%s AND participant_role='passenger' AND trip_id IN (SELECT trip_id FROM trips WHERE trip_status IN ('open','full'))", (current_user.user_id,))
+        cursor.execute("UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP WHERE requester_user_id=%s AND request_status='accepted' AND trip_id IN (SELECT trip_id FROM trips WHERE trip_status IN ('open','full'))", (current_user.user_id,))
         cursor.execute("DELETE FROM user_trip_history WHERE user_id=%s", (current_user.user_id,))
         connection.commit()
     except mysql.connector.Error as exc:
