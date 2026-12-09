@@ -35,3 +35,5 @@ Seed account names and emails are fictional; their password_hash values are deli
 - `migrations/20261212_trip_listing_ttl.sql` adds persisted one-hour listing expiry fields. The quickstart applies it automatically to existing volumes; the trip-expiry worker deactivates expired listings without deleting history.
 - `migrations/20261213_public_trip_replacement.sql` stores each accepted passenger's qualifying source route, replacement opt-in/out decisions and in-app notices. It is repeatable and applied by quickstart.
 - Both migrations are included in the consolidated SQL submission file. The CI MySQL build applies each migration twice to verify repeatability.
+
+- `migrations/20261214_atomic_trip_route_replacement.sql` updates route integrity triggers to permit endpoint-stop replacement only while the Flask transaction sets its scoped session flag. Quickstart applies it automatically; CI applies it twice and verifies the trigger set.
