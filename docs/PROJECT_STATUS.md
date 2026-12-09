@@ -100,3 +100,7 @@ Implementation is in a feature branch pending CI: per-participant completion con
 - [x] Rename and remove custom saved places; update the existing Home/University/Office shortcut by saving a replacement.
 - [x] Hide the map by default; expose it only after the user chooses “Pin from map”. Search and saved-place selection work without opening the map.
 - [ ] Complete live browser acceptance for saved-place shortcuts and map pinning on Ubuntu, including multiple users and custom labels.
+
+
+## One-hour active listing lifecycle (2026-12-10)
+Implemented on a feature branch: additive/repeatable migration adds persisted listing-active and expiry fields; new listings receive a one-hour TTL; a dedicated Compose worker deactivates expired listings; Browse Trips, route eligibility, edit and request acceptance use database-clock expiry checks; owners can reactivate a future open trip with seats available. Expiry never deletes trip/history data. CI and local browser acceptance are pending.
