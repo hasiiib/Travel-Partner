@@ -644,12 +644,12 @@ def reactivate_trip(trip_id):
         cursor.execute("SELECT user_id FROM users WHERE user_id=%s FOR UPDATE", (current_user.user_id,))
         cursor.fetchone()
         cursor.execute(
-            "SELECT trip_id,trip_status,seats_available,departure_at FROM trips "
+            "SELECT trip_id,trip_status,seats_available,(departure_at>CURRENT_TIMESTAMP) AS departure_future,(listing_active=1 AND active_until>CURRENT_TIMESTAMP) AS currently_active FROM trips "
             "WHERE trip_id=%s AND owner_user_id=%s FOR UPDATE",
             (trip_id,current_user.user_id),
         )
         trip = cursor.fetchone()
-        if not trip or trip["trip_status"] != "open" or trip["seats_available"] < 1 or trip["departure_at"] <= datetime.now():
+        if not trip or trip["trip_status"] != "open" or trip["seats_available"] < 1 or not trip["departure_future"] or trip["currently_active"]:
             connection.rollback()
             abort(409)
         cursor.execute(
