@@ -134,6 +134,7 @@ info "Applying safe, repeatable database migrations..."
 docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261208_dhaka_rides_and_profiles.sql
 docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261209_trip_history_account_lifecycle.sql
 docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261210_saved_locations.sql
+docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261211_trip_delete_privilege.sql
 
 APP_URL="http://localhost:${APP_PORT}"
 printf '\nTravel Companion is running.\n'

@@ -14,6 +14,11 @@
 
 ## Application
 
+- [x] Group start/destination in one compact selection panel with saved-place, map-pin and save actions in each location dropdown.
+- [x] Improve profile dropdown contrast/focus behavior and add direct My Trips / My Requests navigation.
+- [x] Add a personal My Trips page and enforce one active (open/full) trip per user with an account-row lock during creation.
+- [ ] Add in-app cancellation notifications and participant-driven replacement search (waiting for the replacement-owner workflow decision).
+
 - [x] Flask/MySQL connection with restricted application role.
 - [x] Registration, login, password hashing, CSRF, sessions and profile.
 - [x] Login/register POST rate limits with user-friendly 429 handling and unit coverage.

@@ -1,0 +1,54 @@
+{% extends "auth/base.html" %}
+{% block title %}My trips · Travel Companion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">YOUR JOURNEYS</p>
+    <h1 class="page-title">My trips</h1>
+    <p class="auth-intro">Manage your active trip and review earlier trips. Only one active trip is allowed at a time.</p>
+  </div>
+  {% if not active_trip %}
+    <a class="primary-link" href="{{ url_for('trips.create_trip') }}">Create a trip</a>
+  {% endif %}
+</section>
+{% if trips %}
+  <div class="trip-grid">
+    {% for trip in trips %}
+      <article class="trip-card">
+        <p class="trip-date">{{ trip.departure_at.strftime('%d %b %Y · %H:%M') }}</p>
+        <h2>{{ trip.origin_city }} <span>→</span> {{ trip.destination_city }}</h2>
+        <div class="trip-meta">
+          <span class="status-pill">{{ trip.trip_status|title }}</span>
+          <span>{{ trip.booked_seats }} seat(s) booked</span>
+          {% if trip.trip_status in ('open','full') %}<span>{{ trip.seats_available }} available</span>{% endif %}
+          {% if trip.pending_requests %}<span>{{ trip.pending_requests }} pending request(s)</span>{% endif %}
+        </div>
+        {% if trip.trip_status == 'full' %}
+          <p class="form-hint">This trip is full and hidden from Browse Trips. It is not marked completed until the journey is finished.</p>
+        {% endif %}
+        <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">View trip</a>
+        {% if trip.trip_status in ('open','full') %}
+          {% if trip.booked_seats == 0 %}<a class="secondary-link" href="{{ url_for('trips.edit_trip', trip_id=trip.trip_id) }}">Edit trip</a>{% else %}<p class="form-hint">Editing is locked after a passenger confirms a seat.</p>{% endif %}
+          {% if trip.booked_seats == 0 %}
+            <form method="post" action="{{ url_for('trips.delete_trip', trip_id=trip.trip_id) }}" class="cancel-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="danger-button" type="submit">Delete trip</button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('trips.cancel_trip', trip_id=trip.trip_id) }}" class="cancel-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="danger-button" type="submit">Cancel trip</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="auth-card empty-state">
+    <h2>No trips created yet</h2>
+    <p class="auth-intro">Create your first trip to start finding route-compatible travelers.</p>
+    <a class="primary-link" href="{{ url_for('trips.create_trip') }}">Create a trip</a>
+  </section>
+{% endif %}
+{% endblock %}

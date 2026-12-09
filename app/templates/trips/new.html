@@ -9,34 +9,36 @@
   <form method="post" class="auth-form trip-form" id="trip-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <section class="journey-fields" aria-label="Journey locations">
+      <div class="journey-selection-panel">
       <div class="journey-point">
         <div class="journey-point-marker origin-marker">A</div>
         <div class="journey-point-content">
           <label for="origin-query">Starting point</label>
-          <label class="saved-place-label">Use a saved place</label><select class="saved-place-select"><option value="">Choose saved place…</option>{% for saved in saved_locations %}<option value="{{ saved.location_id }}" data-lat="{{ saved.latitude }}" data-lon="{{ saved.longitude }}" data-label="{{ saved.label|e }}">{{ saved.saved_as }} · {{ saved.label }}</option>{% endfor %}</select><input id="origin-query" class="location-query" type="search" autocomplete="off" placeholder="Search a place in Dhaka" data-target="origin_location_id"><div class="save-place-tools"><select class="save-place-category" aria-label="Save place as"><option value="home">Home</option><option value="university">University</option><option value="office">Office</option><option value="custom">Custom name</option></select><input class="save-place-name" maxlength="60" placeholder="Your saved name" hidden><button type="button" class="save-place-button secondary-link">Save this place</button><span class="save-place-status" role="status"></span></div>
+          <label class="saved-place-label">Use a saved place</label><select class="saved-place-select" aria-label="Location options"><option value="">Location options…</option>{% for saved in saved_locations %}<option value="{{ saved.location_id }}" data-lat="{{ saved.latitude }}" data-lon="{{ saved.longitude }}" data-label="{{ saved.label|e }}">{{ saved.saved_as }} · {{ saved.label }}</option>{% endfor %}<option value="__pin__">Pin from map…</option><option value="__save__">Save selected place…</option></select><input id="origin-query" class="location-query" type="search" autocomplete="off" placeholder="Search a place in Dhaka" data-target="origin_location_id"><div class="save-place-tools" hidden><select class="save-place-category" aria-label="Save place as"><option value="home">Home</option><option value="university">University</option><option value="office">Office</option><option value="custom">Custom name</option></select><input class="save-place-name" maxlength="60" placeholder="Your saved name" hidden><button type="button" class="save-place-button secondary-link">Save this place</button><span class="save-place-status" role="status"></span></div>
           <div class="location-search-results" role="listbox"></div>
           <select id="origin_location_id" name="origin_location_id" class="route-location visually-hidden" required aria-label="Selected starting point"><option value="">Choose starting point</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
           <p class="selected-location">No starting point selected</p>
         </div>
       </div>
-      <div id="stoppages" class="stoppages"></div>
-      <button type="button" id="add-stoppage" class="add-stoppage">＋ Add stoppage</button>
       <div class="journey-point">
         <div class="journey-point-marker destination-marker">B</div>
         <div class="journey-point-content">
           <label for="destination-query">Destination</label>
-          <label class="saved-place-label">Use a saved place</label><select class="saved-place-select"><option value="">Choose saved place…</option>{% for saved in saved_locations %}<option value="{{ saved.location_id }}" data-lat="{{ saved.latitude }}" data-lon="{{ saved.longitude }}" data-label="{{ saved.label|e }}">{{ saved.saved_as }} · {{ saved.label }}</option>{% endfor %}</select><input id="destination-query" class="location-query" type="search" autocomplete="off" placeholder="Where do you want to go?" data-target="destination_location_id"><div class="save-place-tools"><select class="save-place-category" aria-label="Save place as"><option value="home">Home</option><option value="university">University</option><option value="office">Office</option><option value="custom">Custom name</option></select><input class="save-place-name" maxlength="60" placeholder="Your saved name" hidden><button type="button" class="save-place-button secondary-link">Save this place</button><span class="save-place-status" role="status"></span></div>
+          <label class="saved-place-label">Use a saved place</label><select class="saved-place-select" aria-label="Location options"><option value="">Location options…</option>{% for saved in saved_locations %}<option value="{{ saved.location_id }}" data-lat="{{ saved.latitude }}" data-lon="{{ saved.longitude }}" data-label="{{ saved.label|e }}">{{ saved.saved_as }} · {{ saved.label }}</option>{% endfor %}<option value="__pin__">Pin from map…</option><option value="__save__">Save selected place…</option></select><input id="destination-query" class="location-query" type="search" autocomplete="off" placeholder="Where do you want to go?" data-target="destination_location_id"><div class="save-place-tools" hidden><select class="save-place-category" aria-label="Save place as"><option value="home">Home</option><option value="university">University</option><option value="office">Office</option><option value="custom">Custom name</option></select><input class="save-place-name" maxlength="60" placeholder="Your saved name" hidden><button type="button" class="save-place-button secondary-link">Save this place</button><span class="save-place-status" role="status"></span></div>
           <div class="location-search-results" role="listbox"></div>
           <select id="destination_location_id" name="destination_location_id" class="route-location visually-hidden" required aria-label="Selected destination"><option value="">Choose destination</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
           <p class="selected-location">No destination selected</p>
         </div>
       </div>
+      </div>
+      <div id="stoppages" class="stoppages"></div>
+      <button type="button" id="add-stoppage" class="add-stoppage">＋ Add stoppage</button>
       <template id="stoppage-template">
         <div class="journey-point stoppage-point">
           <div class="journey-point-marker stop-marker">+</div>
           <div class="journey-point-content">
             <div class="stoppage-heading"><label>Stoppage</label><button type="button" class="remove-stoppage">Remove</button></div>
-            <label class="saved-place-label">Use a saved place</label><select class="saved-place-select"><option value="">Choose saved place…</option>{% for saved in saved_locations %}<option value="{{ saved.location_id }}" data-lat="{{ saved.latitude }}" data-lon="{{ saved.longitude }}" data-label="{{ saved.label|e }}">{{ saved.saved_as }} · {{ saved.label }}</option>{% endfor %}</select><input class="location-query" type="search" autocomplete="off" placeholder="Search an optional stoppage" data-target=""><div class="save-place-tools"><select class="save-place-category" aria-label="Save place as"><option value="home">Home</option><option value="university">University</option><option value="office">Office</option><option value="custom">Custom name</option></select><input class="save-place-name" maxlength="60" placeholder="Your saved name" hidden><button type="button" class="save-place-button secondary-link">Save this place</button><span class="save-place-status" role="status"></span></div>
+            <label class="saved-place-label">Use a saved place</label><select class="saved-place-select" aria-label="Location options"><option value="">Location options…</option>{% for saved in saved_locations %}<option value="{{ saved.location_id }}" data-lat="{{ saved.latitude }}" data-lon="{{ saved.longitude }}" data-label="{{ saved.label|e }}">{{ saved.saved_as }} · {{ saved.label }}</option>{% endfor %}<option value="__pin__">Pin from map…</option><option value="__save__">Save selected place…</option></select><input class="location-query" type="search" autocomplete="off" placeholder="Search an optional stoppage" data-target=""><div class="save-place-tools" hidden><select class="save-place-category" aria-label="Save place as"><option value="home">Home</option><option value="university">University</option><option value="office">Office</option><option value="custom">Custom name</option></select><input class="save-place-name" maxlength="60" placeholder="Your saved name" hidden><button type="button" class="save-place-button secondary-link">Save this place</button><span class="save-place-status" role="status"></span></div>
             <div class="location-search-results" role="listbox"></div>
             <select class="route-location visually-hidden" name="stop_ids" aria-label="Selected stoppage"><option value="">Choose stoppage</option>{% for location in locations %}<option value="{{ location.location_id }}" data-lat="{{ location.latitude }}" data-lon="{{ location.longitude }}">{{ location.display_name or location.city }}{% if not location.display_name %}{% if location.region %}, {{ location.region }}{% endif %}, {{ location.country }}{% endif %}</option>{% endfor %}</select>
             <p class="selected-location">No stoppage selected</p>
@@ -44,17 +46,16 @@
         </div>
       </template>
     </section>
-    <section class="location-tools">
-      <p class="eyebrow">OPTIONAL MAP PICKER</p>
-      <button type="button" id="map-toggle" class="secondary-link" aria-expanded="false">Pin from map</button>
+    <section class="location-tools" aria-label="Map picker">
+      <button type="button" id="map-toggle" class="visually-hidden" aria-expanded="false" tabindex="-1">Pin from map</button>
       <div id="map-picker-controls" hidden>
-      <label for="map-target">Choose which location to set on the map</label>
-      <select id="map-target">
-        <option value="origin_location_id">Starting point</option>
-        <option value="destination_location_id">Destination</option>
-      </select>
+        <label for="map-target">Choose which location to set on the map</label>
+        <select id="map-target">
+          <option value="origin_location_id">Starting point</option>
+          <option value="destination_location_id">Destination</option>
+        </select>
       </div>
-      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Search a place or choose a saved location. Open the map only when you want to pin a point.</p>
+      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Use a location's options dropdown to choose a saved place, pin from the map or save your selection.</p>
     </section>
     <section class="route-preview" aria-labelledby="route-preview-title">
       <div class="route-preview-heading"><div><p class="eyebrow">ROAD ROUTE PREVIEW</p><h2 id="route-preview-title">Your planned journey</h2></div><span class="route-provider">Geoapify routing</span></div>

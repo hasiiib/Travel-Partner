@@ -2,6 +2,10 @@
 
 ## Trip management
 
+- A traveler may have only one active owned trip at a time. Active means `open` or `full`; the server locks the user's account row before checking and inserting so concurrent submissions cannot create duplicate active trips.
+- The personal My Trips page shows owned trips and their status, booked seats, available seats and pending requests. The My Requests page shows outgoing and incoming connection requests.
+- A trip with zero remaining seats changes to `full` and is excluded from Browse Trips. `full` is not the same as `completed`; completion remains a separate participant-confirmation lifecycle.
+
 - Authenticated users can browse open trips and view trip details.
 - A trip owner can create a trip with a starting point, final destination and up to three ordered intermediate stops.
 - Trip and all route-stop rows are inserted in one database transaction.
@@ -13,6 +17,7 @@
 - If departure changes or available seats are set to zero, pending connection requests are cancelled in the same transaction.
 - Once a request is accepted, trip editing is locked to protect the accepted travel commitment.
 - Only the owner can cancel a trip. Cancelling a trip changes its pending and accepted connection requests to cancelled in the same transaction.
+- An owner may permanently delete a trip only while no confirmed passenger has joined. Once passengers have joined, the trip must be cancelled rather than deleted so shared participant history is not destroyed.
 
 ## Route matching
 

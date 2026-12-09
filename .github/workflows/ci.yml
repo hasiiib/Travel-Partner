@@ -154,6 +154,10 @@ jobs:
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name='saved_locations'")" -eq 1
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='saved_locations' AND column_name='preset_key'")" -eq 1
           test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema='travel_companion' AND table_name='saved_locations' AND index_name IN ('uq_saved_locations_preset','uq_saved_locations_custom_name')")" -eq 2
+      - name: Apply trip deletion privilege migration twice
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261211_trip_delete_privilege.sql
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261211_trip_delete_privilege.sql
       - name: Verify Flask MySQL connectivity with restricted app role
         env:
           DB_HOST: 127.0.0.1
@@ -201,7 +205,7 @@ jobs:
       - name: Clean up trip edit integration data
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test', 'ci.trip.edit.owner2@example.test'))"
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test')"
       - name: Run route-aware matching integration tests
         env:
@@ -243,7 +247,7 @@ jobs:
       - name: Clean up connection request integration data
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.request.owner@example.test', 'ci.request.sender@example.test', 'ci.request.other@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.request.owner@example.test', 'ci.request.sender@example.test', 'ci.request.other@example.test', 'ci.request.owner2@example.test', 'ci.request.owner3@example.test'))"
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.request.owner@example.test', 'ci.request.sender@example.test', 'ci.request.other@example.test')"
       - name: Run block management integration tests
         env:

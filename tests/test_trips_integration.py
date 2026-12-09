@@ -57,6 +57,8 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
         owner_client = login(owner_email)
         new_trip_page = owner_client.get("/trips/new")
         token = re.search(rb'name="csrf_token" value="([^"]+)"', new_trip_page.data).group(1).decode()
+        self.assertIn(b"Pin from map", new_trip_page.data)
+        self.assertIn(b"Save selected place", new_trip_page.data)
         response = owner_client.post(
             "/trips/new",
             data={
@@ -100,6 +102,17 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual([row["city"] for row in route], ["CI Natun Bazar", "CI Badda", "CI Gulshan", "CI Rampura"])
         trip_id = int(response.headers["Location"].rsplit("/", 1)[-1])
 
+        # A traveler cannot create a second active trip; their personal trip
+        # page exposes the existing trip and its seat/request state.
+        blocked_create = owner_client.get("/trips/new")
+        self.assertEqual(blocked_create.status_code, 302)
+        self.assertEqual(blocked_create.headers["Location"], f"/trips/{trip_id}")
+        my_trips = owner_client.get("/trips/mine")
+        self.assertEqual(my_trips.status_code, 200)
+        self.assertIn(b"CI Natun Bazar", my_trips.data)
+        my_requests = owner_client.get("/requests")
+        self.assertEqual(my_requests.status_code, 200)
+
         other_client = login(other_email)
         other_detail = other_client.get(f"/trips/{trip_id}")
         other_token = re.search(rb'name="csrf_token" value="([^"]+)"', other_detail.data).group(1).decode()
@@ -112,3 +125,7 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(cancelled.status_code, 302)
         final_detail = owner_client.get(f"/trips/{trip_id}")
         self.assertIn(b"cancelled", final_detail.data)
+        deleted = owner_client.post(f"/trips/{trip_id}/delete", data={"csrf_token": owner_token})
+        self.assertEqual(deleted.status_code, 302)
+        self.assertEqual(deleted.headers["Location"], "/trips/mine")
+        self.assertEqual(owner_client.get(f"/trips/{trip_id}").status_code, 404)

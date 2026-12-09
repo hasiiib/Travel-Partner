@@ -88,6 +88,34 @@ def _render_trip_form(locations, status=200):
     ), status
 
 
+@trips_bp.get("/mine")
+@login_required
+def my_trips():
+    """Show trips created by the signed-in traveler, including their lifecycle status."""
+    cursor = get_db().cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT t.trip_id,t.departure_at,t.trip_status,t.seats_available,t.vehicle_mode,
+                   COALESCE(origin.display_name,origin.city) AS origin_city,
+                   COALESCE(destination.display_name,destination.city) AS destination_city,
+                   (SELECT COUNT(*) FROM connection_requests cr
+                    WHERE cr.trip_id=t.trip_id AND cr.request_status='accepted') AS booked_seats,
+                   (SELECT COUNT(*) FROM connection_requests cr
+                    WHERE cr.trip_id=t.trip_id AND cr.request_status='pending') AS pending_requests
+            FROM trips t
+            JOIN locations origin ON origin.location_id=t.origin_location_id
+            JOIN locations destination ON destination.location_id=t.destination_location_id
+            WHERE t.owner_user_id=%s
+            ORDER BY CASE t.trip_status WHEN 'open' THEN 0 WHEN 'full' THEN 1
+                     WHEN 'cancelled' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END,
+                     t.departure_at DESC,t.trip_id DESC
+        """, (current_user.user_id,))
+        trips = cursor.fetchall()
+    finally:
+        cursor.close()
+    return render_template("trips/mine.html", trips=trips, active_trip=any(t["trip_status"] in ("open", "full") for t in trips))
+
+
 @trips_bp.get("")
 @login_required
 def list_trips():
@@ -193,6 +221,18 @@ def create_trip():
         return _render_trip_form([], 503)
 
     if request.method == "GET":
+        cursor = get_db().cursor()
+        try:
+            cursor.execute(
+                "SELECT trip_id FROM trips WHERE owner_user_id=%s AND trip_status IN ('open','full') ORDER BY trip_id DESC LIMIT 1",
+                (current_user.user_id,),
+            )
+            active_trip = cursor.fetchone()
+        finally:
+            cursor.close()
+        if active_trip:
+            flash("You already have one active trip. Edit or cancel it before creating another.", "warning")
+            return redirect(url_for("trips.trip_detail", trip_id=active_trip[0]))
         return _render_trip_form(locations)
 
     try:
@@ -281,6 +321,19 @@ def create_trip():
     try:
         connection.rollback()
         connection.start_transaction()
+        # Serialize trip creation per account so concurrent submissions cannot
+        # create two active trips for the same traveler.
+        cursor.execute("SELECT user_id FROM users WHERE user_id=%s FOR UPDATE", (current_user.user_id,))
+        cursor.fetchone()
+        cursor.execute(
+            "SELECT trip_id FROM trips WHERE owner_user_id=%s AND trip_status IN ('open','full') LIMIT 1 FOR UPDATE",
+            (current_user.user_id,),
+        )
+        existing_active_trip = cursor.fetchone()
+        if existing_active_trip:
+            connection.rollback()
+            flash("You already have one active trip. Edit or cancel it before creating another.", "warning")
+            return redirect(url_for("trips.trip_detail", trip_id=existing_active_trip[0]))
         cursor.execute(
             """
             INSERT INTO trips (
@@ -529,6 +582,54 @@ def edit_trip(trip_id):
     else:
         flash("Trip details updated.", "success")
     return redirect(url_for("trips.trip_detail", trip_id=trip_id))
+
+
+@trips_bp.post("/<int:trip_id>/delete")
+@login_required
+def delete_trip(trip_id):
+    """Hard-delete an unjoined trip; preserve shared history once passengers joined."""
+    connection = get_db()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        connection.rollback()
+        connection.start_transaction()
+        cursor.execute(
+            "SELECT trip_id,owner_user_id FROM trips WHERE trip_id=%s FOR UPDATE",
+            (trip_id,),
+        )
+        trip = cursor.fetchone()
+        if not trip or trip["owner_user_id"] != current_user.user_id:
+            connection.rollback()
+            abort(404)
+        cursor.execute(
+            "SELECT COUNT(*) AS passenger_count FROM trip_participants "
+            "WHERE trip_id=%s AND participant_role='passenger' AND participant_status='active'",
+            (trip_id,),
+        )
+        passenger_count = int(cursor.fetchone()["passenger_count"])
+        if passenger_count:
+            connection.rollback()
+            flash("This trip has confirmed passengers. Cancel it instead so their travel history can be preserved.", "warning")
+            return redirect(url_for("trips.trip_detail", trip_id=trip_id))
+        cursor.execute(
+            "UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP "
+            "WHERE trip_id=%s AND request_status='pending'",
+            (trip_id,),
+        )
+        cursor.execute("DELETE FROM trips WHERE trip_id=%s AND owner_user_id=%s", (trip_id,current_user.user_id))
+        if cursor.rowcount != 1:
+            connection.rollback()
+            abort(409)
+        connection.commit()
+    except mysql.connector.Error as exc:
+        connection.rollback()
+        current_app.logger.warning("Trip deletion failed: %s", type(exc).__name__)
+        flash("The trip could not be deleted. Please try again.", "error")
+        return redirect(url_for("trips.my_trips"))
+    finally:
+        cursor.close()
+    flash("Your trip was deleted.", "success")
+    return redirect(url_for("trips.my_trips"))
 
 
 @trips_bp.post("/<int:trip_id>/cancel")

@@ -13,6 +13,8 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
     def test_candidate_destination_must_be_on_my_route_and_blocks_exclude_matches(self):
         owner_email = "ci.match.owner@example.test"
         candidate_email = "ci.match.candidate@example.test"
+        bypass_email = "ci.match.bypass@example.test"
+        local_owner_email = "ci.match.local-owner@example.test"
         password = "Correct-Horse-Battery-9!"
         app = create_app({
             "TESTING": True,
@@ -24,6 +26,8 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
         with app.app_context():
             create_user("CI Match Owner", owner_email, password)
             create_user("CI Match Candidate", candidate_email, password)
+            create_user("CI Match Bypass", bypass_email, password)
+            create_user("CI Match Local Owner", local_owner_email, password)
             cursor = get_db().cursor(dictionary=True)
             try:
                 test_places = [
@@ -82,6 +86,8 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
 
         owner_client = login(owner_email)
         candidate_client = login(candidate_email)
+        bypass_client = login(bypass_email)
+        local_owner_client = login(local_owner_email)
 
         def fake_route(waypoints, mode="drive"):
             return {
@@ -112,7 +118,7 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
                 "2027-08-20T10:30",
             )
             bypass_trip_id = create_trip(
-                candidate_client,
+                bypass_client,
                 locations["CI Match Dhaka"],
                 locations["CI Match Tejgaon"],
                 "2027-08-20T10:45",
@@ -121,7 +127,7 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
         app.config["MAP_PROVIDER"] = "local"
         with patch("app.trips.route_geojson", side_effect=fake_route):
             local_trip_id = create_trip(
-                owner_client,
+                local_owner_client,
                 locations["CI Match Dhaka"],
                 locations["CI Match Badda"],
                 "2027-08-20T11:00",
