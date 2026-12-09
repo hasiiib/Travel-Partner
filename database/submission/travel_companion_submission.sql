@@ -785,3 +785,119 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_replacement_offers
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_notifications TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE ON travel_companion.trip_participants TO 'travel_app_role';
 
+
+
+
+-- ============================================================
+-- Source: database/migrations/20261211_trip_delete_privilege.sql
+-- ============================================================
+
+-- Add only the privilege required for owner-authorized trip deletion.
+-- The Flask route verifies ownership and blocks deletion after a passenger joins.
+USE travel_companion;
+GRANT DELETE ON travel_companion.trips TO 'travel_app_role';
+
+
+-- ============================================================
+-- Source: database/migrations/20261212_trip_listing_ttl.sql
+-- ============================================================
+
+USE travel_companion;
+DELIMITER $$
+DROP PROCEDURE IF EXISTS migrate_trip_listing_ttl$$
+CREATE PROCEDURE migrate_trip_listing_ttl()
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='listing_active'
+  ) THEN
+    ALTER TABLE trips ADD COLUMN listing_active TINYINT(1) NOT NULL DEFAULT 1;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='active_until'
+  ) THEN
+    ALTER TABLE trips ADD COLUMN active_until DATETIME NULL;
+  END IF;
+  UPDATE trips
+  SET active_until=DATE_ADD(created_at, INTERVAL 1 HOUR),
+      listing_active=CASE
+        WHEN trip_status IN ('open','full')
+         AND DATE_ADD(created_at, INTERVAL 1 HOUR)>CURRENT_TIMESTAMP THEN 1
+        ELSE 0
+      END
+  WHERE active_until IS NULL;
+END$$
+CALL migrate_trip_listing_ttl()$$
+DROP PROCEDURE migrate_trip_listing_ttl$$
+DELIMITER ;
+
+
+-- ============================================================
+-- Source: database/migrations/20261213_public_trip_replacement.sql
+-- ============================================================
+
+USE travel_companion;
+
+-- Keep the route a passenger used to qualify for the shared trip.
+DELIMITER $$
+DROP PROCEDURE IF EXISTS migrate_trip_replacement_source_route$$
+CREATE PROCEDURE migrate_trip_replacement_source_route()
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema=DATABASE() AND table_name='trip_participants' AND column_name='source_trip_id'
+  ) THEN
+    ALTER TABLE trip_participants ADD COLUMN source_trip_id BIGINT UNSIGNED NULL;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.table_constraints
+    WHERE constraint_schema=DATABASE() AND table_name='trip_participants'
+      AND constraint_name='fk_trip_participant_source_trip'
+  ) THEN
+    ALTER TABLE trip_participants
+      ADD CONSTRAINT fk_trip_participant_source_trip
+      FOREIGN KEY (source_trip_id) REFERENCES trips(trip_id)
+      ON UPDATE CASCADE ON DELETE SET NULL;
+  END IF;
+END$$
+CALL migrate_trip_replacement_source_route()$$
+DROP PROCEDURE migrate_trip_replacement_source_route$$
+DELIMITER ;
+
+CREATE TABLE IF NOT EXISTS trip_replacement_offers (
+  offer_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  trip_id BIGINT UNSIGNED NOT NULL,
+  passenger_user_id BIGINT UNSIGNED NOT NULL,
+  source_trip_id BIGINT UNSIGNED NULL,
+  response_status ENUM('pending','opt_in','opt_out','selected','not_selected','incompatible') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  responded_at DATETIME NULL,
+  PRIMARY KEY (offer_id),
+  CONSTRAINT uq_trip_replacement_passenger UNIQUE (trip_id,passenger_user_id),
+  CONSTRAINT fk_replacement_offer_trip FOREIGN KEY (trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_replacement_offer_user FOREIGN KEY (passenger_user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_replacement_offer_source FOREIGN KEY (source_trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE SET NULL,
+  INDEX idx_replacement_offer_pending (trip_id,response_status),
+  INDEX idx_replacement_offer_user (passenger_user_id,response_status,created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_notifications (
+  notification_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  trip_id BIGINT UNSIGNED NULL,
+  notification_type VARCHAR(40) NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  message VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  read_at DATETIME NULL,
+  PRIMARY KEY (notification_id),
+  CONSTRAINT fk_user_notifications_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_user_notifications_trip FOREIGN KEY (trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE SET NULL,
+  INDEX idx_user_notifications_inbox (user_id,read_at,created_at)
+) ENGINE=InnoDB;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_replacement_offers TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_notifications TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE ON travel_companion.trip_participants TO 'travel_app_role';
+
