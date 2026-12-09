@@ -686,29 +686,96 @@ def reactivate_trip(trip_id):
 @login_required
 def cancel_trip(trip_id):
     connection = get_db()
-    cursor = connection.cursor()
+    cursor = connection.cursor(dictionary=True)
     try:
+        connection.rollback()
+        connection.start_transaction()
         cursor.execute(
-            """
-            UPDATE trips
-            SET trip_status = 'cancelled', seats_available = 0
-            WHERE trip_id = %s
-              AND owner_user_id = %s
-              AND trip_status IN ('open', 'full')
-            """,
-            (trip_id, current_user.user_id),
+            "SELECT trip_id,owner_user_id,trip_status,offering_own_vehicle "
+            "FROM trips WHERE trip_id=%s FOR UPDATE",
+            (trip_id,),
         )
-        if cursor.rowcount != 1:
+        trip = cursor.fetchone()
+        if not trip or trip["owner_user_id"] != current_user.user_id or trip["trip_status"] not in ("open","full"):
             connection.rollback()
             abort(404)
+
         cursor.execute(
             """
-            UPDATE connection_requests
-            SET request_status = 'cancelled', responded_at = CURRENT_TIMESTAMP
-            WHERE trip_id = %s AND request_status IN ('pending', 'accepted')
+            SELECT p.user_id,p.source_trip_id
+            FROM trip_participants p
+            JOIN connection_requests cr
+              ON cr.trip_id=p.trip_id AND cr.requester_user_id=p.user_id
+             AND cr.request_status='accepted'
+            WHERE p.trip_id=%s AND p.participant_role='passenger'
+              AND p.participant_status='active'
+            FOR UPDATE
             """,
             (trip_id,),
         )
+        passengers = cursor.fetchall()
+        public_vehicle = not bool(trip["offering_own_vehicle"]) and bool(passengers)
+
+        cursor.execute(
+            """
+            UPDATE trips SET trip_status='cancelled',seats_available=0,listing_active=0
+            WHERE trip_id=%s AND owner_user_id=%s AND trip_status IN ('open','full')
+            """,
+            (trip_id,current_user.user_id),
+        )
+        if cursor.rowcount != 1:
+            connection.rollback()
+            abort(409)
+
+        cursor.execute(
+            """
+            UPDATE connection_requests
+            SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP
+            WHERE trip_id=%s AND request_status='pending'
+            """,
+            (trip_id,),
+        )
+
+        if public_vehicle:
+            for passenger in passengers:
+                cursor.execute(
+                    """
+                    INSERT INTO trip_replacement_offers
+                        (trip_id,passenger_user_id,source_trip_id,response_status)
+                    VALUES (%s,%s,%s,'pending')
+                    ON DUPLICATE KEY UPDATE source_trip_id=VALUES(source_trip_id),
+                        response_status='pending',responded_at=NULL,created_at=CURRENT_TIMESTAMP
+                    """,
+                    (trip_id,passenger["user_id"],passenger["source_trip_id"]),
+                )
+                cursor.execute(
+                    """
+                    INSERT INTO user_notifications
+                        (user_id,trip_id,notification_type,title,message)
+                    VALUES (%s,%s,'replacement_offer','Trip owner cancelled',
+                            'The public trip owner cancelled. Choose whether you want to help find a compatible replacement owner.')
+                    """,
+                    (passenger["user_id"],trip_id),
+                )
+        else:
+            cursor.execute(
+                """
+                UPDATE connection_requests
+                SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP
+                WHERE trip_id=%s AND request_status='accepted'
+                """,
+                (trip_id,),
+            )
+            for passenger in passengers:
+                cursor.execute(
+                    """
+                    INSERT INTO user_notifications
+                        (user_id,trip_id,notification_type,title,message)
+                    VALUES (%s,%s,'trip_cancelled','Trip cancelled',
+                            'The trip owner cancelled this private-vehicle trip. No replacement owner search is available.')
+                    """,
+                    (passenger["user_id"],trip_id),
+                )
         connection.commit()
     except mysql.connector.Error as exc:
         connection.rollback()
@@ -718,7 +785,10 @@ def cancel_trip(trip_id):
     finally:
         cursor.close()
 
-    flash("Your trip has been cancelled.", "success")
+    if public_vehicle:
+        flash("Trip cancelled. Confirmed passengers have been notified to opt in or out of a replacement-owner search.", "success")
+    else:
+        flash("Your trip has been cancelled. Confirmed passengers have been notified; private trips do not get a replacement owner.", "success")
     return redirect(url_for("trips.trip_detail", trip_id=trip_id))
 
 
