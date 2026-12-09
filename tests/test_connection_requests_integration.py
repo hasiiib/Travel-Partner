@@ -173,6 +173,28 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(request_after_accept["request_status"], "accepted")
         self.assertIsNotNone(request_after_accept["responded_at"])
 
+        other_own_trip = create_trip(other, "CI second passenger own route", 2)
+        other_sent = other.post(
+            f"/requests/trips/{first_trip}",
+            data={"csrf_token": csrf_token(other, f"/trips/{first_trip}"), "message": "I also fit this route"},
+        )
+        self.assertEqual(other_sent.status_code, 302)
+        with app.app_context():
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT request_id FROM connection_requests WHERE trip_id=%s AND requester_user_id=(SELECT user_id FROM users WHERE email=%s)",
+                    (first_trip,other_email),
+                )
+                other_request_id = cursor.fetchone()["request_id"]
+            finally:
+                cursor.close()
+        other_accepted = owner.post(
+            f"/requests/{other_request_id}/accept",
+            data={"csrf_token": csrf_token(owner, "/requests")},
+        )
+        self.assertEqual(other_accepted.status_code, 302)
+
         # A public-vehicle owner cancellation asks every confirmed passenger
         # whether they want to help find a replacement owner. The volunteer's
         # own route becomes the shared trip route and their old route is closed.
@@ -187,40 +209,69 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
             cursor = get_db().cursor(dictionary=True)
             try:
                 cursor.execute(
-                    "SELECT offer_id,source_trip_id,response_status FROM trip_replacement_offers WHERE trip_id=%s",
+                    "SELECT offer_id,passenger_user_id,source_trip_id,response_status FROM trip_replacement_offers WHERE trip_id=%s ORDER BY passenger_user_id",
                     (first_trip,),
                 )
-                replacement_offer = cursor.fetchone()
-                self.assertEqual(replacement_offer["source_trip_id"], requester_own_trip)
-                self.assertEqual(replacement_offer["response_status"], "pending")
+                replacement_offers = cursor.fetchall()
+                self.assertEqual(len(replacement_offers),2)
+                self.assertEqual(
+                    {row["source_trip_id"] for row in replacement_offers},
+                    {requester_own_trip,other_own_trip},
+                )
+                self.assertTrue(all(row["response_status"] == "pending" for row in replacement_offers))
             finally:
                 cursor.close()
+        requester_offer = next(row for row in replacement_offers if row["source_trip_id"] == requester_own_trip)
+        other_offer = next(row for row in replacement_offers if row["source_trip_id"] == other_own_trip)
         opted_in = requester.post(
-            f"/requests/replacements/{replacement_offer['offer_id']}/opt_in",
+            f"/requests/replacements/{requester_offer['offer_id']}/opt_in",
             data={"csrf_token": csrf_token(requester, "/requests")},
         )
         self.assertEqual(opted_in.status_code, 302)
+        waiting_page = other.get("/requests")
+        self.assertIn(b"Replacement-owner requests", waiting_page.data)
+        other_opted_in = other.post(
+            f"/requests/replacements/{other_offer['offer_id']}/opt_in",
+            data={"csrf_token": csrf_token(other, "/requests")},
+        )
+        self.assertEqual(other_opted_in.status_code, 302)
         with app.app_context():
             cursor = get_db().cursor(dictionary=True)
             try:
                 cursor.execute(
-                    "SELECT owner_user_id,trip_status,seats_available,destination_location_id FROM trips WHERE trip_id=%s",
+                    "SELECT owner_user_id,trip_status,seats_available FROM trips WHERE trip_id=%s",
                     (first_trip,),
                 )
                 replaced_trip = cursor.fetchone()
                 cursor.execute("SELECT user_id FROM users WHERE email=%s",(requester_email,))
                 requester_id = cursor.fetchone()["user_id"]
-                self.assertEqual(replaced_trip["owner_user_id"], requester_id)
+                cursor.execute("SELECT user_id FROM users WHERE email=%s",(other_email,))
+                other_id = cursor.fetchone()["user_id"]
+                self.assertIn(replaced_trip["owner_user_id"],(requester_id,other_id))
                 self.assertEqual(replaced_trip["trip_status"], "open")
-                cursor.execute("SELECT trip_status FROM trips WHERE trip_id=%s",(requester_own_trip,))
+                self.assertEqual(replaced_trip["seats_available"], 1)
+                selected_id = replaced_trip["owner_user_id"]
+                remaining_id = other_id if selected_id == requester_id else requester_id
+                selected_source = requester_own_trip if selected_id == requester_id else other_own_trip
+                remaining_source = other_own_trip if selected_id == requester_id else requester_own_trip
+                cursor.execute("SELECT trip_status FROM trips WHERE trip_id=%s",(selected_source,))
                 self.assertEqual(cursor.fetchone()["trip_status"], "cancelled")
+                cursor.execute("SELECT trip_status FROM trips WHERE trip_id=%s",(remaining_source,))
+                self.assertEqual(cursor.fetchone()["trip_status"], "open")
                 cursor.execute(
                     "SELECT participant_role,participant_status FROM trip_participants WHERE trip_id=%s AND user_id=%s",
-                    (first_trip,requester_id),
+                    (first_trip,selected_id),
                 )
                 new_owner_participant = cursor.fetchone()
                 self.assertEqual(new_owner_participant["participant_role"], "owner")
                 self.assertEqual(new_owner_participant["participant_status"], "active")
+                cursor.execute(
+                    "SELECT participant_role,participant_status FROM trip_participants WHERE trip_id=%s AND user_id=%s",
+                    (first_trip,remaining_id),
+                )
+                remaining_participant = cursor.fetchone()
+                self.assertEqual(remaining_participant["participant_role"], "passenger")
+                self.assertEqual(remaining_participant["participant_status"], "active")
             finally:
                 cursor.close()
 
