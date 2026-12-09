@@ -805,13 +805,18 @@ BEGIN
         ELSE 0
       END
   WHERE active_until IS NULL;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.statistics
+    WHERE table_schema=DATABASE() AND table_name='trips' AND index_name='idx_trip_listing_expiry'
+  ) THEN
+    ALTER TABLE trips ADD INDEX idx_trip_listing_expiry (listing_active,active_until,trip_status);
+  END IF;
 END$$
 CALL migrate_trip_listing_ttl()$$
 DROP PROCEDURE migrate_trip_listing_ttl$$
 DELIMITER ;
 
 
--- ============================================================
 -- Source: database/migrations/20261213_public_trip_replacement.sql
 -- ============================================================
 
