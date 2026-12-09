@@ -10,7 +10,7 @@ from .mapping_service import MappingProviderError, geocode_address, route_geojso
 from .route_matching_service import match_route_geometries
 from .dhaka_scope import is_dhaka_point
 from .fare import calculate_fare_shares
-from .route_eligibility import has_compatible_trip
+from .route_eligibility import find_compatible_trip_id, has_compatible_trip
 
 trips_bp = Blueprint("trips", __name__, url_prefix="/trips")
 
@@ -715,6 +715,21 @@ def cancel_trip(trip_id):
         )
         passengers = cursor.fetchall()
         public_vehicle = not bool(trip["offering_own_vehicle"]) and bool(passengers)
+        if public_vehicle:
+            # Backfill source routes for passengers accepted before this
+            # migration introduced trip_participants.source_trip_id.
+            for passenger in passengers:
+                if passenger["source_trip_id"] is None:
+                    source_trip_id = find_compatible_trip_id(
+                        cursor,trip_id,passenger["user_id"]
+                    )
+                    if source_trip_id is not None:
+                        passenger["source_trip_id"] = source_trip_id
+                        cursor.execute(
+                            "UPDATE trip_participants SET source_trip_id=%s "
+                            "WHERE trip_id=%s AND user_id=%s",
+                            (source_trip_id,trip_id,passenger["user_id"]),
+                        )
 
         cursor.execute(
             """
