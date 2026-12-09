@@ -28,7 +28,10 @@ services:
     ports:
       - "127.0.0.1:${APP_PORT_PUBLISHED:-5000}:5000"
     depends_on:
-      trip-expiry-worker:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  trip-expiry-worker:
     build:
       context: .
       dockerfile: Dockerfile
@@ -43,9 +46,6 @@ services:
       TRIP_EXPIRY_POLL_SECONDS: ${TRIP_EXPIRY_POLL_SECONDS:-30}
     depends_on:
       db:
-        condition: service_healthy
-    restart: unless-stopped
-  db:
         condition: service_healthy
     restart: unless-stopped
   db:
