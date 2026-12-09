@@ -104,3 +104,7 @@ Implementation is in a feature branch pending CI: per-participant completion con
 
 ## One-hour active listing lifecycle (2026-12-10)
 Implemented on a feature branch: additive/repeatable migration adds persisted listing-active and expiry fields; new listings receive a one-hour TTL; a dedicated Compose worker deactivates expired listings; Browse Trips, route eligibility, edit and request acceptance use database-clock expiry checks; owners can reactivate a future open trip with seats available. Expiry never deletes trip/history data. CI and local browser acceptance are pending.
+
+
+## Public-trip replacement owner workflow (2026-12-10)
+Implemented on a feature branch: accepted passengers retain the source trip route used to qualify for the shared trip. Public-vehicle owner cancellation creates per-passenger in-app opt-in/out offers. After every passenger responds, the system randomly selects among volunteers whose active source route has the same canonical origin and contains every other opted-in passenger's destination on its directed road geometry. The selected route replaces the shared trip route; the source listing is closed and remaining opted-in passengers retain accepted seats. If no route fits all volunteers, the trip remains cancelled and accepted requests are closed. Private-vehicle cancellation sends an in-app cancellation notice and never starts replacement ownership. CI and manual browser acceptance are pending.
