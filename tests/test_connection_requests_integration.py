@@ -291,6 +291,11 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
                 third_request_id = cursor.fetchone()["request_id"]
             finally:
                 cursor.close()
+        private_accepted = owner_three.post(
+            f"/requests/{third_request_id}/accept",
+            data={"csrf_token": csrf_token(owner_three, "/requests")},
+        )
+        self.assertEqual(private_accepted.status_code, 302)
         cancelled_trip = owner_three.post(
             f"/trips/{third_trip}/cancel",
             data={"csrf_token": csrf_token(owner_three, f"/trips/{third_trip}")},
@@ -304,6 +309,15 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
                     (third_request_id,),
                 )
                 third_state = cursor.fetchone()["request_status"]
+                cursor.execute(
+                    "SELECT COUNT(*) AS n FROM user_notifications WHERE user_id=(SELECT user_id FROM users WHERE email=%s) AND trip_id=%s AND notification_type='trip_cancelled'",
+                    (requester_email,third_trip),
+                )
+                private_notice_count = cursor.fetchone()["n"]
+                cursor.execute("SELECT COUNT(*) AS n FROM trip_replacement_offers WHERE trip_id=%s",(third_trip,))
+                private_offer_count = cursor.fetchone()["n"]
             finally:
                 cursor.close()
         self.assertEqual(third_state, "cancelled")
+        self.assertEqual(private_notice_count, 1)
+        self.assertEqual(private_offer_count, 0)
