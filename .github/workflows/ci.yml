@@ -46,7 +46,7 @@ jobs:
           MYSQL_USER: travel_app
           MYSQL_PASSWORD: ci_app_password
         ports:
-          - 3306:3306
+          - 3307:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root_password --silent"
           --health-interval=5s
@@ -77,82 +77,82 @@ jobs:
           sudo apt-get install -y mariadb-client
       - name: Test geocoded-location migration against a legacy schema
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DROP DATABASE IF EXISTS travel_companion; CREATE DATABASE travel_companion; CREATE ROLE IF NOT EXISTS 'travel_app_role'; CREATE TABLE travel_companion.locations (location_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, city VARCHAR(100) NOT NULL, region VARCHAR(100) NULL, country VARCHAR(100) NOT NULL DEFAULT 'Bangladesh', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (location_id), CONSTRAINT uq_locations_city_region_country UNIQUE (city,region,country)) ENGINE=InnoDB"
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261207_add_geocoded_locations.sql
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='locations' AND column_name IN ('display_name','latitude','longitude','provider','provider_place_id')")" -eq 5
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DROP DATABASE travel_companion; DROP ROLE 'travel_app_role'"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DROP DATABASE IF EXISTS travel_companion; CREATE DATABASE travel_companion; CREATE ROLE IF NOT EXISTS 'travel_app_role'; CREATE TABLE travel_companion.locations (location_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, city VARCHAR(100) NOT NULL, region VARCHAR(100) NULL, country VARCHAR(100) NOT NULL DEFAULT 'Bangladesh', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (location_id), CONSTRAINT uq_locations_city_region_country UNIQUE (city,region,country)) ENGINE=InnoDB"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261207_add_geocoded_locations.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='locations' AND column_name IN ('display_name','latitude','longitude','provider','provider_place_id')")" -eq 5
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DROP DATABASE travel_companion; DROP ROLE 'travel_app_role'"
       - name: Build schema from clean database
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/01_schema.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/init/01_schema.sql
       - name: Load deterministic seed data
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/02_seed_data.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/init/02_seed_data.sql
       - name: Install route and request integrity triggers
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/03_integrity_triggers.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/init/03_integrity_triggers.sql
       - name: Run negative integrity tests
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/01_integrity_negative_tests.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/tests/01_integrity_negative_tests.sql
       - name: Verify connection-request audit triggers
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/03_trigger_positive_tests.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/tests/03_trigger_positive_tests.sql
       - name: Create privacy-aware DBMS views
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/04_views.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/init/04_views.sql
       - name: Create least-privilege DBMS roles
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/05_roles_and_grants.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/init/05_roles_and_grants.sql
       - name: Verify route geometry migration is safe on an existing database
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261206_add_trip_route_geometry.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261206_add_trip_route_geometry.sql
       - name: Verify views and role grants
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/02_dbms_feature_tests.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/tests/02_dbms_feature_tests.sql
       - name: Validate core SQL query pack
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/queries/01_core_queries.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/queries/01_core_queries.sql
       - name: Capture EXPLAIN before composite index
         run: |
           mkdir -p evidence/index-explain
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/performance/00_before_index.sql > evidence/index-explain/before.txt
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/performance/00_before_index.sql > evidence/index-explain/before.txt
       - name: Add activity-log composite index
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/init/06_performance_indexes.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/init/06_performance_indexes.sql
       - name: Capture EXPLAIN after composite index
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/performance/01_after_index.sql > evidence/index-explain/after.txt
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/performance/01_after_index.sql > evidence/index-explain/after.txt
       - name: Verify composite index
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/03_performance_index_test.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/tests/03_performance_index_test.sql
       - name: Verify minimum seed counts
         run: |
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.users')" -ge 15
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.locations')" -ge 15
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.trips')" -ge 15
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.activity_logs')" -ge 120
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.users')" -ge 15
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.locations')" -ge 15
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.trips')" -ge 15
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.activity_logs')" -ge 120
       - name: Rebuild database from consolidated SQL submission
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DROP DATABASE IF EXISTS travel_companion"
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/submission/travel_companion_submission.sql
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DROP DATABASE IF EXISTS travel_companion"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/submission/travel_companion_submission.sql
       - name: Verify consolidated SQL submission end to end
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/01_integrity_negative_tests.sql
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/03_trigger_positive_tests.sql
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/02_dbms_feature_tests.sql
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/queries/01_core_queries.sql
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/tests/03_performance_index_test.sql
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.users')" -ge 15
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.connection_requests')" -eq 15
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/tests/01_integrity_negative_tests.sql
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/tests/03_trigger_positive_tests.sql
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/tests/02_dbms_feature_tests.sql
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/queries/01_core_queries.sql
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/tests/03_performance_index_test.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.users')" -ge 15
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.connection_requests')" -eq 15
       - name: Apply and re-run Dhaka ride/profile migration
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261208_dhaka_rides_and_profiles.sql
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261208_dhaka_rides_and_profiles.sql
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='trips' AND column_name IN ('vehicle_mode','offering_own_vehicle','fare_type','fare_total_paisa','owner_share_percent')")" -eq 5
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name='user_profiles'")" -eq 1
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='travel_companion' AND table_name='trips' AND constraint_name IN ('chk_trip_fare_consistency','chk_trip_vehicle_ownership')")" -eq 2
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261208_dhaka_rides_and_profiles.sql
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261208_dhaka_rides_and_profiles.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='trips' AND column_name IN ('vehicle_mode','offering_own_vehicle','fare_type','fare_total_paisa','owner_share_percent')")" -eq 5
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name='user_profiles'")" -eq 1
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='travel_companion' AND table_name='trips' AND constraint_name IN ('chk_trip_fare_consistency','chk_trip_vehicle_ownership')")" -eq 2
       - name: Apply participant history migration twice and verify idempotence
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261209_trip_history_account_lifecycle.sql
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261209_trip_history_account_lifecycle.sql
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name IN ('trip_participants','user_trip_history')")" -eq 2
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261209_trip_history_account_lifecycle.sql
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261209_trip_history_account_lifecycle.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name IN ('trip_participants','user_trip_history')")" -eq 2
       - name: Apply saved locations migration twice and verify idempotence
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261210_saved_locations.sql
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password < database/migrations/20261210_saved_locations.sql
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name='saved_locations'")" -eq 1
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='saved_locations' AND column_name='preset_key'")" -eq 1
-          test "$(mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -Nse "SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema='travel_companion' AND table_name='saved_locations' AND index_name IN ('uq_saved_locations_preset','uq_saved_locations_custom_name')")" -eq 2
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261210_saved_locations.sql
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261210_saved_locations.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name='saved_locations'")" -eq 1
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='saved_locations' AND column_name='preset_key'")" -eq 1
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse "SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema='travel_companion' AND table_name='saved_locations' AND index_name IN ('uq_saved_locations_preset','uq_saved_locations_custom_name')")" -eq 2
       - name: Verify Flask MySQL connectivity with restricted app role
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -161,7 +161,7 @@ jobs:
       - name: Run secure authentication integration tests
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -169,11 +169,11 @@ jobs:
         run: python -m unittest discover -s tests -p test_auth_integration.py -v
       - name: Clean up authentication integration account
         if: always()
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.auth@example.test'"
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.auth@example.test'"
       - name: Run trip management integration tests
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -182,12 +182,12 @@ jobs:
       - name: Clean up trip integration accounts and trips
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.owner@example.test', 'ci.trip.other@example.test'))"
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.trip.owner@example.test', 'ci.trip.other@example.test')"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.owner@example.test', 'ci.trip.other@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.trip.owner@example.test', 'ci.trip.other@example.test')"
       - name: Run trip edit integration tests
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -196,12 +196,12 @@ jobs:
       - name: Clean up trip edit integration data
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test'))"
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test')"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test')"
       - name: Run route-aware matching integration tests
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -210,12 +210,12 @@ jobs:
       - name: Clean up route-matching test accounts and trips
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.match.owner@example.test', 'ci.match.candidate@example.test'))"
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.match.owner@example.test', 'ci.match.candidate@example.test')"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.match.owner@example.test', 'ci.match.candidate@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.match.owner@example.test', 'ci.match.candidate@example.test')"
       - name: Run canonical location selection integration tests
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -224,12 +224,12 @@ jobs:
       - name: Clean up canonical location integration data
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.locations WHERE provider='geoapify' AND provider_place_id IN ('ci-natun-bazar-place', 'ci-badda-map-point', 'ci-local-gulshan-place')"
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.location.owner@example.test'"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.locations WHERE provider='geoapify' AND provider_place_id IN ('ci-natun-bazar-place', 'ci-badda-map-point', 'ci-local-gulshan-place')"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.location.owner@example.test'"
       - name: Run connection request integration tests
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -238,12 +238,12 @@ jobs:
       - name: Clean up connection request integration data
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.request.owner@example.test', 'ci.request.sender@example.test', 'ci.request.other@example.test'))"
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.request.owner@example.test', 'ci.request.sender@example.test', 'ci.request.other@example.test')"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.request.owner@example.test', 'ci.request.sender@example.test', 'ci.request.other@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.request.owner@example.test', 'ci.request.sender@example.test', 'ci.request.other@example.test')"
       - name: Run block management integration tests
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -252,12 +252,12 @@ jobs:
       - name: Clean up block management integration data
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.block.owner@example.test', 'ci.block.user@example.test'))"
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.block.owner@example.test', 'ci.block.user@example.test')"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.block.owner@example.test', 'ci.block.user@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.block.owner@example.test', 'ci.block.user@example.test')"
       - name: Run travel preferences integration tests
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -265,11 +265,11 @@ jobs:
         run: python -m unittest discover -s tests -p test_preferences_integration.py -v
       - name: Clean up preferences integration account
         if: always()
-        run: mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.preferences@example.test'"
+        run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.preferences@example.test'"
       - name: Run participant history and account lifecycle integration tests
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -278,12 +278,12 @@ jobs:
       - name: Clean up history integration accounts and trips
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.history.owner@example.test','ci.history.passenger@example.test'))"
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.history.owner@example.test','ci.history.passenger@example.test') OR email LIKE 'deleted+%@deleted.invalid'"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.history.owner@example.test','ci.history.passenger@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.history.owner@example.test','ci.history.passenger@example.test') OR email LIKE 'deleted+%@deleted.invalid'"
       - name: Run saved locations API integration tests
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 3307
           DB_NAME: travel_companion
           DB_USER: travel_app
           DB_PASSWORD: ci_app_password
@@ -292,7 +292,7 @@ jobs:
       - name: Clean up saved location integration accounts
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.saved.owner@example.test','ci.saved.other@example.test')"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.saved.owner@example.test','ci.saved.other@example.test')"
       - name: Upload MySQL evidence
         if: always()
         uses: actions/upload-artifact@v4
