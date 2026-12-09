@@ -14,6 +14,8 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
         owner_email = "ci.request.owner@example.test"
         requester_email = "ci.request.sender@example.test"
         other_email = "ci.request.other@example.test"
+        owner_two_email = "ci.request.owner2@example.test"
+        owner_three_email = "ci.request.owner3@example.test"
         password = "Correct-Horse-Battery-9!"
         app = create_app({"TESTING": True, "SECRET_KEY": "ci-request-test-secret"})
 
@@ -22,6 +24,8 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
                 ("CI Request Owner", owner_email),
                 ("CI Request Sender", requester_email),
                 ("CI Request Other", other_email),
+                ("CI Request Owner Two", owner_two_email),
+                ("CI Request Owner Three", owner_three_email),
             ):
                 create_user(name, email, password)
             cursor = get_db().cursor(dictionary=True)
@@ -99,6 +103,8 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
         owner = login(owner_email)
         requester = login(requester_email)
         other = login(other_email)
+        owner_two = login(owner_two_email)
+        owner_three = login(owner_three_email)
 
         requester_own_trip = create_trip(requester, "CI requester own route", 2)
         first_trip = create_trip(owner, "CI request accept flow", 2)
@@ -166,7 +172,7 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(request_after_accept["request_status"], "accepted")
         self.assertIsNotNone(request_after_accept["responded_at"])
 
-        second_trip = create_trip(owner, "CI request cancel and decline flow", 1)
+        second_trip = create_trip(owner_two, "CI request cancel and decline flow", 1)
         sent_again = requester.post(
             f"/requests/trips/{second_trip}",
             data={"csrf_token": csrf_token(requester, f"/trips/{second_trip}"), "message": ""},
@@ -193,7 +199,7 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
             data={"csrf_token": csrf_token(requester, f"/trips/{second_trip}"), "message": "Trying again"},
         )
         self.assertEqual(resent.status_code, 302)
-        declined = owner.post(
+        declined = owner_two.post(
             f"/requests/{second_request_id}/decline",
             data={"csrf_token": csrf_token(owner, "/requests")},
         )
@@ -218,7 +224,7 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(second_state["message"], "Trying again")
         self.assertGreaterEqual(audit_count, 4)
 
-        third_trip = create_trip(owner, "CI request trip cancellation", 1)
+        third_trip = create_trip(owner_three, "CI request trip cancellation", 1)
         requester.post(
             f"/requests/trips/{third_trip}",
             data={"csrf_token": csrf_token(requester, f"/trips/{third_trip}"), "message": ""},
@@ -233,9 +239,9 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
                 third_request_id = cursor.fetchone()["request_id"]
             finally:
                 cursor.close()
-        cancelled_trip = owner.post(
+        cancelled_trip = owner_three.post(
             f"/trips/{third_trip}/cancel",
-            data={"csrf_token": csrf_token(owner, f"/trips/{third_trip}")},
+            data={"csrf_token": csrf_token(owner_three, f"/trips/{third_trip}")},
         )
         self.assertEqual(cancelled_trip.status_code, 302)
         with app.app_context():
