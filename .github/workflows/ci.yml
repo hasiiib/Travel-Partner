@@ -8,7 +8,7 @@ on:
 jobs:
   python-tests:
     name: Python tests (meme self-hosted)
-    runs-on: [self-hosted, meme]
+    runs-on: self-hosted
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -36,7 +36,7 @@ jobs:
         run: python -m compileall -q app run.py tests
   mysql-schema:
     name: MySQL 8.4 clean database build
-    runs-on: [self-hosted, meme]
+    runs-on: self-hosted
     services:
       mysql:
         image: mysql:8.4
