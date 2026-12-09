@@ -125,3 +125,7 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(cancelled.status_code, 302)
         final_detail = owner_client.get(f"/trips/{trip_id}")
         self.assertIn(b"cancelled", final_detail.data)
+        deleted = owner_client.post(f"/trips/{trip_id}/delete", data={"csrf_token": owner_token})
+        self.assertEqual(deleted.status_code, 302)
+        self.assertEqual(deleted.headers["Location"], "/trips/mine")
+        self.assertEqual(owner_client.get(f"/trips/{trip_id}").status_code, 404)
