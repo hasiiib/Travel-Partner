@@ -517,7 +517,8 @@ def edit_trip(trip_id):
         connection.start_transaction()
         cursor.execute(
             """
-            SELECT departure_at, trip_status
+            SELECT departure_at, trip_status,
+                   (listing_active=1 AND active_until>CURRENT_TIMESTAMP) AS listing_current
             FROM trips
             WHERE trip_id = %s AND owner_user_id = %s
             FOR UPDATE
@@ -525,7 +526,7 @@ def edit_trip(trip_id):
             (trip_id, current_user.user_id),
         )
         current_trip = cursor.fetchone()
-        if current_trip is None or current_trip["trip_status"] not in ("open", "full") or not current_trip.get("listing_active") or current_trip.get("active_until") <= datetime.now():
+        if current_trip is None or current_trip["trip_status"] not in ("open", "full") or not current_trip["listing_current"]:
             connection.rollback()
             abort(404)
 
