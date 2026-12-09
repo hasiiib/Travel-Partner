@@ -11,7 +11,7 @@ requests_bp = Blueprint("connection_requests", __name__, url_prefix="/requests")
 def _lock_trip(cursor, trip_id):
     cursor.execute(
         """
-        SELECT trip_id, owner_user_id, seats_available, trip_status
+        SELECT trip_id, owner_user_id, seats_available, trip_status, listing_active, active_until
         FROM trips
         WHERE trip_id = %s
         FOR UPDATE
@@ -90,6 +90,7 @@ def create_request(trip_id):
             trip is None
             or trip["owner_user_id"] == current_user.user_id
             or trip["trip_status"] != "open"
+            or not trip["listing_active"] or trip["active_until"] <= __import__("datetime").datetime.now()
             or trip["seats_available"] < 1
             or _has_block(cursor, current_user.user_id, trip["owner_user_id"])
         ):
