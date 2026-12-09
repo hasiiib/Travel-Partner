@@ -55,3 +55,7 @@ Expanded profile fields are stored in the one-to-one `user_profiles` table and a
 - Every opted-in passenger destination must project onto the selected owner's directed road route within the configured corridor, with the same canonical origin and vehicle mode. Pairwise blocks disqualify the candidate.
 - If no volunteer satisfies all constraints, accepted requests are closed and the trip remains cancelled. No passenger is silently removed to make a route fit.
 - Notification delivery is currently in-app only; no external email/push provider is configured.
+
+
+## Controlled route endpoint replacement
+The route-integrity triggers continue to reject ordinary endpoint changes and individual endpoint-stop deletion. The replacement-owner transaction temporarily sets a connection-scoped MySQL flag only while deleting the old route stops, updating trip endpoints, and inserting the selected owner's validated ordered stops; it resets the flag before commit. The application connection is closed on request teardown. No user form value controls this flag.
