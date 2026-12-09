@@ -633,6 +633,55 @@ def delete_trip(trip_id):
     return redirect(url_for("trips.my_trips"))
 
 
+@trips_bp.post("/<int:trip_id>/reactivate")
+@login_required
+def reactivate_trip(trip_id):
+    connection = get_db()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        connection.rollback()
+        connection.start_transaction()
+        cursor.execute("SELECT user_id FROM users WHERE user_id=%s FOR UPDATE", (current_user.user_id,))
+        cursor.fetchone()
+        cursor.execute(
+            "SELECT trip_id,trip_status,seats_available,departure_at FROM trips "
+            "WHERE trip_id=%s AND owner_user_id=%s FOR UPDATE",
+            (trip_id,current_user.user_id),
+        )
+        trip = cursor.fetchone()
+        if not trip or trip["trip_status"] != "open" or trip["seats_available"] < 1 or trip["departure_at"] <= datetime.now():
+            connection.rollback()
+            abort(409)
+        cursor.execute(
+            "SELECT trip_id FROM trips WHERE owner_user_id=%s AND trip_id<>%s "
+            "AND trip_status IN ('open','full') AND listing_active=1 AND active_until>CURRENT_TIMESTAMP "
+            "LIMIT 1 FOR UPDATE",
+            (current_user.user_id,trip_id),
+        )
+        if cursor.fetchone():
+            connection.rollback()
+            flash("You already have another active trip. Let it expire or cancel it first.", "warning")
+            return redirect(url_for("trips.my_trips"))
+        cursor.execute(
+            "UPDATE trips SET listing_active=1,active_until=DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 1 HOUR) "
+            "WHERE trip_id=%s AND owner_user_id=%s AND trip_status='open' AND seats_available>0",
+            (trip_id,current_user.user_id),
+        )
+        if cursor.rowcount != 1:
+            connection.rollback()
+            abort(409)
+        connection.commit()
+    except mysql.connector.Error as exc:
+        connection.rollback()
+        current_app.logger.warning("Trip reactivation failed: %s", type(exc).__name__)
+        flash("The trip could not be reactivated. Please try again.", "error")
+        return redirect(url_for("trips.my_trips"))
+    finally:
+        cursor.close()
+    flash("Your trip is active again for one hour.", "success")
+    return redirect(url_for("trips.my_trips"))
+
+
 @trips_bp.post("/<int:trip_id>/cancel")
 @login_required
 def cancel_trip(trip_id):
