@@ -14,6 +14,7 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
         owner_email = "ci.trip.edit.owner@example.test"
         requester_email = "ci.trip.edit.requester@example.test"
         other_email = "ci.trip.edit.other@example.test"
+        second_owner_email = "ci.trip.edit.owner2@example.test"
         password = "Correct-Horse-Battery-9!"
         app = create_app({"TESTING": True, "SECRET_KEY": "ci-trip-edit-test-secret"})
 
@@ -22,6 +23,7 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
                 ("CI Trip Edit Owner", owner_email),
                 ("CI Trip Edit Requester", requester_email),
                 ("CI Trip Edit Other", other_email),
+                ("CI Trip Edit Owner Two", second_owner_email),
             ):
                 create_user(name, email, password)
             cursor = get_db().cursor(dictionary=True)
@@ -97,6 +99,7 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
         owner = login(owner_email)
         requester = login(requester_email)
         other = login(other_email)
+        second_owner = login(second_owner_email)
 
         requester_own_trip = create_trip(requester, "Requester active route", 2)
         editable_trip = create_trip(owner, "Before edit", 2)
@@ -140,7 +143,7 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(pending_state, "cancelled")
         self.assertEqual(owner.get(f"/trips/{editable_trip}/edit").status_code, 200)
 
-        committed_trip = create_trip(owner, "Accepted companion locks edits", 2)
+        committed_trip = create_trip(second_owner, "Accepted companion locks edits", 2)
         sent = requester.post(
             f"/requests/trips/{committed_trip}",
             data={"csrf_token": token(requester, f"/trips/{committed_trip}"), "message": ""},
@@ -156,16 +159,16 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
                 request_id = cursor.fetchone()["request_id"]
             finally:
                 cursor.close()
-        accepted = owner.post(
+        accepted = second_owner.post(
             f"/requests/{request_id}/accept",
-            data={"csrf_token": token(owner, "/requests")},
+            data={"csrf_token": token(second_owner, "/requests")},
         )
         self.assertEqual(accepted.status_code, 302)
-        self.assertEqual(owner.get(f"/trips/{committed_trip}/edit").status_code, 409)
+        self.assertEqual(second_owner.get(f"/trips/{committed_trip}/edit").status_code, 409)
 
-        cancelled = owner.post(
+        cancelled = second_owner.post(
             f"/trips/{committed_trip}/cancel",
-            data={"csrf_token": token(owner, f"/trips/{committed_trip}")},
+            data={"csrf_token": token(second_owner, f"/trips/{committed_trip}")},
         )
         self.assertEqual(cancelled.status_code, 302)
         with app.app_context():
