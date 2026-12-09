@@ -584,6 +584,54 @@ def edit_trip(trip_id):
     return redirect(url_for("trips.trip_detail", trip_id=trip_id))
 
 
+@trips_bp.post("/<int:trip_id>/delete")
+@login_required
+def delete_trip(trip_id):
+    """Hard-delete an unjoined trip; preserve shared history once passengers joined."""
+    connection = get_db()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        connection.rollback()
+        connection.start_transaction()
+        cursor.execute(
+            "SELECT trip_id,owner_user_id FROM trips WHERE trip_id=%s FOR UPDATE",
+            (trip_id,),
+        )
+        trip = cursor.fetchone()
+        if not trip or trip["owner_user_id"] != current_user.user_id:
+            connection.rollback()
+            abort(404)
+        cursor.execute(
+            "SELECT COUNT(*) AS passenger_count FROM trip_participants "
+            "WHERE trip_id=%s AND participant_role='passenger' AND participant_status='active'",
+            (trip_id,),
+        )
+        passenger_count = int(cursor.fetchone()["passenger_count"])
+        if passenger_count:
+            connection.rollback()
+            flash("This trip has confirmed passengers. Cancel it instead so their travel history can be preserved.", "warning")
+            return redirect(url_for("trips.trip_detail", trip_id=trip_id))
+        cursor.execute(
+            "UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP "
+            "WHERE trip_id=%s AND request_status='pending'",
+            (trip_id,),
+        )
+        cursor.execute("DELETE FROM trips WHERE trip_id=%s AND owner_user_id=%s", (trip_id,current_user.user_id))
+        if cursor.rowcount != 1:
+            connection.rollback()
+            abort(409)
+        connection.commit()
+    except mysql.connector.Error as exc:
+        connection.rollback()
+        current_app.logger.warning("Trip deletion failed: %s", type(exc).__name__)
+        flash("The trip could not be deleted. Please try again.", "error")
+        return redirect(url_for("trips.my_trips"))
+    finally:
+        cursor.close()
+    flash("Your trip was deleted.", "success")
+    return redirect(url_for("trips.my_trips"))
+
+
 @trips_bp.post("/<int:trip_id>/cancel")
 @login_required
 def cancel_trip(trip_id):
