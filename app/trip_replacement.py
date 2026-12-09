@@ -40,6 +40,7 @@ def _load_source_trip(cursor, source_trip_id):
         JOIN locations destination ON destination.location_id=s.destination_location_id
         LEFT JOIN trip_route_geometry route ON route.trip_id=s.trip_id
         WHERE s.trip_id=%s
+        FOR UPDATE
         """,
         (source_trip_id,),
     )
@@ -151,6 +152,8 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         for item in offers:
             _notify(cursor,item["passenger_user_id"],trip_id,"replacement_unavailable",
                     "Trip remains cancelled","No passenger opted in to search for a replacement trip owner.")
+        _notify(cursor,trip["owner_user_id"],trip_id,"replacement_unavailable",
+                "Trip remains cancelled","No confirmed passenger opted in to search for a replacement owner.")
         return "no_volunteers"
 
     eligible = []
@@ -199,7 +202,7 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         (source_trip["trip_id"],selected_user),
     )
     if cursor.rowcount != 1:
-        return "no_route"
+        raise RuntimeError("replacement source trip changed before ownership transfer")
 
     cursor.execute(
         """
