@@ -132,7 +132,8 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
                 get_db().commit()
             finally:
                 cursor.close()
-        self.assertEqual(expire_once(), 1)\n        expired_mine = owner_client.get("/trips/mine")
+        self.assertEqual(expire_once(), 1)
+        expired_mine = owner_client.get("/trips/mine")
         self.assertIn(b"Expired", expired_mine.data)
         expired_detail = owner_client.get(f"/trips/{trip_id}")
         reactivate_token = re.search(rb'name="csrf_token" value="([^"]+)"', expired_detail.data).group(1).decode()
