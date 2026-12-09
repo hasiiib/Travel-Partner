@@ -4,6 +4,7 @@ from flask_login import current_user, login_required
 
 from .db import get_db
 from .route_eligibility import find_compatible_trip_id, has_compatible_trip
+from .trip_replacement import finalize_replacement
 
 requests_bp = Blueprint("connection_requests", __name__, url_prefix="/requests")
 
@@ -11,7 +12,7 @@ requests_bp = Blueprint("connection_requests", __name__, url_prefix="/requests")
 def _lock_trip(cursor, trip_id):
     cursor.execute(
         """
-        SELECT trip_id, owner_user_id, seats_available, trip_status, (listing_active=1 AND active_until>CURRENT_TIMESTAMP) AS listing_active
+        SELECT trip_id, owner_user_id, seats_available, trip_status, origin_location_id, departure_at, vehicle_mode, (listing_active=1 AND active_until>CURRENT_TIMESTAMP) AS listing_active
         FROM trips
         WHERE trip_id = %s
         FOR UPDATE
@@ -67,9 +68,40 @@ def list_requests():
             (current_user.user_id, current_user.user_id, current_user.user_id),
         )
         requests = cursor.fetchall()
+        cursor.execute(
+            """
+            SELECT o.offer_id,o.trip_id,o.response_status,o.created_at,
+                   t.trip_status,COALESCE(origin.display_name,origin.city) AS origin_city,
+                   COALESCE(destination.display_name,destination.city) AS destination_city,
+                   owner.full_name AS cancelled_owner_name
+            FROM trip_replacement_offers o
+            JOIN trips t ON t.trip_id=o.trip_id
+            JOIN users owner ON owner.user_id=o.passenger_user_id
+            JOIN locations origin ON origin.location_id=t.origin_location_id
+            JOIN locations destination ON destination.location_id=t.destination_location_id
+            WHERE o.passenger_user_id=%s
+            ORDER BY o.created_at DESC,o.offer_id DESC
+            """,
+            (current_user.user_id,),
+        )
+        replacement_offers = cursor.fetchall()
+        cursor.execute(
+            """
+            SELECT notification_id,trip_id,notification_type,title,message,created_at,read_at
+            FROM user_notifications
+            WHERE user_id=%s
+            ORDER BY created_at DESC,notification_id DESC
+            LIMIT 30
+            """,
+            (current_user.user_id,),
+        )
+        notifications = cursor.fetchall()
     finally:
         cursor.close()
-    return render_template("requests/list.html", requests=requests)
+    return render_template(
+        "requests/list.html",requests=requests,
+        replacement_offers=replacement_offers,notifications=notifications,
+    )
 
 
 @requests_bp.post("/trips/<int:trip_id>")
@@ -259,3 +291,88 @@ def decline_request(request_id):
 @login_required
 def cancel_request(request_id):
     return _change_request_status(request_id, "cancelled")
+
+
+@requests_bp.post("/replacements/<int:offer_id>/<decision>")
+@login_required
+def respond_to_replacement_offer(offer_id, decision):
+    if decision not in {"opt_in","opt_out"}:
+        abort(400)
+    connection = get_db()
+    cursor = connection.cursor(dictionary=True)
+    outcome = "waiting"
+    try:
+        connection.rollback()
+        connection.start_transaction()
+        cursor.execute(
+            """
+            SELECT offer_id,trip_id,passenger_user_id,response_status
+            FROM trip_replacement_offers
+            WHERE offer_id=%s
+            FOR UPDATE
+            """,
+            (offer_id,),
+        )
+        offer = cursor.fetchone()
+        if not offer or offer["passenger_user_id"] != current_user.user_id or offer["response_status"] != "pending":
+            connection.rollback()
+            abort(404)
+        cursor.execute(
+            """
+            SELECT trip_id,owner_user_id,origin_location_id,departure_at,vehicle_mode,
+                   trip_status,offering_own_vehicle
+            FROM trips WHERE trip_id=%s FOR UPDATE
+            """,
+            (offer["trip_id"],),
+        )
+        trip = cursor.fetchone()
+        if not trip or trip["trip_status"] != "cancelled":
+            connection.rollback()
+            abort(409)
+        cursor.execute(
+            """
+            UPDATE trip_replacement_offers
+            SET response_status=%s,responded_at=CURRENT_TIMESTAMP
+            WHERE offer_id=%s AND response_status='pending'
+            """,
+            (decision,offer_id),
+        )
+        if cursor.rowcount != 1:
+            connection.rollback()
+            abort(409)
+        cursor.execute(
+            "UPDATE user_notifications SET read_at=COALESCE(read_at,CURRENT_TIMESTAMP) "
+            "WHERE user_id=%s AND trip_id=%s AND notification_type='replacement_offer'",
+            (current_user.user_id,offer["trip_id"]),
+        )
+        cursor.execute(
+            "SELECT COUNT(*) AS pending_count FROM trip_replacement_offers "
+            "WHERE trip_id=%s AND response_status='pending'",
+            (offer["trip_id"],),
+        )
+        if int(cursor.fetchone()["pending_count"]) == 0:
+            outcome = finalize_replacement(
+                cursor,trip,
+                route_corridor_m=current_app.config.get("ROUTE_MATCH_CORRIDOR_M",250),
+            )
+        connection.commit()
+    except mysql.connector.Error as exc:
+        connection.rollback()
+        current_app.logger.warning("Replacement response failed: %s", type(exc).__name__)
+        flash("Your replacement-search response could not be saved. Please try again.", "error")
+        return redirect(url_for("connection_requests.list_requests"))
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        cursor.close()
+
+    if outcome == "waiting":
+        flash("Your response was saved. The replacement search will continue after every confirmed passenger responds.", "success")
+    elif outcome == "selected":
+        flash("A compatible replacement owner was selected. Remaining opted-in passengers keep their booked seats.", "success")
+    elif outcome == "no_route":
+        flash("No volunteer route fits every opted-in passenger, so the trip remains cancelled.", "warning")
+    elif outcome == "no_volunteers":
+        flash("No passenger opted in. The trip remains cancelled.", "warning")
+    return redirect(url_for("connection_requests.list_requests"))
