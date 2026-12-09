@@ -304,6 +304,20 @@ def respond_to_replacement_offer(offer_id, decision):
     try:
         connection.rollback()
         connection.start_transaction()
+        cursor.execute("SELECT trip_id FROM trip_replacement_offers WHERE offer_id=%s",(offer_id,))
+        offer_stub = cursor.fetchone()
+        if not offer_stub:
+            connection.rollback()
+            abort(404)
+        cursor.execute(
+            """
+            SELECT trip_id,owner_user_id,origin_location_id,departure_at,vehicle_mode,
+                   trip_status,offering_own_vehicle
+            FROM trips WHERE trip_id=%s FOR UPDATE
+            """,
+            (offer_stub["trip_id"],),
+        )
+        trip = cursor.fetchone()
         cursor.execute(
             """
             SELECT offer_id,trip_id,passenger_user_id,response_status
@@ -317,15 +331,6 @@ def respond_to_replacement_offer(offer_id, decision):
         if not offer or offer["passenger_user_id"] != current_user.user_id or offer["response_status"] != "pending":
             connection.rollback()
             abort(404)
-        cursor.execute(
-            """
-            SELECT trip_id,owner_user_id,origin_location_id,departure_at,vehicle_mode,
-                   trip_status,offering_own_vehicle
-            FROM trips WHERE trip_id=%s FOR UPDATE
-            """,
-            (offer["trip_id"],),
-        )
-        trip = cursor.fetchone()
         if not trip or trip["trip_status"] != "cancelled":
             connection.rollback()
             abort(409)
