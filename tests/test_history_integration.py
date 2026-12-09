@@ -1,7 +1,6 @@
 import os
 import re
 import unittest
-from datetime import datetime, timedelta
 
 from app import create_app
 from app.auth import create_user
@@ -45,9 +44,8 @@ class TripHistoryLifecycleIntegrationTests(unittest.TestCase):
                 cursor.execute(
                     """INSERT INTO trips
                        (owner_user_id,origin_location_id,destination_location_id,departure_at,seats_available,trip_status,vehicle_mode)
-                       VALUES (%s,%s,%s,%s,0,'full','car')""",
-                    (user_ids[0], locations["CI History Origin"], locations["CI History Destination"],
-                     datetime.now() - timedelta(minutes=30)),
+                       VALUES (%s,%s,%s,CURRENT_TIMESTAMP - INTERVAL 30 MINUTE,0,'full','car')""",
+                    (user_ids[0], locations["CI History Origin"], locations["CI History Destination"]),
                 )
                 trip_id = cursor.lastrowid
                 cursor.executemany(
