@@ -52,3 +52,13 @@
 - The expiry timestamp is persisted in MySQL. A Compose worker marks expired listings inactive; Browse Trips and server-side request/match checks also compare the timestamp with the database clock so a delayed worker cannot expose an expired listing.
 - Expiry does not cancel the trip, delete the trip, or remove participant/history records.
 - An owner may reactivate an expired listing only while departure is still in the future, the trip is open with seats available, and the owner has no other active listing. Reactivation starts a new one-hour window.
+
+
+## Owner cancellation and replacement
+- An owner-provided private vehicle (`offering_own_vehicle=1`) is cancelled outright. Confirmed passengers receive an in-app cancellation notice; no replacement owner is offered.
+- For a public/non-owner-provided vehicle, each confirmed passenger receives an in-app offer to opt in or out of replacement search.
+- The system waits until every confirmed passenger has responded. Only opt-in passengers are considered for the replacement group.
+- A volunteer is eligible only if their own active trip is public/non-owner-provided, shares the exact canonical origin and vehicle mode, is within the departure window, has enough seats for every other opted-in passenger, and its directed road route contains every other opted-in passenger's destination within the configured corridor. Blocks between any members make that volunteer ineligible.
+- The system randomly selects among eligible volunteers. Their ordered stops and road geometry replace the cancelled trip route; their old listing is cancelled to preserve the one-active-owned-trip rule. The selected user becomes owner and every other opted-in passenger remains an accepted, seat-counted passenger.
+- Opt-out passengers are not included in the replacement trip. If no volunteer route fits all opted-in passengers, the trip stays cancelled and participants are notified; the system never silently removes a passenger to force a match.
+- Notifications in this phase are in-app on the Connection Requests page; email and push delivery are not included.
