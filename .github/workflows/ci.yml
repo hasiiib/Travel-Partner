@@ -213,6 +213,7 @@ jobs:
         run: |
           mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.connection_requests WHERE requester_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test'))"
           mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.trip_participants WHERE user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test'))"
           mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test')"
       - name: Run route-aware matching integration tests
         env:
