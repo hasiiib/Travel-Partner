@@ -17,6 +17,7 @@
 - If departure changes or available seats are set to zero, pending connection requests are cancelled in the same transaction.
 - Once a request is accepted, trip editing is locked to protect the accepted travel commitment.
 - Only the owner can cancel a trip. Cancelling a trip changes its pending and accepted connection requests to cancelled in the same transaction.
+- An owner may permanently delete a trip only while no confirmed passenger has joined. Once passengers have joined, the trip must be cancelled rather than deleted so shared participant history is not destroyed.
 
 ## Route matching
 
