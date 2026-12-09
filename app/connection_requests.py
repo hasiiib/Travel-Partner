@@ -181,7 +181,7 @@ def _change_request_status(request_id, new_status):
                 connection.rollback()
                 abort(404)
             if new_status == "accepted":
-                if trip["trip_status"] != "open" or trip["seats_available"] < 1:
+                if trip["trip_status"] != "open" or not trip["listing_active"] or trip["seats_available"] < 1:
                     connection.rollback()
                     abort(409)
                 if _has_block(cursor, current_user.user_id, item["requester_user_id"]):
