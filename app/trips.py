@@ -113,7 +113,7 @@ def my_trips():
         trips = cursor.fetchall()
     finally:
         cursor.close()
-    return render_template("trips/mine.html", trips=trips)
+    return render_template("trips/mine.html", trips=trips, active_trip=any(t["trip_status"] in ("open", "full") for t in trips))
 
 
 @trips_bp.get("")
