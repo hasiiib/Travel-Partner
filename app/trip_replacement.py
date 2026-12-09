@@ -29,13 +29,14 @@ def _load_source_trip(cursor, source_trip_id):
         """
         SELECT s.trip_id,s.owner_user_id,s.origin_location_id,s.destination_location_id,
                s.departure_at,s.vehicle_mode,s.seats_available,s.trip_status,
-               s.listing_active,s.active_until,s.offering_own_vehicle,s.fare_type,
+               s.listing_active,s.active_until,s.offering_own_vehicle,s.fare_type,owner.account_status,
                s.fare_total_paisa,s.owner_share_percent,s.notes,
                route.geometry_json,origin.latitude AS origin_lat,origin.longitude AS origin_lon,
                destination.latitude AS destination_lat,destination.longitude AS destination_lon,
                (s.departure_at>CURRENT_TIMESTAMP) AS departure_future,
                (s.listing_active=1 AND s.active_until>CURRENT_TIMESTAMP) AS listing_current
         FROM trips s
+        JOIN users owner ON owner.user_id=s.owner_user_id
         JOIN locations origin ON origin.location_id=s.origin_location_id
         JOIN locations destination ON destination.location_id=s.destination_location_id
         LEFT JOIN trip_route_geometry route ON route.trip_id=s.trip_id
@@ -66,6 +67,7 @@ def _candidate_fits_all(cursor, candidate_offer, opt_in_offers, trip, route_corr
         return None
     if (
         candidate["owner_user_id"] != candidate_offer["passenger_user_id"]
+        or candidate["account_status"] != "active"
         or candidate["trip_status"] != "open"
         or not candidate["listing_current"]
         or not candidate["departure_future"]
@@ -149,6 +151,7 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
 
     opt_in = [item for item in offers if item["response_status"] == "opt_in"]
     if not opt_in:
+        cursor.execute("UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP WHERE trip_id=%s AND request_status='accepted'",(trip_id,))
         for item in offers:
             _notify(cursor,item["passenger_user_id"],trip_id,"replacement_unavailable",
                     "Trip remains cancelled","No passenger opted in to search for a replacement trip owner.")
@@ -162,6 +165,7 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         if candidate:
             eligible.append((item,candidate))
     if not eligible:
+        cursor.execute("UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP WHERE trip_id=%s AND request_status='accepted'",(trip_id,))
         cursor.execute(
             "UPDATE trip_replacement_offers SET response_status='incompatible' "
             "WHERE trip_id=%s AND response_status='opt_in'",
