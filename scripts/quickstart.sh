@@ -137,6 +137,7 @@ docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" trave
 docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261211_trip_delete_privilege.sql
 docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261212_trip_listing_ttl.sql
 docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261213_public_trip_replacement.sql
+docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261214_atomic_trip_route_replacement.sql
 
 APP_URL="http://localhost:${APP_PORT}"
 printf '\nTravel Companion is running.\n'
