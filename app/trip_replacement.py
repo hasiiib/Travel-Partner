@@ -154,7 +154,7 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         cursor.execute("UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP WHERE trip_id=%s AND request_status='accepted'",(trip_id,))
         cursor.execute(
             "UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP "
-            "WHERE trip_id=%s AND participant_role='passenger' AND participant_status='active'",
+            "WHERE trip_id=%s AND participant_status='active'",
             (trip_id,),
         )
         for item in offers:
@@ -173,7 +173,7 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         cursor.execute("UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP WHERE trip_id=%s AND request_status='accepted'",(trip_id,))
         cursor.execute(
             "UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP "
-            "WHERE trip_id=%s AND participant_role='passenger' AND participant_status='active'",
+            "WHERE trip_id=%s AND participant_status='active'",
             (trip_id,),
         )
         cursor.execute(
