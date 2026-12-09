@@ -400,7 +400,7 @@ def trip_detail(trip_id):
             """
             SELECT t.trip_id, t.owner_user_id, owner.full_name AS owner_name,
                    COALESCE(origin.display_name, origin.city) AS origin_city, COALESCE(destination.display_name, destination.city) AS destination_city,
-                   t.departure_at, t.seats_available, t.trip_status, t.notes,t.listing_active,t.active_until,
+                   t.departure_at, t.seats_available, t.trip_status, t.notes,(t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP) AS listing_active,t.active_until,
                    t.vehicle_mode,t.offering_own_vehicle,t.fare_type,t.fare_total_paisa,t.owner_share_percent,
                    route.geometry_json AS route_geometry,
                    route.provider AS route_provider,
