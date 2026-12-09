@@ -48,6 +48,8 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="danger-button" type="submit">Cancel this trip</button>
     </form>
+  {% elif trip.owner_user_id != current_user.user_id and not trip.listing_active %}
+    <p class="form-hint">This trip listing has expired and is no longer accepting requests.</p>
   {% elif trip.trip_status == 'open' and trip.seats_available > 0 and not i_blocked and not blocked_by_owner and route_compatible %}
     <form method="post" action="{{ url_for('connection_requests.create_request', trip_id=trip.trip_id) }}" class="request-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
