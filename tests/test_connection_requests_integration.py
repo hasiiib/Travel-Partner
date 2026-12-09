@@ -201,7 +201,7 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(resent.status_code, 302)
         declined = owner_two.post(
             f"/requests/{second_request_id}/decline",
-            data={"csrf_token": csrf_token(owner, "/requests")},
+            data={"csrf_token": csrf_token(owner_two, "/requests")},
         )
         self.assertEqual(declined.status_code, 302)
 
