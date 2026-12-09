@@ -47,3 +47,11 @@ No OTP/phone verification, public hosting or external identity provider is inclu
 
 ## Private profile and upload handling
 Expanded profile fields are stored in the one-to-one `user_profiles` table and are fetched only for the signed-in account. Phone, present/permanent address, student ID, blood group and emergency contact are private; public trip cards and public profile views must not select or expose them. Phone numbers are normalized but are not verified; OTP remains disabled. Profile photos are signature-checked as JPG/PNG/WEBP, limited to 2 MB, assigned random filenames and stored under the Flask instance's private upload directory rather than the static web root. The photo endpoint requires authentication and serves only the current user's own image. Keep the instance directory excluded from source control and backups access-controlled.
+
+## Trip cancellation and replacement safeguards
+- Replacement decisions are authorized only for the passenger identified by the offer row; every decision is CSRF-protected and transactionally serialized on the shared trip.
+- Only accepted passengers are offered replacement decisions. Pending connection requests are cancelled when the owner cancels.
+- A volunteer must own the retained source route, have an active account/listing, have no pending or accepted bookings on that source trip, and have enough spare capacity for all other opt-in passengers plus at least one Browse seat.
+- Every opted-in passenger destination must project onto the selected owner's directed road route within the configured corridor, with the same canonical origin and vehicle mode. Pairwise blocks disqualify the candidate.
+- If no volunteer satisfies all constraints, accepted requests are closed and the trip remains cancelled. No passenger is silently removed to make a route fit.
+- Notification delivery is currently in-app only; no external email/push provider is configured.
