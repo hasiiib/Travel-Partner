@@ -103,3 +103,11 @@ Fare-share rule accepted: if the ride owner's share is 60%, the remaining 40% is
 - [x] Replace old profile photo files after a successful photo update.
 - [x] Add responsive history/profile UI and reduced-motion-aware micro-animations.
 - [ ] Complete CI and manual multi-account lifecycle acceptance.
+
+
+## One-hour active listing lifecycle (2026-12-10)
+- [x] Persist listing expiry separately from trip completion; active trip listings expire after one hour without deleting trips or participant history.
+- [x] Exclude expired listings from Browse Trips and all route/request eligibility checks, even if the background worker is delayed.
+- [x] Add a Compose-managed expiry worker that deactivates expired listings every 30 seconds and restarts after transient DB errors.
+- [x] Allow owners to reactivate an expired, still-future trip with seats remaining for a fresh one-hour window; enforce one active owned listing.
+- [ ] Complete CI and local Ubuntu browser acceptance for expiry, reactivation, and worker restart.
