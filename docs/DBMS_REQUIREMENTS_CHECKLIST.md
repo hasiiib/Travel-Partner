@@ -76,3 +76,10 @@ This is a provisional acceptance ledger. Checkboxes require executable artifacts
 - docs/DATA_DICTIONARY.md
 - docs/PLATFORM_SUPPORT.md
 - docs/PROJECT_STATUS.md
+
+## Trip listing lifecycle and replacement data
+- trips.listing_active and trips.active_until persist the one-hour listing window independently of trip_status and journey history.
+- trip_participants.source_trip_id retains the route a confirmed passenger used to qualify for a shared trip.
+- trip_replacement_offers records per-passenger opt-in/out and replacement outcomes with a unique (trip_id, passenger_user_id) key and foreign keys to the shared trip, passenger, and source route.
+- user_notifications stores in-app cancellation and replacement notices; foreign keys preserve user/trip integrity.
+- The background worker performs only the expiry state update; request and Browse queries independently compare active_until against the MySQL clock to remain correct if the worker is delayed.
