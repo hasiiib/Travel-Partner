@@ -46,17 +46,16 @@
         </div>
       </template>
     </section>
-    <section class="location-tools">
-      <p class="eyebrow">OPTIONAL MAP PICKER</p>
-      <button type="button" id="map-toggle" class="secondary-link" aria-expanded="false">Pin from map</button>
+    <section class="location-tools" aria-label="Map picker">
+      <button type="button" id="map-toggle" class="visually-hidden" aria-expanded="false" tabindex="-1">Pin from map</button>
       <div id="map-picker-controls" hidden>
-      <label for="map-target">Choose which location to set on the map</label>
-      <select id="map-target">
-        <option value="origin_location_id">Starting point</option>
-        <option value="destination_location_id">Destination</option>
-      </select>
+        <label for="map-target">Choose which location to set on the map</label>
+        <select id="map-target">
+          <option value="origin_location_id">Starting point</option>
+          <option value="destination_location_id">Destination</option>
+        </select>
       </div>
-      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Search a place or choose a saved location. Open the map only when you want to pin a point.</p>
+      <p id="location-add-status" class="form-hint" role="status" aria-live="polite">Use a location's options dropdown to choose a saved place, pin from the map or save your selection.</p>
     </section>
     <section class="route-preview" aria-labelledby="route-preview-title">
       <div class="route-preview-heading"><div><p class="eyebrow">ROAD ROUTE PREVIEW</p><h2 id="route-preview-title">Your planned journey</h2></div><span class="route-provider">Geoapify routing</span></div>
