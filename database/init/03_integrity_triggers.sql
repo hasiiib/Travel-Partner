@@ -23,8 +23,9 @@ BEGIN
     IF NEW.trip_status = 'open' AND NEW.seats_available = 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'An open trip must have at least one available seat';
     END IF;
-    IF NEW.origin_location_id <> OLD.origin_location_id
-       OR NEW.destination_location_id <> OLD.destination_location_id THEN
+    IF (NEW.origin_location_id <> OLD.origin_location_id
+        OR NEW.destination_location_id <> OLD.destination_location_id)
+       AND COALESCE(@allow_trip_route_replacement,0) <> 1 THEN
         IF EXISTS (SELECT 1 FROM trip_stops WHERE trip_id = OLD.trip_id) THEN
             SIGNAL SQLSTATE '45000'
                 SET MESSAGE_TEXT = 'Delete and recreate the trip to change endpoints after route stops exist';
@@ -98,7 +99,8 @@ BEGIN
     DECLARE v_destination BIGINT UNSIGNED;
 
     IF OLD.stop_type IN ('origin', 'destination')
-       AND (NEW.stop_type <> OLD.stop_type OR NEW.trip_id <> OLD.trip_id) THEN
+       AND (NEW.stop_type <> OLD.stop_type OR NEW.trip_id <> OLD.trip_id)
+       AND COALESCE(@allow_trip_route_replacement,0) <> 1 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'A route endpoint stop cannot be retyped or moved to another trip';
     END IF;
@@ -166,7 +168,8 @@ CREATE TRIGGER trg_trip_stops_validate_bd
 BEFORE DELETE ON trip_stops
 FOR EACH ROW
 BEGIN
-    IF OLD.stop_type IN ('origin', 'destination') THEN
+    IF OLD.stop_type IN ('origin', 'destination')
+       AND COALESCE(@allow_trip_route_replacement,0) <> 1 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'A route endpoint stop cannot be deleted individually';
     END IF;
