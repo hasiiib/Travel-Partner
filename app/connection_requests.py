@@ -3,7 +3,7 @@ from flask import Blueprint, abort, current_app, flash, redirect, render_templat
 from flask_login import current_user, login_required
 
 from .db import get_db
-from .route_eligibility import has_compatible_trip
+from .route_eligibility import find_compatible_trip_id, has_compatible_trip
 
 requests_bp = Blueprint("connection_requests", __name__, url_prefix="/requests")
 
@@ -187,11 +187,15 @@ def _change_request_status(request_id, new_status):
                 if _has_block(cursor, current_user.user_id, item["requester_user_id"]):
                     connection.rollback()
                     abort(404)
-                if not has_compatible_trip(cursor, item["trip_id"], item["requester_user_id"]):
+                source_trip_id = find_compatible_trip_id(cursor, item["trip_id"], item["requester_user_id"])
+                if source_trip_id is None:
                     connection.rollback()
                     abort(409)
                 remaining = trip["seats_available"] - 1
-                cursor.execute("INSERT INTO trip_participants (trip_id,user_id,participant_role) VALUES (%s,%s,'passenger')", (item["trip_id"],item["requester_user_id"]))
+                cursor.execute(
+                    "INSERT INTO trip_participants (trip_id,user_id,participant_role,source_trip_id) VALUES (%s,%s,'passenger',%s)",
+                    (item["trip_id"],item["requester_user_id"],source_trip_id),
+                )
                 cursor.execute("INSERT INTO user_trip_history (user_id,trip_id) VALUES (%s,%s)", (item["requester_user_id"],item["trip_id"]))
                 cursor.execute(
                     """
