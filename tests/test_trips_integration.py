@@ -5,6 +5,7 @@ import unittest
 from app import create_app
 from app.auth import create_user
 from app.db import get_db
+from app.trip_expiry_worker import expire_once
 
 
 @unittest.skipUnless(os.getenv("RUN_MYSQL_INTEGRATION") == "1", "MySQL integration test is opt-in")
@@ -125,13 +126,13 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
             cursor = get_db().cursor()
             try:
                 cursor.execute(
-                    "UPDATE trips SET listing_active=0,active_until=DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 MINUTE) WHERE trip_id=%s",
+                    "UPDATE trips SET listing_active=1,active_until=DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 MINUTE) WHERE trip_id=%s",
                     (trip_id,),
                 )
                 get_db().commit()
             finally:
                 cursor.close()
-        expired_mine = owner_client.get("/trips/mine")
+        self.assertEqual(expire_once(), 1)\n        expired_mine = owner_client.get("/trips/mine")
         self.assertIn(b"Expired", expired_mine.data)
         expired_detail = owner_client.get(f"/trips/{trip_id}")
         reactivate_token = re.search(rb'name="csrf_token" value="([^"]+)"', expired_detail.data).group(1).decode()
