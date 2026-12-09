@@ -74,7 +74,7 @@ def _candidate_fits_all(cursor, candidate_offer, opt_in_offers, trip, route_corr
         or candidate["offering_own_vehicle"]
         or candidate["origin_location_id"] != trip["origin_location_id"]
         or candidate["vehicle_mode"] != trip["vehicle_mode"]
-        or candidate["seats_available"] < len(opt_in_offers) - 1
+        or candidate["seats_available"] <= len(opt_in_offers) - 1
         or abs((candidate["departure_at"] - trip["departure_at"]).total_seconds()) > 3 * 3600
     ):
         return None
@@ -154,7 +154,7 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         cursor.execute("UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP WHERE trip_id=%s AND request_status='accepted'",(trip_id,))
         cursor.execute(
             "UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP "
-            "WHERE trip_id=%s AND participant_status='active'",
+            "WHERE trip_id=%s AND participant_role='passenger' AND participant_status='active'",
             (trip_id,),
         )
         for item in offers:
@@ -181,16 +181,6 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
             "WHERE trip_id=%s AND response_status='opt_in'",
             (trip_id,),
         )
-        cursor.execute(
-            "UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP "
-            "WHERE trip_id=%s AND participant_status='active'",
-            (trip_id,),
-        )
-        cursor.execute(
-            "UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP "
-            "WHERE trip_id=%s AND request_status='accepted'",
-            (trip_id,),
-        )
         for item in offers:
             _notify(cursor,item["passenger_user_id"],trip_id,"replacement_unavailable",
                     "No compatible replacement route",
@@ -205,7 +195,7 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
     remaining_count = len(remaining_offers)
     available = int(source_trip["seats_available"]) - remaining_count
     if available < 0:
-        return "no_route"
+        raise RuntimeError("replacement owner route has insufficient spare seats")
 
     cursor.execute(
         """
@@ -300,6 +290,10 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         (trip_id,),
     )
     cursor.execute(
+        "UPDATE trip_replacement_offers SET response_status='selected' WHERE offer_id=%s",
+        (selected_offer["offer_id"],),
+    )
+    cursor.execute(
         """
         UPDATE connection_requests cr
         JOIN trip_replacement_offers o
@@ -308,10 +302,6 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         WHERE cr.trip_id=%s AND o.response_status IN ('opt_out','selected')
         """,
         (trip_id,),
-    )
-    cursor.execute(
-        "UPDATE trip_replacement_offers SET response_status='selected' WHERE offer_id=%s",
-        (selected_offer["offer_id"],),
     )
     cursor.execute(
         "UPDATE trip_replacement_offers SET response_status='not_selected' "
