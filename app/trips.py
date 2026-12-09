@@ -95,7 +95,7 @@ def my_trips():
     cursor = get_db().cursor(dictionary=True)
     try:
         cursor.execute("""
-            SELECT t.trip_id,t.departure_at,t.trip_status,t.seats_available,t.vehicle_mode,t.listing_active,t.active_until,
+            SELECT t.trip_id,t.departure_at,t.trip_status,t.seats_available,t.vehicle_mode,(t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP) AS listing_active,t.active_until,
                    COALESCE(origin.display_name,origin.city) AS origin_city,
                    COALESCE(destination.display_name,destination.city) AS destination_city,
                    (SELECT COUNT(*) FROM connection_requests cr
@@ -114,7 +114,7 @@ def my_trips():
         trips = cursor.fetchall()
     finally:
         cursor.close()
-    return render_template("trips/mine.html", trips=trips, active_trip=any(t["trip_status"] in ("open", "full") and t["listing_active"] and t["active_until"] and t["active_until"] > datetime.now() for t in trips))
+    return render_template("trips/mine.html", trips=trips, active_trip=any(t["trip_status"] in ("open", "full") and t["listing_active"] for t in trips))
 
 
 @trips_bp.get("")
