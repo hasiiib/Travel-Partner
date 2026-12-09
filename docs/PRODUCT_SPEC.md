@@ -52,6 +52,9 @@ The web app's own roles and MySQL database accounts are separate concepts and mu
 - Location reference data.
 - Routes with ordered stops/waypoints.
 - Trip create, list, detail and cancel. Owners may edit departure, available seats and notes only while no companion has been accepted; route endpoints and ordered stops are fixed after creation.
+- Each traveler may own only one active trip (`open` or `full`) at a time. The My Trips page shows owned trips and lifecycle state; My Requests shows outgoing and incoming requests.
+- A trip with no remaining seats becomes `full` and is removed from Browse Trips, but is not marked `completed`; completion is a separate participant-confirmation state.
+- Owners may permanently delete a trip only before any passenger has confirmed. Once passengers join, cancellation must preserve shared trip and participant history.
 - Route-aware matching using the documented same-origin and destination-on-road-route rule.
 - Match explanation and proposed join/leave point.
 - Connection request workflow.
