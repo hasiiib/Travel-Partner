@@ -80,7 +80,7 @@ def _candidate_fits_all(cursor, candidate_offer, opt_in_offers, trip, route_corr
         return None
 
     cursor.execute(
-        "SELECT COUNT(*) AS n FROM connection_requests WHERE trip_id=%s AND request_status='accepted'",
+        "SELECT COUNT(*) AS n FROM connection_requests WHERE trip_id=%s AND request_status IN ('accepted','pending')",
         (candidate["trip_id"],),
     )
     if int(cursor.fetchone()["n"]):
