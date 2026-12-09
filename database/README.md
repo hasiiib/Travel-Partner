@@ -10,7 +10,7 @@ Compose MySQL executes SQL files in database/init/ only when its data volume is 
 - 05_roles_and_grants.sql creates readonly, trip-manager and restricted application roles; it revokes broad bootstrap privileges from the Compose/CI `travel_app` account.
 - 06_performance_indexes.sql adds the actor/date composite activity-log index.
 - `database/migrations/20261206_add_trip_route_geometry.sql` upgrades an existing pre-route-geometry database; apply it once as a MySQL administrator. `database/migrations/20261207_add_geocoded_locations.sql` adds address labels, coordinates and provider place IDs to existing locations. Fresh databases already get both structures from 01_schema.sql.
-- database/submission/travel_companion_submission.sql combines all six initialization scripts and the current Dhaka ride/profile, participant history, saved locations, trip deletion, one-hour listing lifecycle, and public replacement migrations into one clean-run submission file.
+- database/submission/travel_companion_submission.sql combines all six initialization scripts and the current Dhaka ride/profile, participant history, saved locations, trip deletion, one-hour listing lifecycle, public replacement, and controlled route endpoint replacement migrations into one clean-run submission file.
 - `database/migrations/20261211_trip_delete_privilege.sql` grants the restricted application role the DELETE privilege needed for owner-authorized removal of trips before any passenger joins; quickstart applies it automatically to existing volumes.
 - The relational model includes canonical geocoded locations, provider-calculated road geometry, participant/history records, private saved locations, replacement offers, and in-app notifications with foreign keys and query-oriented indexes.
 - activity_logs is seeded with 130 records.
@@ -37,3 +37,5 @@ Seed account names and emails are fictional; their password_hash values are deli
 - Both migrations are included in the consolidated SQL submission file. The CI MySQL build applies each migration twice to verify repeatability.
 
 - `migrations/20261214_atomic_trip_route_replacement.sql` updates route integrity triggers to permit endpoint-stop replacement only while the Flask transaction sets its scoped session flag. Quickstart applies it automatically; CI applies it twice and verifies the trigger set.
+
+- `migrations/20261214_atomic_trip_route_replacement.sql` updates the endpoint/stop triggers so only the controlled replacement transaction can swap route endpoints; direct endpoint edits remain blocked.
