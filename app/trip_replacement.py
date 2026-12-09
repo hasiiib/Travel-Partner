@@ -232,6 +232,11 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         "WHERE trip_id=%s AND request_status='pending'",
         (source_trip["trip_id"],),
     )
+    cursor.execute(
+        "UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP "
+        "WHERE trip_id=%s AND participant_status='active'",
+        (source_trip["trip_id"],),
+    )
 
     cursor.execute(
         """
