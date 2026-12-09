@@ -171,6 +171,16 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
             "WHERE trip_id=%s AND response_status='opt_in'",
             (trip_id,),
         )
+        cursor.execute(
+            "UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP "
+            "WHERE trip_id=%s AND participant_status='active'",
+            (trip_id,),
+        )
+        cursor.execute(
+            "UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP "
+            "WHERE trip_id=%s AND request_status='accepted'",
+            (trip_id,),
+        )
         for item in offers:
             _notify(cursor,item["passenger_user_id"],trip_id,"replacement_unavailable",
                     "No compatible replacement route",
@@ -207,12 +217,17 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
     )
     if cursor.rowcount != 1:
         raise RuntimeError("replacement source trip changed before ownership transfer")
+    cursor.execute(
+        "UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP "
+        "WHERE trip_id=%s AND request_status='pending'",
+        (source_trip["trip_id"],),
+    )
 
     cursor.execute(
         """
         UPDATE trips
         SET owner_user_id=%s,origin_location_id=%s,destination_location_id=%s,
-            vehicle_mode=%s,offering_own_vehicle=0,
+            departure_at=%s,vehicle_mode=%s,offering_own_vehicle=0,
             fare_type=%s,fare_total_paisa=%s,owner_share_percent=%s,notes=%s,
             seats_available=%s,trip_status=%s,listing_active=1,
             active_until=DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 1 HOUR)
@@ -220,7 +235,7 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         """,
         (
             selected_user,source_trip["origin_location_id"],source_trip["destination_location_id"],
-            source_trip["vehicle_mode"],source_trip["fare_type"],source_trip["fare_total_paisa"],
+            source_trip["departure_at"],source_trip["vehicle_mode"],source_trip["fare_type"],source_trip["fare_total_paisa"],
             source_trip["owner_share_percent"],source_trip["notes"],available,
             "full" if available == 0 else "open",trip_id,
         ),
