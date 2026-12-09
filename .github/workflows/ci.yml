@@ -247,7 +247,7 @@ jobs:
       - name: Clean up connection request integration data
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.request.owner@example.test', 'ci.request.sender@example.test', 'ci.request.other@example.test'))"
+          mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.request.owner@example.test', 'ci.request.sender@example.test', 'ci.request.other@example.test', 'ci.request.owner2@example.test', 'ci.request.owner3@example.test'))"
           mysql --protocol=TCP -h 127.0.0.1 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.request.owner@example.test', 'ci.request.sender@example.test', 'ci.request.other@example.test')"
       - name: Run block management integration tests
         env:
