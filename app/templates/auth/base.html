@@ -13,6 +13,7 @@
     <nav class="nav-links" aria-label="Account navigation">
       <a href="/">Home</a>
       {% if current_user.is_authenticated %}
+        <a href="{{ url_for('trips.my_trips') }}">My trips</a>
         <a href="{{ url_for('trips.list_trips') }}">Trips</a>
         <a href="{{ url_for('connection_requests.list_requests') }}">Requests</a>
         <a href="{{ url_for('history.trip_history') }}">History</a>
