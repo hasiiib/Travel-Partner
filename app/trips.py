@@ -721,7 +721,7 @@ def cancel_trip(trip_id):
             for passenger in passengers:
                 if passenger["source_trip_id"] is None:
                     source_trip_id = find_compatible_trip_id(
-                        cursor,trip_id,passenger["user_id"]
+                        cursor,trip_id,passenger["user_id"],allow_full_candidate=True
                     )
                     if source_trip_id is not None:
                         passenger["source_trip_id"] = source_trip_id
