@@ -15,7 +15,7 @@ def _decode(value):
     return json.loads(value)
 
 
-def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
+def find_compatible_trip_id(cursor, candidate_trip_id, traveler_user_id):
     """True only when the traveler owns an active same-origin, same-mode trip
     whose directed road route has the candidate destination on/near it, or vice versa.
     """
@@ -34,14 +34,14 @@ def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
     """,(candidate_trip_id,traveler_user_id))
     candidate=cursor.fetchone()
     if not candidate:
-        return False
+        return None
     if (not is_dhaka_point(candidate["origin_lat"],candidate["origin_lon"])
         or not is_dhaka_point(candidate["destination_lat"],candidate["destination_lon"])):
-        return False
+        return None
     try:
         candidate_geometry=_decode(candidate["geometry_json"])
     except (TypeError,ValueError,json.JSONDecodeError):
-        return False
+        return None
 
     cursor.execute("""
         SELECT t.trip_id,t.origin_location_id,t.departure_at,t.vehicle_mode,route.geometry_json,
@@ -74,5 +74,10 @@ def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
         except (TypeError,ValueError,json.JSONDecodeError):
             continue
         if matches:
-            return True
-    return False
+            return int(own["trip_id"])
+    return None
+
+
+def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
+    """Return whether a traveler has a route-compatible active trip."""
+    return find_compatible_trip_id(cursor, candidate_trip_id, traveler_user_id) is not None
