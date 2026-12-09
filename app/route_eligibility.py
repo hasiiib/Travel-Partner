@@ -29,7 +29,7 @@ def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
         JOIN locations origin ON origin.location_id=t.origin_location_id
         JOIN locations destination ON destination.location_id=t.destination_location_id
         JOIN trip_route_geometry route ON route.trip_id=t.trip_id
-        WHERE t.trip_id=%s AND t.trip_status='open' AND t.seats_available>0
+        WHERE t.trip_id=%s AND t.trip_status='open' AND t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP AND t.seats_available>0
           AND t.departure_at>=CURRENT_TIMESTAMP AND t.owner_user_id<>%s
     """,(candidate_trip_id,traveler_user_id))
     candidate=cursor.fetchone()
@@ -53,7 +53,7 @@ def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
         JOIN locations destination ON destination.location_id=t.destination_location_id
         JOIN trip_route_geometry route ON route.trip_id=t.trip_id
         WHERE t.owner_user_id=%s AND t.origin_location_id=%s AND t.vehicle_mode=%s
-          AND t.trip_status='open' AND t.seats_available>0
+          AND t.trip_status='open' AND t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP AND t.seats_available>0
           AND t.departure_at>=CURRENT_TIMESTAMP
         ORDER BY t.departure_at,t.trip_id
     """,(traveler_user_id,candidate["origin_location_id"],candidate["vehicle_mode"]))
