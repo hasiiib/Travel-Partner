@@ -73,10 +73,10 @@ def list_requests():
             SELECT o.offer_id,o.trip_id,o.response_status,o.created_at,
                    t.trip_status,COALESCE(origin.display_name,origin.city) AS origin_city,
                    COALESCE(destination.display_name,destination.city) AS destination_city,
-                   owner.full_name AS cancelled_owner_name
+                   passenger.full_name AS passenger_name
             FROM trip_replacement_offers o
             JOIN trips t ON t.trip_id=o.trip_id
-            JOIN users owner ON owner.user_id=o.passenger_user_id
+            JOIN users passenger ON passenger.user_id=o.passenger_user_id
             JOIN locations origin ON origin.location_id=t.origin_location_id
             JOIN locations destination ON destination.location_id=t.destination_location_id
             WHERE o.passenger_user_id=%s
