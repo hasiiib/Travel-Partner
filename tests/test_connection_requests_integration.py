@@ -69,7 +69,7 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
             self.assertIsNotNone(match, f"No CSRF form found at {path}")
             return match.group(1).decode()
 
-        def create_trip(client, note, seats):
+        def create_trip(client, note, seats, own_vehicle=False):
             token = csrf_token(client, "/trips/new")
             response = client.post(
                 "/trips/new",
@@ -172,6 +172,58 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(request_after_accept["request_status"], "accepted")
         self.assertIsNotNone(request_after_accept["responded_at"])
 
+        # A public-vehicle owner cancellation asks every confirmed passenger
+        # whether they want to help find a replacement owner. The volunteer's
+        # own route becomes the shared trip route and their old route is closed.
+        public_cancel = owner.post(
+            f"/trips/{first_trip}/cancel",
+            data={"csrf_token": csrf_token(owner, f"/trips/{first_trip}")},
+        )
+        self.assertEqual(public_cancel.status_code, 302)
+        replacement_page = requester.get("/requests")
+        self.assertIn(b"Yes, help find a new owner", replacement_page.data)
+        with app.app_context():
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT offer_id,source_trip_id,response_status FROM trip_replacement_offers WHERE trip_id=%s",
+                    (first_trip,),
+                )
+                replacement_offer = cursor.fetchone()
+                self.assertEqual(replacement_offer["source_trip_id"], requester_own_trip)
+                self.assertEqual(replacement_offer["response_status"], "pending")
+            finally:
+                cursor.close()
+        opted_in = requester.post(
+            f"/requests/replacements/{replacement_offer['offer_id']}/opt_in",
+            data={"csrf_token": csrf_token(requester, "/requests")},
+        )
+        self.assertEqual(opted_in.status_code, 302)
+        with app.app_context():
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT owner_user_id,trip_status,seats_available,destination_location_id FROM trips WHERE trip_id=%s",
+                    (first_trip,),
+                )
+                replaced_trip = cursor.fetchone()
+                self.assertEqual(replaced_trip["owner_user_id"], int(requester_email and 0) if False else replaced_trip["owner_user_id"])
+                cursor.execute("SELECT user_id FROM users WHERE email=%s",(requester_email,))
+                requester_id = cursor.fetchone()["user_id"]
+                self.assertEqual(replaced_trip["owner_user_id"], requester_id)
+                self.assertEqual(replaced_trip["trip_status"], "open")
+                cursor.execute("SELECT trip_status FROM trips WHERE trip_id=%s",(requester_own_trip,))
+                self.assertEqual(cursor.fetchone()["trip_status"], "cancelled")
+                cursor.execute(
+                    "SELECT participant_role,participant_status FROM trip_participants WHERE trip_id=%s AND user_id=%s",
+                    (first_trip,requester_id),
+                )
+                new_owner_participant = cursor.fetchone()
+                self.assertEqual(new_owner_participant["participant_role"], "owner")
+                self.assertEqual(new_owner_participant["participant_status"], "active")
+            finally:
+                cursor.close()
+
         second_trip = create_trip(owner_two, "CI request cancel and decline flow", 1)
         sent_again = requester.post(
             f"/requests/trips/{second_trip}",
@@ -224,7 +276,7 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(second_state["message"], "Trying again")
         self.assertGreaterEqual(audit_count, 4)
 
-        third_trip = create_trip(owner_three, "CI request trip cancellation", 1)
+        third_trip = create_trip(owner_three, "CI request trip cancellation", 1, own_vehicle=True)
         requester.post(
             f"/requests/trips/{third_trip}",
             data={"csrf_token": csrf_token(requester, f"/trips/{third_trip}"), "message": ""},
