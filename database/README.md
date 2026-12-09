@@ -10,7 +10,7 @@ Compose MySQL executes SQL files in database/init/ only when its data volume is 
 - 05_roles_and_grants.sql creates readonly, trip-manager and restricted application roles; it revokes broad bootstrap privileges from the Compose/CI `travel_app` account.
 - 06_performance_indexes.sql adds the actor/date composite activity-log index.
 - `database/migrations/20261206_add_trip_route_geometry.sql` upgrades an existing pre-route-geometry database; apply it once as a MySQL administrator. `database/migrations/20261207_add_geocoded_locations.sql` adds address labels, coordinates and provider place IDs to existing locations. Fresh databases already get both structures from 01_schema.sql.
-- database/submission/travel_companion_submission.sql combines all six initialization scripts into one clean-run submission file.
+- database/submission/travel_companion_submission.sql combines all six initialization scripts and the current trip deletion, one-hour listing lifecycle, and public replacement migrations into one clean-run submission file.
 - `database/migrations/20261211_trip_delete_privilege.sql` grants the restricted application role the DELETE privilege needed for owner-authorized removal of trips before any passenger joins; quickstart applies it automatically to existing volumes.
 - The current model contains 9 related tables, including geocoded canonical `locations` and one-to-one `trip_route_geometry` records for provider-calculated road routes.
 - activity_logs is seeded with 130 records.
@@ -29,3 +29,9 @@ Seed account names and emails are fictional; their password_hash values are deli
 
 ## Dhaka ride/profile migration
 `migrations/20261208_dhaka_rides_and_profiles.sql` is additive and repeatable. It creates the private `user_profiles` extension table and adds vehicle/fare columns to existing trips. It does not delete or recreate existing data. The Ubuntu/macOS/Linux quickstart applies it automatically after the app/database health check. To apply manually, run it as a MySQL administrator against `travel_companion`. Back up the database first as with any schema change.
+
+
+## Trip listing lifecycle and public replacement migrations
+- `migrations/20261212_trip_listing_ttl.sql` adds persisted one-hour listing expiry fields. The quickstart applies it automatically to existing volumes; the trip-expiry worker deactivates expired listings without deleting history.
+- `migrations/20261213_public_trip_replacement.sql` stores each accepted passenger's qualifying source route, replacement opt-in/out decisions and in-app notices. It is repeatable and applied by quickstart.
+- Both migrations are included in the consolidated SQL submission file. The CI MySQL build applies each migration twice to verify repeatability.
