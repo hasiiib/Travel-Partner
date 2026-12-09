@@ -83,6 +83,7 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
                     "departure_at": "2027-09-20T10:00",
                     "seats_available": str(seats),
                     "notes": note,
+                    "offering_own_vehicle": "yes" if own_vehicle else "",
                 },
             )
             self.assertEqual(response.status_code, 302)
@@ -207,7 +208,6 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
                     (first_trip,),
                 )
                 replaced_trip = cursor.fetchone()
-                self.assertEqual(replaced_trip["owner_user_id"], int(requester_email and 0) if False else replaced_trip["owner_user_id"])
                 cursor.execute("SELECT user_id FROM users WHERE email=%s",(requester_email,))
                 requester_id = cursor.fetchone()["user_id"]
                 self.assertEqual(replaced_trip["owner_user_id"], requester_id)
