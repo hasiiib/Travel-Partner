@@ -152,6 +152,11 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
     opt_in = [item for item in offers if item["response_status"] == "opt_in"]
     if not opt_in:
         cursor.execute("UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP WHERE trip_id=%s AND request_status='accepted'",(trip_id,))
+        cursor.execute(
+            "UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP "
+            "WHERE trip_id=%s AND participant_status='active'",
+            (trip_id,),
+        )
         for item in offers:
             _notify(cursor,item["passenger_user_id"],trip_id,"replacement_unavailable",
                     "Trip remains cancelled","No passenger opted in to search for a replacement trip owner.")
@@ -166,6 +171,11 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
             eligible.append((item,candidate))
     if not eligible:
         cursor.execute("UPDATE connection_requests SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP WHERE trip_id=%s AND request_status='accepted'",(trip_id,))
+        cursor.execute(
+            "UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP "
+            "WHERE trip_id=%s AND participant_status='active'",
+            (trip_id,),
+        )
         cursor.execute(
             "UPDATE trip_replacement_offers SET response_status='incompatible' "
             "WHERE trip_id=%s AND response_status='opt_in'",
