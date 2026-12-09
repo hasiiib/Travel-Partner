@@ -29,7 +29,7 @@
         <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">View trip</a>
         {% if trip.trip_status in ('open','full') %}
           <a class="secondary-link" href="{{ url_for('trips.edit_trip', trip_id=trip.trip_id) }}">Edit trip</a>
-          <form method="post" action="{{ url_for('trips.cancel_trip', trip_id=trip.trip_id) }}" class="cancel-form" onsubmit="return confirm('Cancel this trip?')">
+          <form method="post" action="{{ url_for('trips.cancel_trip', trip_id=trip.trip_id) }}" class="cancel-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="danger-button" type="submit">Cancel trip</button>
           </form>
