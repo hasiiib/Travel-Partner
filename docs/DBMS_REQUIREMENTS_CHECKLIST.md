@@ -83,3 +83,10 @@ This is a provisional acceptance ledger. Checkboxes require executable artifacts
 - trip_replacement_offers records per-passenger opt-in/out and replacement outcomes with a unique (trip_id, passenger_user_id) key and foreign keys to the shared trip, passenger, and source route.
 - user_notifications stores in-app cancellation and replacement notices; foreign keys preserve user/trip integrity.
 - The background worker performs only the expiry state update; request and Browse queries independently compare active_until against the MySQL clock to remain correct if the worker is delayed.
+
+
+## Trip lifecycle and route replacement database checks
+- [x] Persisted listing-active and expiry fields; expiry index and background worker.
+- [x] Passenger source-route FK, replacement-offer table, and in-app notification table.
+- [x] Trigger migration permits endpoint replacement only inside the controlled application transaction; ordinary direct endpoint changes remain blocked.
+- [ ] Verify the latest MySQL 8.4 CI evidence and include it in the final DBMS report.
