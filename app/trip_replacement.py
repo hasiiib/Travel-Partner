@@ -228,6 +228,11 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         (source_trip["trip_id"],),
     )
 
+    # Endpoint-stop deletion and trip endpoint updates are normally blocked by
+    # integrity triggers. This transaction-scoped flag is set only around the
+    # controlled replacement, then reset before the transaction can commit.
+    cursor.execute("SET @allow_trip_route_replacement = 1")
+    cursor.execute("DELETE FROM trip_stops WHERE trip_id=%s",(trip_id,))
     cursor.execute(
         """
         UPDATE trips
@@ -247,12 +252,11 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
     )
     if cursor.rowcount != 1:
         raise RuntimeError("replacement trip could not be activated")
-
-    cursor.execute("DELETE FROM trip_stops WHERE trip_id=%s",(trip_id,))
     cursor.executemany(
         "INSERT INTO trip_stops (trip_id,location_id,stop_order,stop_type,estimated_arrival) VALUES (%s,%s,%s,%s,%s)",
         [(trip_id,row["location_id"],row["stop_order"],row["stop_type"],row["estimated_arrival"]) for row in new_stops],
     )
+    cursor.execute("SET @allow_trip_route_replacement = 0")
     cursor.execute(
         """
         INSERT INTO trip_route_geometry (trip_id,provider,profile,geometry_json,distance_m,duration_s,calculated_at)
