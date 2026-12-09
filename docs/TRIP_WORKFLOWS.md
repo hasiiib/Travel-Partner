@@ -45,3 +45,10 @@
 - Estimated arrival times are not entered yet.
 - Route endpoints/stops cannot be edited after trip creation.
 - Notifications, chat and payment are out of scope for this local DBMS phase.
+
+
+## Active listing expiry
+- Each newly created trip listing remains active for one hour, independently of departure time and trip completion.
+- The expiry timestamp is persisted in MySQL. A Compose worker marks expired listings inactive; Browse Trips and server-side request/match checks also compare the timestamp with the database clock so a delayed worker cannot expose an expired listing.
+- Expiry does not cancel the trip, delete the trip, or remove participant/history records.
+- An owner may reactivate an expired listing only while departure is still in the future, the trip is open with seats available, and the owner has no other active listing. Reactivation starts a new one-hour window.
