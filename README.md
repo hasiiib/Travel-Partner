@@ -59,6 +59,12 @@ Python / Flask · MySQL 8.4 · Docker Compose · Leaflet · Geoapify (optional h
 - [Security and privacy](docs/SECURITY.md)
 - [Development guidelines](docs/DEVELOPMENT_GUIDELINES.md)
 
+## License
+
+The Travel Companion project code and its accompanying documentation are licensed under the [MIT License](LICENSE). You may use, modify and distribute them subject to the license terms.
+
+This license does not replace or change the terms of third-party software, map data, tiles or services used by the project. In particular, OpenStreetMap data is subject to the Open Database License (ODbL) and requires appropriate attribution; Geoapify and other providers remain subject to their own terms. See the relevant provider and data-source notices before redistributing data or deploying the application.
+
 ## Important
 
 This is a local development/academic project, not a public hosted service. The initial service area is Dhaka and uses a versioned geographic boundary envelope; it is not an authoritative DNCC/DSCC boundary. Verify live mapping coverage, current provider quotas and terms before public launch.
