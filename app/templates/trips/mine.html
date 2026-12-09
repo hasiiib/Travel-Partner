@@ -18,16 +18,17 @@
         <p class="trip-date">{{ trip.departure_at.strftime('%d %b %Y · %H:%M') }}</p>
         <h2>{{ trip.origin_city }} <span>→</span> {{ trip.destination_city }}</h2>
         <div class="trip-meta">
-          <span class="status-pill">{{ trip.trip_status|title }}</span>
+          <span class="status-pill">{% if trip.trip_status in ('open','full') and not trip.listing_active %}Expired{% else %}{{ trip.trip_status|title }}{% endif %}</span>
           <span>{{ trip.booked_seats }} seat(s) booked</span>
-          {% if trip.trip_status in ('open','full') %}<span>{{ trip.seats_available }} available</span>{% endif %}
+          {% if trip.trip_status in ('open','full') and trip.listing_active %}<span>{{ trip.seats_available }} available</span>{% endif %}
           {% if trip.pending_requests %}<span>{{ trip.pending_requests }} pending request(s)</span>{% endif %}
         </div>
+        {% if trip.trip_status in ('open','full') and not trip.listing_active %}<p class="form-hint">This listing expired after one hour. Your trip history is preserved.</p>{% endif %}
         {% if trip.trip_status == 'full' %}
           <p class="form-hint">This trip is full and hidden from Browse Trips. It is not marked completed until the journey is finished.</p>
         {% endif %}
         <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">View trip</a>
-        {% if trip.trip_status in ('open','full') %}
+        {% if trip.trip_status in ('open','full') and trip.listing_active %}
           {% if trip.booked_seats == 0 %}<a class="secondary-link" href="{{ url_for('trips.edit_trip', trip_id=trip.trip_id) }}">Edit trip</a>{% else %}<p class="form-hint">Editing is locked after a passenger confirms a seat.</p>{% endif %}
           {% if trip.booked_seats == 0 %}
             <form method="post" action="{{ url_for('trips.delete_trip', trip_id=trip.trip_id) }}" class="cancel-form">
