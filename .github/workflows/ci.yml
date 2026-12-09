@@ -164,6 +164,11 @@ jobs:
           mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261212_trip_listing_ttl.sql
           mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261212_trip_listing_ttl.sql
           test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='trips' AND column_name IN ('listing_active','active_until')")" -eq 2
+      - name: Apply public trip replacement migration twice
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261213_public_trip_replacement.sql
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password < database/migrations/20261213_public_trip_replacement.sql
+          test "$(mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='trip_participants' AND column_name='source_trip_id'")" -eq 1
       - name: Verify Flask MySQL connectivity with restricted app role
         env:
           DB_HOST: 127.0.0.1
