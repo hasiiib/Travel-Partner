@@ -28,7 +28,7 @@
         {% endif %}
         <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">View trip</a>
         {% if trip.trip_status in ('open','full') %}
-          <a class="secondary-link" href="{{ url_for('trips.edit_trip', trip_id=trip.trip_id) }}">Edit trip</a>
+          {% if trip.booked_seats == 0 %}<a class="secondary-link" href="{{ url_for('trips.edit_trip', trip_id=trip.trip_id) }}">Edit trip</a>{% else %}<p class="form-hint">Editing is locked after a passenger confirms a seat.</p>{% endif %}
           {% if trip.booked_seats == 0 %}
             <form method="post" action="{{ url_for('trips.delete_trip', trip_id=trip.trip_id) }}" class="cancel-form">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
