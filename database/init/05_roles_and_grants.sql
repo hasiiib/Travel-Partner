@@ -18,7 +18,7 @@ GRANT SELECT ON travel_companion.v_public_active_profiles TO 'travel_trip_manage
 GRANT SELECT, INSERT, UPDATE ON travel_companion.users TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_profiles TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE ON travel_companion.locations TO 'travel_app_role';
-GRANT SELECT, INSERT, UPDATE ON travel_companion.trips TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trips TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_stops TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_route_geometry TO 'travel_app_role';
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.travel_preferences TO 'travel_app_role';
