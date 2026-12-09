@@ -202,7 +202,7 @@ jobs:
       - name: Clean up trip edit integration data
         if: always()
         run: |
-          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE cr FROM travel_companion.connection_requests cr JOIN travel_companion.users u ON u.user_id = cr.requester_user_id WHERE u.email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test')"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.connection_requests WHERE requester_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test'))"
           mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.trips WHERE owner_user_id IN (SELECT user_id FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test'))"
           mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email IN ('ci.trip.edit.owner@example.test', 'ci.trip.edit.requester@example.test', 'ci.trip.edit.other@example.test')"
       - name: Run route-aware matching integration tests
