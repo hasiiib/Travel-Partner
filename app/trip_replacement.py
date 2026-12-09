@@ -247,7 +247,7 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
 
     cursor.execute(
         """
-        UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP
+        UPDATE trip_participants SET participant_role='passenger',participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP
         WHERE trip_id=%s AND participant_role='owner' AND user_id<>%s
         """,
         (trip_id,selected_user),
