@@ -206,6 +206,21 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
     )
     new_stops = cursor.fetchall()
 
+    cursor.execute(
+        "UPDATE trip_replacement_offers SET response_status='selected' WHERE offer_id=%s",
+        (selected_offer["offer_id"],),
+    )
+    cursor.execute(
+        """
+        UPDATE connection_requests cr
+        JOIN trip_replacement_offers o
+          ON o.trip_id=cr.trip_id AND o.passenger_user_id=cr.requester_user_id
+        SET cr.request_status='cancelled',cr.responded_at=CURRENT_TIMESTAMP
+        WHERE cr.trip_id=%s AND o.response_status IN ('opt_out','selected')
+        """,
+        (trip_id,),
+    )
+
     # The source trip becomes inactive, preserving its own history while the
     # cancelled shared trip adopts the selected volunteer's ordered route.
     cursor.execute(
@@ -293,20 +308,7 @@ def finalize_replacement(cursor, trip, route_corridor_m=250):
         """,
         (trip_id,),
     )
-    cursor.execute(
-        "UPDATE trip_replacement_offers SET response_status='selected' WHERE offer_id=%s",
-        (selected_offer["offer_id"],),
-    )
-    cursor.execute(
-        """
-        UPDATE connection_requests cr
-        JOIN trip_replacement_offers o
-          ON o.trip_id=cr.trip_id AND o.passenger_user_id=cr.requester_user_id
-        SET cr.request_status='cancelled',cr.responded_at=CURRENT_TIMESTAMP
-        WHERE cr.trip_id=%s AND o.response_status IN ('opt_out','selected')
-        """,
-        (trip_id,),
-    )
+    
     cursor.execute(
         "UPDATE trip_replacement_offers SET response_status='not_selected' "
         "WHERE trip_id=%s AND response_status='opt_in' AND passenger_user_id<>%s",
