@@ -74,7 +74,7 @@ def _candidate_fits_all(cursor, candidate_offer, opt_in_offers, trip, route_corr
         or candidate["offering_own_vehicle"]
         or candidate["origin_location_id"] != trip["origin_location_id"]
         or candidate["vehicle_mode"] != trip["vehicle_mode"]
-        or candidate["seats_available"] <= len(opt_in_offers) - 1
+        or candidate["seats_available"] < len(opt_in_offers) - 1
         or abs((candidate["departure_at"] - trip["departure_at"]).total_seconds()) > 3 * 3600
     ):
         return None
