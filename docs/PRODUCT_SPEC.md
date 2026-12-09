@@ -177,3 +177,10 @@ Validate email and phone syntax, dates/times, positive or zero BDT fare as appli
 - Completed trips disappear from active Browse Trips and remain in each participant's travel history.
 - Users may bulk-delete their own history entries; shared trip and other participants' records remain.
 - Profile deletion removes private profile/photo/preferences and anonymises the account identity as “Deleted Profile”. A minimal account tombstone remains to satisfy historical foreign keys; active trips are cancelled.
+
+## Listing lifecycle and owner replacement
+- A newly created trip listing is active for one hour. Expiry is independent of trip completion and does not delete the trip, participants, or history. Owners may reactivate an expired future trip only when it remains open with seats available and they have no other active listing.
+- If an owner cancels a public/non-owner-provided vehicle trip with confirmed passengers, each confirmed passenger receives an in-app opt-in/out decision. Private owner-provided vehicle trips cancel outright and notify confirmed passengers without replacement search.
+- After all confirmed passengers respond, the system randomly selects among opt-in volunteers whose own active route has the same canonical origin and vehicle mode, is within the departure window, has enough capacity, and contains every other opted-in passenger's destination along the directed road geometry. Blocks between group members disqualify a volunteer.
+- The selected volunteer becomes owner; their ordered route and road geometry replace the cancelled trip route, their former listing is closed, and other opted-in passengers remain booked. A route that cannot carry all opted-in passengers is never forced: the trip remains cancelled and everyone is notified.
+- Replacement/cancellation notices in this release are in-app on Connection Requests; email and push are not part of this release.
