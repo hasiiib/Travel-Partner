@@ -781,6 +781,11 @@ def cancel_trip(trip_id):
                 """,
                 (trip_id,),
             )
+            cursor.execute(
+                "UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP "
+                "WHERE trip_id=%s AND participant_role='passenger' AND participant_status='active'",
+                (trip_id,),
+            )
             for passenger in passengers:
                 cursor.execute(
                     """
