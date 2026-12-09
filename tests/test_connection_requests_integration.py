@@ -274,6 +274,9 @@ class ConnectionRequestMySQLIntegrationTests(unittest.TestCase):
                 self.assertEqual(remaining_participant["participant_status"], "active")
             finally:
                 cursor.close()
+        browse_client = requester if remaining_id == requester_id else other
+        replacement_browse = browse_client.get("/trips/browse")
+        self.assertIn(str(first_trip).encode(), replacement_browse.data)
 
         second_trip = create_trip(owner_two, "CI request cancel and decline flow", 1)
         sent_again = requester.post(
