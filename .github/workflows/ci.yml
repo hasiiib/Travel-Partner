@@ -300,6 +300,20 @@ jobs:
       - name: Clean up preferences integration account
         if: always()
         run: mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.preferences@example.test'"
+      - name: Run profile dropdown integration tests
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3307
+          DB_NAME: travel_companion
+          DB_USER: travel_app
+          DB_PASSWORD: ci_app_password
+          RUN_MYSQL_INTEGRATION: "1"
+        run: python -m unittest discover -s tests -p test_profile_dropdowns_integration.py -v
+      - name: Clean up profile dropdown integration account
+        if: always()
+        run: |
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.user_profiles WHERE user_id IN (SELECT user_id FROM travel_companion.users WHERE email='ci.profile.dropdown@example.test')"
+          mysql --protocol=TCP -h 127.0.0.1 -P 3307 -uroot -pci_root_password -e "DELETE FROM travel_companion.users WHERE email='ci.profile.dropdown@example.test'"
       - name: Run participant history and account lifecycle integration tests
         env:
           DB_HOST: 127.0.0.1

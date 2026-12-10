@@ -291,3 +291,168 @@ a,button,input,select,textarea{transition:color .18s ease,border-color .18s ease
   .journey-selection-panel .journey-point{grid-template-columns:28px minmax(0,1fr);gap:9px}
   .journey-selection-panel .journey-point-marker{width:26px;height:26px}
 }
+
+/* Premium motion refresh: consistent surfaces, navigation feedback and page transitions */
+:root{
+  --accent-strong:#8af0d3;
+  --surface-glass:rgba(19,34,54,.78);
+  --surface-raised:rgba(25,44,67,.88);
+  --glow-accent:0 12px 34px rgba(83,211,180,.12);
+}
+body{
+  background-attachment:fixed;
+  background-image:
+    radial-gradient(ellipse at 8% 8%,rgba(45,155,143,.19),transparent 34%),
+    radial-gradient(ellipse at 94% 12%,rgba(89,112,190,.18),transparent 32%),
+    linear-gradient(160deg,#091321 0%,#101d30 48%,#0a1423 100%);
+}
+.topbar{
+  min-height:72px;
+  border-bottom:1px solid rgba(151,183,210,.13);
+  box-shadow:0 8px 30px rgba(0,0,0,.12);
+}
+.brand{transition:letter-spacing .25s ease,color .2s ease}
+.brand:hover{letter-spacing:-.02em}
+.brand span{ text-shadow:0 0 24px rgba(114,223,193,.25) }
+.nav-links{gap:clamp(9px,1.45vw,20px)}
+.nav-links a,.nav-button{
+  position:relative;
+  padding:10px 0;
+  transition:color .2s ease,transform .2s ease;
+}
+.nav-links a::after{
+  content:"";
+  position:absolute;
+  left:0;right:100%;bottom:3px;height:2px;
+  border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),#91baff);
+  transition:right .24s cubic-bezier(.2,.75,.25,1);
+}
+.nav-links a:hover::after,.nav-links a:focus-visible::after{right:0}
+.nav-links a:hover,.nav-button:hover{transform:translateY(-1px)}
+main.shell{animation:page-enter .48s cubic-bezier(.2,.7,.2,1) both}
+.auth-card,.route-panel,.dashboard-panel,.dashboard-action,.trip-card,.status-card,
+.saved-locations-panel,.location-tools,.route-preview,.journey-selection-panel{
+  background-color:var(--surface-glass);
+  border-color:rgba(151,183,210,.17);
+  box-shadow:0 18px 55px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.025);
+  transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease,background-color .24s ease;
+}
+.auth-card:hover,.route-panel:hover,.dashboard-panel:hover,.trip-card:hover,
+.status-card:hover,.saved-locations-panel:hover{
+  border-color:rgba(114,223,193,.34);
+  box-shadow:0 22px 62px rgba(0,0,0,.23),var(--glow-accent);
+}
+.dashboard-action:hover,.trip-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(114,223,193,.52);
+}
+.dashboard-action:active,.primary-link:active,button:active{transform:translateY(0) scale(.985)}
+.primary-link,.nav-cta,.auth-submit{
+  background:linear-gradient(115deg,#83e8cd,#a4d9ed);
+  color:#092019;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 8px 22px rgba(114,223,193,.13);
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+.primary-link:hover,.nav-cta:hover,.auth-submit:hover{
+  filter:brightness(1.06);
+  box-shadow:0 12px 30px rgba(114,223,193,.22);
+  transform:translateY(-2px);
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--accent-strong);
+  outline-offset:3px;
+}
+.trip-meta span,.status-pill,.route-provider,.environment,.route-tag{
+  background:rgba(114,223,193,.045);
+  border-color:rgba(114,223,193,.2);
+}
+.flash{animation:notice-enter .3s ease both}
+.location-search-results:not(:empty){animation:dropdown-enter .18s ease both}
+.place-suggestion:hover,.place-suggestion:focus-visible{
+  transform:translateX(3px);
+  border-color:rgba(114,223,193,.65);
+  box-shadow:0 5px 18px rgba(0,0,0,.15);
+}
+.saved-place-select:hover,.auth-form select:hover,.trip-form select:hover,
+.location-tools select:hover{border-color:rgba(114,223,193,.55)}
+.route-line .track span{animation:route-progress 1.15s .15s ease both}
+.route-stops li{animation:stop-enter .35s ease both}
+.route-stops li:nth-child(2){animation-delay:.07s}
+.route-stops li:nth-child(3){animation-delay:.14s}
+.route-stops li:nth-child(4){animation-delay:.21s}
+.route-stops li:nth-child(5){animation-delay:.28s}
+.dashboard-grid .dashboard-action:nth-child(2){animation-delay:.05s}
+.dashboard-grid .dashboard-action:nth-child(3){animation-delay:.1s}
+.dashboard-grid .dashboard-action:nth-child(4){animation-delay:.15s}
+.dashboard-grid .dashboard-action:nth-child(5){animation-delay:.2s}
+.dashboard-grid .dashboard-action:nth-child(6){animation-delay:.25s}
+@keyframes page-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes notice-enter{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dropdown-enter{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes stop-enter{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:translateX(0)}}
+@keyframes route-progress{from{right:100%}to{right:45%}}
+@media(max-width:760px){
+  .topbar{position:relative;gap:12px}
+  .nav-links{justify-content:flex-start;gap:5px 13px}
+  .nav-links a,.nav-button{padding:7px 0}
+  .nav-links a::after{bottom:0}
+  .dashboard-action:hover,.trip-card:hover{transform:translateY(-2px)}
+}
+@media(max-width:480px){
+  .topbar{display:grid;grid-template-columns:1fr;align-items:start}
+  .nav-links{justify-content:flex-start}
+  .brand{font-size:19px}
+  .page-heading{gap:12px}
+  .trip-card,.dashboard-panel,.auth-card{border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  main.shell,.flash,.location-search-results:not(:empty),.route-stops li,
+  .dashboard-grid .dashboard-action,.route-line .track span{animation:none!important}
+  .nav-links a::after{transition:none}
+}
+
+
+/* Profile dropdowns: predictable sizing, visible selected values and clear keyboard focus */
+.profile-card .auth-form select{
+  appearance:none;
+  -webkit-appearance:none;
+  min-height:48px;
+  width:100%;
+  padding:12px 44px 12px 14px;
+  color:var(--text);
+  color-scheme:dark;
+  background-color:#0b1627;
+  background-image:
+    linear-gradient(45deg,transparent 50%,#a9bfd0 50%),
+    linear-gradient(135deg,#a9bfd0 50%,transparent 50%);
+  background-position:
+    calc(100% - 18px) 20px,
+    calc(100% - 13px) 20px;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;
+  border:1px solid #34465e;
+  border-radius:11px;
+  line-height:1.4;
+  cursor:pointer;
+}
+.profile-card .auth-form select option{
+  color:#edf3fb;
+  background:#111d30;
+}
+.profile-card .auth-form select:hover{
+  border-color:rgba(114,223,193,.6);
+}
+.profile-card .auth-form select:focus-visible{
+  outline:2px solid var(--accent-strong);
+  outline-offset:3px;
+  border-color:var(--accent-strong);
+}
+.profile-card .auth-form select:disabled{
+  opacity:.65;
+  cursor:not-allowed;
+}
+@media(max-width:480px){
+  .profile-card .auth-form select{min-height:46px;font-size:16px}
+}
