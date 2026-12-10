@@ -2,7 +2,7 @@
 
 # Project Status
 
-**Last updated:** 2026-12-06  
+**Last updated:** 2026-12-11  
 **Current gate:** Final authorization review, live Dhaka acceptance and presentation validation  
 **Mapping status:** Geoapify and local Nominatim/OSRM adapters, canonical address/map-point selection, persisted route geometry, trip/match maps and Dhaka offline data pipeline implemented; live Dhaka acceptance and offline hardware validation pending
 

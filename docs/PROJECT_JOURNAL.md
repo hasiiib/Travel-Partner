@@ -2,8 +2,8 @@
 
 **Last updated:** 2026-12-11 (Asia/Dhaka)  
 **Repository:** `hasiiib/Travel-Partner`  
-**Active development branch:** `feature/public-trip-replacement-owner`  
-**Active pull request:** [#52 — one-hour listings and public trip replacement](https://github.com/hasiiib/Travel-Partner/pull/52)
+**Active development branch:** `main`  
+**Active pull request:** None. Latest merged: [#53 — final interface polish](https://github.com/hasiiib/Travel-Partner/pull/53)
 
 This file is the durable handover log. Update it whenever a feature is planned, started, changed, tested, blocked, fixed, merged or deferred. Keep the detailed product scope in [PRODUCT_SPEC.md](PRODUCT_SPEC.md), the ordered backlog in [ROADMAP.md](ROADMAP.md), the current implementation snapshot in [PROJECT_STATUS.md](PROJECT_STATUS.md), and technical rules in [DEVELOPMENT_GUIDELINES.md](DEVELOPMENT_GUIDELINES.md).
 
@@ -177,3 +177,14 @@ Append new entries below. Keep old entries for auditability.
 - **Merge:** PR #52 merged into `main` using squash merge. Merge commit: `1f8de9c3c497f7918c31a25999878b62ad00d724`.
 - **Remaining:** Manual multi-account Ubuntu browser acceptance is still pending. Windows/macOS compatibility remains deferred. Dhaka's official DNCC+DSCC polygon replacement and public-launch review remain backlog items.
 - **Next:** Start from the updated `main`; keep the existing Ubuntu-only CI policy and record the next task and its evidence here.
+
+
+### 2026-12-11 — Complete premium interface implementation and profile dropdown regression coverage
+- **Plan:** Carry the earlier premium UI work onto the post-PR #52 `main`, finish responsive and accessible styling, fix the profile dropdown presentation, add regression coverage, and merge only after Ubuntu CI passes.
+- **Implemented:** Added the premium visual layer (subtle gradient/glass surfaces, navigation hover/focus feedback, card/button interaction states, page/notice/dropdown/route animations), responsive navigation spacing at tablet/mobile widths, and reduced-motion handling. Added a profile-specific native-select treatment with a clear chevron, consistent sizing, dark option palette, hover/focus states and mobile sizing.
+- **Dropdown correctness:** Added `tests/test_profile_dropdowns_integration.py`. It verifies gender and blood-group options render, valid selections (including `non_binary` and `AB+`) persist and re-render selected, and invalid values are rejected without overwriting the saved values.
+- **CI:** [Run #48672125594](https://github.com/hasiiib/Travel-Partner/actions/runs/48672125594) completed successfully on the `meme` self-hosted runner. Python tests, JavaScript syntax validation, Python compile, MySQL 8.4 clean schema build and profile dropdown integration all passed.
+- **Merge:** [PR #53](https://github.com/hasiiib/Travel-Partner/pull/53) merged into `main` using squash. Merge commit: `044437592464d8ec34711bdf6d91b996d6a05fa0`.
+- **Superseded work:** PR #50 was closed because its CSS-only work is included in PR #53. Earlier PR #46 remains closed unmerged; no stale stacked branch was merged.
+- **Remaining acceptance:** Automated CI and responsive CSS implementation are complete. A live visual pass in an actual Ubuntu browser at phone and desktop widths, including keyboard-only and reduced-motion review, has not been performed in this session and remains the final manual acceptance gate.
+- **Next:** Perform the manual browser pass before calling the interface visually accepted; keep the Ubuntu-only `meme` CI policy.

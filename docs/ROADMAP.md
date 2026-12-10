@@ -2,7 +2,7 @@
 
 # Fast-Track Delivery Roadmap
 
-**Updated:** 2026-12-06 · **Mode:** ASAP, single developer
+**Updated:** 2026-12-11 · **Mode:** ASAP, single developer
 
 ## Database and environment
 
@@ -18,6 +18,9 @@
 
 - [x] Group start/destination in one compact selection panel with saved-place, map-pin and save actions in each location dropdown.
 - [x] Improve profile dropdown contrast/focus behavior and add direct My Trips / My Requests navigation.
+- [x] Add premium visual polish, responsive navigation, accessible focus feedback and reduced-motion behavior; merge after Ubuntu CI passed.
+- [x] Add profile gender/blood-group dropdown regression coverage for rendering, valid persistence and invalid-value rejection.
+- [ ] Complete live Ubuntu browser visual acceptance at phone and desktop widths, including keyboard-only and reduced-motion checks.
 - [x] Add a personal My Trips page and enforce one active (open/full) trip per user with an account-row lock during creation.
 - [ ] Add in-app cancellation notifications and participant-driven replacement search (waiting for the replacement-owner workflow decision).
 
