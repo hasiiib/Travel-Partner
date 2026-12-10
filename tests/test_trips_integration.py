@@ -5,6 +5,7 @@ import unittest
 from app import create_app
 from app.auth import create_user
 from app.db import get_db
+from app.trip_expiry_worker import expire_once
 
 
 @unittest.skipUnless(os.getenv("RUN_MYSQL_INTEGRATION") == "1", "MySQL integration test is opt-in")
@@ -118,6 +119,41 @@ class TripManagementMySQLIntegrationTests(unittest.TestCase):
         other_token = re.search(rb'name="csrf_token" value="([^"]+)"', other_detail.data).group(1).decode()
         denied = other_client.post(f"/trips/{trip_id}/cancel", data={"csrf_token": other_token})
         self.assertEqual(denied.status_code, 404)
+
+        # Simulate the one-hour listing TTL without sleeping. The trip and
+        # its participant/history rows must remain available after expiry.
+        with app.app_context():
+            cursor = get_db().cursor()
+            try:
+                cursor.execute(
+                    "UPDATE trips SET listing_active=1,active_until=DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 MINUTE) WHERE trip_id=%s",
+                    (trip_id,),
+                )
+                get_db().commit()
+            finally:
+                cursor.close()
+        self.assertEqual(expire_once(), 1)
+        expired_mine = owner_client.get("/trips/mine")
+        self.assertIn(b"Expired", expired_mine.data)
+        expired_detail = owner_client.get(f"/trips/{trip_id}")
+        reactivate_token = re.search(rb'name="csrf_token" value="([^"]+)"', expired_detail.data).group(1).decode()
+        reactivated = owner_client.post(
+            f"/trips/{trip_id}/reactivate",
+            data={"csrf_token": reactivate_token},
+        )
+        self.assertEqual(reactivated.status_code, 302)
+        with app.app_context():
+            cursor = get_db().cursor(dictionary=True)
+            try:
+                cursor.execute(
+                    "SELECT listing_active,(active_until>CURRENT_TIMESTAMP) AS unexpired FROM trips WHERE trip_id=%s",
+                    (trip_id,),
+                )
+                listing = cursor.fetchone()
+                self.assertEqual(listing["listing_active"], 1)
+                self.assertEqual(listing["unexpired"], 1)
+            finally:
+                cursor.close()
 
         owner_detail = owner_client.get(f"/trips/{trip_id}")
         owner_token = re.search(rb'name="csrf_token" value="([^"]+)"', owner_detail.data).group(1).decode()

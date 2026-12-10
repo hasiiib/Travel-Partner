@@ -642,6 +642,100 @@ CREATE INDEX idx_activity_actor_created ON activity_logs (actor_user_id, created
 
 
 -- ============================================================
+-- ============================================================
+-- Source: database/migrations/20261208_dhaka_rides_and_profiles.sql
+-- ============================================================
+
+-- Safe, additive and repeatable migration. Never drops or recreates existing user data.
+USE travel_companion;
+CREATE ROLE IF NOT EXISTS 'travel_app_role';
+CREATE TABLE IF NOT EXISTS user_profiles (
+ user_id BIGINT UNSIGNED NOT NULL,
+ phone VARCHAR(20) NULL, date_of_birth DATE NULL, gender VARCHAR(30) NULL,
+ present_address VARCHAR(255) NULL, permanent_address VARCHAR(255) NULL,
+ institution VARCHAR(160) NULL, department VARCHAR(120) NULL, student_id VARCHAR(80) NULL,
+ batch_year SMALLINT UNSIGNED NULL, occupation VARCHAR(120) NULL, blood_group VARCHAR(5) NULL,
+ emergency_contact_name VARCHAR(100) NULL, emergency_contact_phone VARCHAR(20) NULL,
+ emergency_contact_relationship VARCHAR(60) NULL, bio VARCHAR(500) NULL,
+ profile_photo_path VARCHAR(255) NULL,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY (user_id),
+ CONSTRAINT fk_user_profiles_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+DELIMITER //
+DROP PROCEDURE IF EXISTS migrate_dhaka_ride_profile_v1//
+CREATE PROCEDURE migrate_dhaka_ride_profile_v1()
+BEGIN
+ IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='vehicle_mode') THEN
+  ALTER TABLE trips ADD COLUMN vehicle_mode ENUM('rickshaw','auto_rickshaw','car','bus','bike') NOT NULL DEFAULT 'car';
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='offering_own_vehicle') THEN
+  ALTER TABLE trips ADD COLUMN offering_own_vehicle BOOLEAN NOT NULL DEFAULT FALSE;
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='fare_type') THEN
+  ALTER TABLE trips ADD COLUMN fare_type ENUM('free','paid') NOT NULL DEFAULT 'free';
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='fare_total_paisa') THEN
+  ALTER TABLE trips ADD COLUMN fare_total_paisa BIGINT UNSIGNED NOT NULL DEFAULT 0;
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='owner_share_percent') THEN
+  ALTER TABLE trips ADD COLUMN owner_share_percent DECIMAL(5,2) NULL;
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_schema=DATABASE() AND table_name='trips' AND constraint_name='chk_trip_fare_consistency') THEN
+  ALTER TABLE trips ADD CONSTRAINT chk_trip_fare_consistency CHECK (
+   (fare_type='free' AND fare_total_paisa=0 AND owner_share_percent IS NULL)
+   OR (fare_type='paid' AND fare_total_paisa BETWEEN 1 AND 100000000 AND owner_share_percent IS NOT NULL AND owner_share_percent BETWEEN 0 AND 100)
+  );
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_schema=DATABASE() AND table_name='trips' AND constraint_name='chk_trip_vehicle_ownership') THEN
+  ALTER TABLE trips ADD CONSTRAINT chk_trip_vehicle_ownership CHECK (
+   vehicle_mode NOT IN ('rickshaw','bus') OR offering_own_vehicle=FALSE
+  );
+ END IF;
+END//
+CALL migrate_dhaka_ride_profile_v1()//
+DROP PROCEDURE migrate_dhaka_ride_profile_v1//
+DELIMITER ;
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_profiles TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE ON travel_companion.trips TO 'travel_app_role';
+
+
+-- ============================================================
+-- Source: database/migrations/20261209_trip_history_account_lifecycle.sql
+-- ============================================================
+
+USE travel_companion;
+CREATE TABLE IF NOT EXISTS trip_participants (
+ trip_id BIGINT UNSIGNED NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL,
+ participant_role ENUM('owner','passenger') NOT NULL,
+ joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ confirmed_at DATETIME NULL,
+ participant_status ENUM('active','withdrawn') NOT NULL DEFAULT 'active',
+ withdrawn_at DATETIME NULL,
+ PRIMARY KEY (trip_id,user_id),
+ CONSTRAINT fk_trip_participants_trip FOREIGN KEY (trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE CASCADE,
+ CONSTRAINT fk_trip_participants_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+ INDEX idx_trip_participants_user (user_id,trip_id),
+ INDEX idx_trip_participants_confirmation (trip_id,confirmed_at)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS user_trip_history (
+ user_id BIGINT UNSIGNED NOT NULL,
+ trip_id BIGINT UNSIGNED NOT NULL,
+ saved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY (user_id,trip_id),
+ CONSTRAINT fk_user_trip_history_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE,
+ CONSTRAINT fk_user_trip_history_trip FOREIGN KEY (trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE CASCADE,
+ INDEX idx_user_trip_history_trip (trip_id)
+) ENGINE=InnoDB;
+INSERT IGNORE INTO trip_participants (trip_id,user_id,participant_role) SELECT trip_id,owner_user_id,'owner' FROM trips;
+INSERT IGNORE INTO user_trip_history (user_id,trip_id) SELECT owner_user_id,trip_id FROM trips;
+INSERT IGNORE INTO trip_participants (trip_id,user_id,participant_role) SELECT trip_id,requester_user_id,'passenger' FROM connection_requests WHERE request_status='accepted';
+INSERT IGNORE INTO user_trip_history (user_id,trip_id) SELECT requester_user_id,trip_id FROM connection_requests WHERE request_status='accepted';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_participants TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_trip_history TO 'travel_app_role';
+
+
 -- Source: database/migrations/20261210_saved_locations.sql
 -- ============================================================
 
@@ -669,3 +763,356 @@ CREATE TABLE IF NOT EXISTS saved_locations (
 ) ENGINE=InnoDB;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.saved_locations TO 'travel_app_role';
+
+
+
+-- ============================================================
+-- Source: database/migrations/20261211_trip_delete_privilege.sql
+-- ============================================================
+
+-- Add only the privilege required for owner-authorized trip deletion.
+-- The Flask route verifies ownership and blocks deletion after a passenger joins.
+USE travel_companion;
+GRANT DELETE ON travel_companion.trips TO 'travel_app_role';
+
+
+-- ============================================================
+-- Source: database/migrations/20261212_trip_listing_ttl.sql
+-- ============================================================
+
+USE travel_companion;
+DELIMITER $$
+DROP PROCEDURE IF EXISTS migrate_trip_listing_ttl$$
+CREATE PROCEDURE migrate_trip_listing_ttl()
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='listing_active'
+  ) THEN
+    ALTER TABLE trips ADD COLUMN listing_active TINYINT(1) NOT NULL DEFAULT 1;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='active_until'
+  ) THEN
+    ALTER TABLE trips ADD COLUMN active_until DATETIME NULL;
+  END IF;
+  UPDATE trips
+  SET active_until=DATE_ADD(created_at, INTERVAL 1 HOUR),
+      listing_active=CASE
+        WHEN trip_status IN ('open','full')
+         AND DATE_ADD(created_at, INTERVAL 1 HOUR)>CURRENT_TIMESTAMP THEN 1
+        ELSE 0
+      END
+  WHERE active_until IS NULL;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.statistics
+    WHERE table_schema=DATABASE() AND table_name='trips' AND index_name='idx_trip_listing_expiry'
+  ) THEN
+    ALTER TABLE trips ADD INDEX idx_trip_listing_expiry (listing_active,active_until,trip_status);
+  END IF;
+END$$
+CALL migrate_trip_listing_ttl()$$
+DROP PROCEDURE migrate_trip_listing_ttl$$
+DELIMITER ;
+
+
+-- Source: database/migrations/20261213_public_trip_replacement.sql
+-- ============================================================
+
+USE travel_companion;
+
+-- Keep the route a passenger used to qualify for the shared trip.
+DELIMITER $$
+DROP PROCEDURE IF EXISTS migrate_trip_replacement_source_route$$
+CREATE PROCEDURE migrate_trip_replacement_source_route()
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema=DATABASE() AND table_name='trip_participants' AND column_name='source_trip_id'
+  ) THEN
+    ALTER TABLE trip_participants ADD COLUMN source_trip_id BIGINT UNSIGNED NULL;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.table_constraints
+    WHERE constraint_schema=DATABASE() AND table_name='trip_participants'
+      AND constraint_name='fk_trip_participant_source_trip'
+  ) THEN
+    ALTER TABLE trip_participants
+      ADD CONSTRAINT fk_trip_participant_source_trip
+      FOREIGN KEY (source_trip_id) REFERENCES trips(trip_id)
+      ON UPDATE CASCADE ON DELETE SET NULL;
+  END IF;
+END$$
+CALL migrate_trip_replacement_source_route()$$
+DROP PROCEDURE migrate_trip_replacement_source_route$$
+DELIMITER ;
+
+CREATE TABLE IF NOT EXISTS trip_replacement_offers (
+  offer_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  trip_id BIGINT UNSIGNED NOT NULL,
+  passenger_user_id BIGINT UNSIGNED NOT NULL,
+  source_trip_id BIGINT UNSIGNED NULL,
+  response_status ENUM('pending','opt_in','opt_out','selected','not_selected','incompatible') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  responded_at DATETIME NULL,
+  PRIMARY KEY (offer_id),
+  CONSTRAINT uq_trip_replacement_passenger UNIQUE (trip_id,passenger_user_id),
+  CONSTRAINT fk_replacement_offer_trip FOREIGN KEY (trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_replacement_offer_user FOREIGN KEY (passenger_user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_replacement_offer_source FOREIGN KEY (source_trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE SET NULL,
+  INDEX idx_replacement_offer_pending (trip_id,response_status),
+  INDEX idx_replacement_offer_user (passenger_user_id,response_status,created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_notifications (
+  notification_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  trip_id BIGINT UNSIGNED NULL,
+  notification_type VARCHAR(40) NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  message VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  read_at DATETIME NULL,
+  PRIMARY KEY (notification_id),
+  CONSTRAINT fk_user_notifications_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_user_notifications_trip FOREIGN KEY (trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE SET NULL,
+  INDEX idx_user_notifications_inbox (user_id,read_at,created_at)
+) ENGINE=InnoDB;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_replacement_offers TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_notifications TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE ON travel_companion.trip_participants TO 'travel_app_role';
+
+
+
+
+-- ============================================================
+-- Source: database/migrations/20261211_trip_delete_privilege.sql
+-- ============================================================
+
+-- Add only the privilege required for owner-authorized trip deletion.
+-- The Flask route verifies ownership and blocks deletion after a passenger joins.
+USE travel_companion;
+GRANT DELETE ON travel_companion.trips TO 'travel_app_role';
+
+
+-- ============================================================
+-- Source: database/migrations/20261212_trip_listing_ttl.sql
+-- ============================================================
+
+USE travel_companion;
+DELIMITER $$
+DROP PROCEDURE IF EXISTS migrate_trip_listing_ttl$$
+CREATE PROCEDURE migrate_trip_listing_ttl()
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='listing_active'
+  ) THEN
+    ALTER TABLE trips ADD COLUMN listing_active TINYINT(1) NOT NULL DEFAULT 1;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema=DATABASE() AND table_name='trips' AND column_name='active_until'
+  ) THEN
+    ALTER TABLE trips ADD COLUMN active_until DATETIME NULL;
+  END IF;
+  UPDATE trips
+  SET active_until=DATE_ADD(created_at, INTERVAL 1 HOUR),
+      listing_active=CASE
+        WHEN trip_status IN ('open','full')
+         AND DATE_ADD(created_at, INTERVAL 1 HOUR)>CURRENT_TIMESTAMP THEN 1
+        ELSE 0
+      END
+  WHERE active_until IS NULL;
+END$$
+CALL migrate_trip_listing_ttl()$$
+DROP PROCEDURE migrate_trip_listing_ttl$$
+DELIMITER ;
+
+
+-- ============================================================
+-- Source: database/migrations/20261213_public_trip_replacement.sql
+-- ============================================================
+
+USE travel_companion;
+
+-- Keep the route a passenger used to qualify for the shared trip.
+DELIMITER $$
+DROP PROCEDURE IF EXISTS migrate_trip_replacement_source_route$$
+CREATE PROCEDURE migrate_trip_replacement_source_route()
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema=DATABASE() AND table_name='trip_participants' AND column_name='source_trip_id'
+  ) THEN
+    ALTER TABLE trip_participants ADD COLUMN source_trip_id BIGINT UNSIGNED NULL;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.table_constraints
+    WHERE constraint_schema=DATABASE() AND table_name='trip_participants'
+      AND constraint_name='fk_trip_participant_source_trip'
+  ) THEN
+    ALTER TABLE trip_participants
+      ADD CONSTRAINT fk_trip_participant_source_trip
+      FOREIGN KEY (source_trip_id) REFERENCES trips(trip_id)
+      ON UPDATE CASCADE ON DELETE SET NULL;
+  END IF;
+END$$
+CALL migrate_trip_replacement_source_route()$$
+DROP PROCEDURE migrate_trip_replacement_source_route$$
+DELIMITER ;
+
+CREATE TABLE IF NOT EXISTS trip_replacement_offers (
+  offer_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  trip_id BIGINT UNSIGNED NOT NULL,
+  passenger_user_id BIGINT UNSIGNED NOT NULL,
+  source_trip_id BIGINT UNSIGNED NULL,
+  response_status ENUM('pending','opt_in','opt_out','selected','not_selected','incompatible') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  responded_at DATETIME NULL,
+  PRIMARY KEY (offer_id),
+  CONSTRAINT uq_trip_replacement_passenger UNIQUE (trip_id,passenger_user_id),
+  CONSTRAINT fk_replacement_offer_trip FOREIGN KEY (trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_replacement_offer_user FOREIGN KEY (passenger_user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_replacement_offer_source FOREIGN KEY (source_trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE SET NULL,
+  INDEX idx_replacement_offer_pending (trip_id,response_status),
+  INDEX idx_replacement_offer_user (passenger_user_id,response_status,created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_notifications (
+  notification_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  trip_id BIGINT UNSIGNED NULL,
+  notification_type VARCHAR(40) NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  message VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  read_at DATETIME NULL,
+  PRIMARY KEY (notification_id),
+  CONSTRAINT fk_user_notifications_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_user_notifications_trip FOREIGN KEY (trip_id) REFERENCES trips(trip_id) ON UPDATE CASCADE ON DELETE SET NULL,
+  INDEX idx_user_notifications_inbox (user_id,read_at,created_at)
+) ENGINE=InnoDB;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_replacement_offers TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_notifications TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE ON travel_companion.trip_participants TO 'travel_app_role';
+
+
+
+-- ============================================================
+-- Source: database/migrations/20261214_atomic_trip_route_replacement.sql
+-- ============================================================
+
+USE travel_companion;
+DROP TRIGGER IF EXISTS trg_trips_validate_bu;
+DROP TRIGGER IF EXISTS trg_trip_stops_validate_bu;
+DROP TRIGGER IF EXISTS trg_trip_stops_validate_bd;
+DELIMITER $$
+CREATE TRIGGER trg_trips_validate_bu
+BEFORE UPDATE ON trips
+FOR EACH ROW
+BEGIN
+    IF NEW.origin_location_id = NEW.destination_location_id THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Trip origin and destination must be different';
+    END IF;
+    IF NEW.trip_status = 'open' AND NEW.seats_available = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'An open trip must have at least one available seat';
+    END IF;
+    IF (NEW.origin_location_id <> OLD.origin_location_id
+        OR NEW.destination_location_id <> OLD.destination_location_id)
+       AND COALESCE(@allow_trip_route_replacement,0) <> 1 THEN
+        IF EXISTS (SELECT 1 FROM trip_stops WHERE trip_id = OLD.trip_id) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Delete and recreate the trip to change endpoints after route stops exist';
+        END IF;
+    END IF;
+END$$
+
+CREATE TRIGGER trg_trip_stops_validate_bu
+BEFORE UPDATE ON trip_stops
+FOR EACH ROW
+BEGIN
+    DECLARE v_origin BIGINT UNSIGNED;
+    DECLARE v_destination BIGINT UNSIGNED;
+
+    IF OLD.stop_type IN ('origin', 'destination')
+       AND (NEW.stop_type <> OLD.stop_type OR NEW.trip_id <> OLD.trip_id)
+       AND COALESCE(@allow_trip_route_replacement,0) <> 1 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'A route endpoint stop cannot be retyped or moved to another trip';
+    END IF;
+
+    SELECT origin_location_id, destination_location_id
+      INTO v_origin, v_destination
+      FROM trips
+     WHERE trip_id = NEW.trip_id;
+
+    IF v_origin IS NULL OR v_destination IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Trip route endpoints could not be found';
+    END IF;
+
+    IF NEW.stop_type = 'origin' THEN
+        IF NEW.stop_order <> 1 OR NEW.location_id <> v_origin THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Origin stop must be first and match the trip origin';
+        END IF;
+        IF EXISTS (
+            SELECT 1 FROM trip_stops
+             WHERE trip_id = NEW.trip_id AND stop_type = 'origin'
+               AND trip_stop_id <> NEW.trip_stop_id
+        ) THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'A trip can have only one origin stop';
+        END IF;
+    ELSEIF NEW.stop_type = 'destination' THEN
+        IF NEW.stop_order <= 1 OR NEW.location_id <> v_destination THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Destination stop must match the trip destination and follow the origin';
+        END IF;
+        IF EXISTS (
+            SELECT 1 FROM trip_stops
+             WHERE trip_id = NEW.trip_id AND stop_type = 'destination'
+               AND trip_stop_id <> NEW.trip_stop_id
+        ) THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'A trip can have only one destination stop';
+        END IF;
+        IF EXISTS (
+            SELECT 1 FROM trip_stops
+             WHERE trip_id = NEW.trip_id AND stop_type = 'intermediate'
+               AND stop_order >= NEW.stop_order
+               AND trip_stop_id <> NEW.trip_stop_id
+        ) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Destination must be after every intermediate stop';
+        END IF;
+    ELSE
+        IF NEW.stop_order <= 1 OR NEW.location_id IN (v_origin, v_destination) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Intermediate stops must be after the origin and cannot repeat endpoints';
+        END IF;
+        IF EXISTS (
+            SELECT 1 FROM trip_stops
+             WHERE trip_id = NEW.trip_id AND stop_type = 'destination'
+               AND stop_order <= NEW.stop_order
+               AND trip_stop_id <> NEW.trip_stop_id
+        ) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Intermediate stops must be before the destination';
+        END IF;
+    END IF;
+END$$
+
+CREATE TRIGGER trg_trip_stops_validate_bd
+BEFORE DELETE ON trip_stops
+FOR EACH ROW
+BEGIN
+    IF OLD.stop_type IN ('origin', 'destination')
+       AND COALESCE(@allow_trip_route_replacement,0) <> 1 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'A route endpoint stop cannot be deleted individually';
+    END IF;
+END$$
+DELIMITER ;
+

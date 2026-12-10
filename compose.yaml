@@ -31,6 +31,23 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+  trip-expiry-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /workspace
+    command: ["python", "-m", "app.trip_expiry_worker"]
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: travel_companion
+      DB_USER: travel_app
+      DB_PASSWORD: ${MYSQL_APP_PASSWORD:-local_app_change_me}
+      TRIP_EXPIRY_POLL_SECONDS: ${TRIP_EXPIRY_POLL_SECONDS:-30}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
   db:
     image: mysql:8.4
     environment:

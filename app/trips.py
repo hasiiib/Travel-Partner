@@ -10,7 +10,7 @@ from .mapping_service import MappingProviderError, geocode_address, route_geojso
 from .route_matching_service import match_route_geometries
 from .dhaka_scope import is_dhaka_point
 from .fare import calculate_fare_shares
-from .route_eligibility import has_compatible_trip
+from .route_eligibility import find_compatible_trip_id, has_compatible_trip
 
 trips_bp = Blueprint("trips", __name__, url_prefix="/trips")
 
@@ -95,7 +95,7 @@ def my_trips():
     cursor = get_db().cursor(dictionary=True)
     try:
         cursor.execute("""
-            SELECT t.trip_id,t.departure_at,t.trip_status,t.seats_available,t.vehicle_mode,
+            SELECT t.trip_id,t.departure_at,t.trip_status,t.seats_available,t.vehicle_mode,(t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP) AS listing_active,t.active_until,
                    COALESCE(origin.display_name,origin.city) AS origin_city,
                    COALESCE(destination.display_name,destination.city) AS destination_city,
                    (SELECT COUNT(*) FROM connection_requests cr
@@ -106,14 +106,15 @@ def my_trips():
             JOIN locations origin ON origin.location_id=t.origin_location_id
             JOIN locations destination ON destination.location_id=t.destination_location_id
             WHERE t.owner_user_id=%s
-            ORDER BY CASE t.trip_status WHEN 'open' THEN 0 WHEN 'full' THEN 1
+            ORDER BY CASE WHEN t.trip_status IN ('open','full') AND (t.listing_active=0 OR t.active_until<=CURRENT_TIMESTAMP) THEN 1 ELSE 0 END,
+                     CASE t.trip_status WHEN 'open' THEN 0 WHEN 'full' THEN 1
                      WHEN 'cancelled' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END,
                      t.departure_at DESC,t.trip_id DESC
         """, (current_user.user_id,))
         trips = cursor.fetchall()
     finally:
         cursor.close()
-    return render_template("trips/mine.html", trips=trips, active_trip=any(t["trip_status"] in ("open", "full") for t in trips))
+    return render_template("trips/mine.html", trips=trips, active_trip=any(t["trip_status"] in ("open", "full") and t["listing_active"] for t in trips))
 
 
 @trips_bp.get("")
@@ -136,7 +137,7 @@ def list_trips():
             JOIN locations origin ON origin.location_id=t.origin_location_id
             JOIN locations destination ON destination.location_id=t.destination_location_id
             JOIN trip_route_geometry own_route ON own_route.trip_id=t.trip_id
-            WHERE t.owner_user_id=%s AND t.trip_status='open' AND t.seats_available>0 AND t.departure_at>=CURRENT_TIMESTAMP
+            WHERE t.owner_user_id=%s AND t.trip_status='open' AND t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP AND t.seats_available>0 AND t.departure_at>=CURRENT_TIMESTAMP
         """,(current_user.user_id,))
         my_trips=cursor.fetchall()
         candidates=[]
@@ -157,7 +158,7 @@ def list_trips():
                 JOIN locations origin ON origin.location_id=c.origin_location_id
                 JOIN locations destination ON destination.location_id=c.destination_location_id
                 JOIN trip_route_geometry candidate_route ON candidate_route.trip_id=c.trip_id
-                WHERE c.origin_location_id IN ({marks}) AND c.trip_status='open'
+                WHERE c.origin_location_id IN ({marks}) AND c.trip_status='open' AND c.listing_active=1 AND c.active_until>CURRENT_TIMESTAMP
                   AND c.seats_available>0 AND c.departure_at>=CURRENT_TIMESTAMP AND c.owner_user_id<>%s
                   AND NOT EXISTS (SELECT 1 FROM user_blocks b
                     WHERE (b.blocker_user_id=%s AND b.blocked_user_id=c.owner_user_id)
@@ -224,7 +225,7 @@ def create_trip():
         cursor = get_db().cursor()
         try:
             cursor.execute(
-                "SELECT trip_id FROM trips WHERE owner_user_id=%s AND trip_status IN ('open','full') ORDER BY trip_id DESC LIMIT 1",
+                "SELECT trip_id FROM trips WHERE owner_user_id=%s AND trip_status IN ('open','full') AND listing_active=1 AND active_until>CURRENT_TIMESTAMP ORDER BY trip_id DESC LIMIT 1",
                 (current_user.user_id,),
             )
             active_trip = cursor.fetchone()
@@ -326,7 +327,7 @@ def create_trip():
         cursor.execute("SELECT user_id FROM users WHERE user_id=%s FOR UPDATE", (current_user.user_id,))
         cursor.fetchone()
         cursor.execute(
-            "SELECT trip_id FROM trips WHERE owner_user_id=%s AND trip_status IN ('open','full') LIMIT 1 FOR UPDATE",
+            "SELECT trip_id FROM trips WHERE owner_user_id=%s AND trip_status IN ('open','full') AND listing_active=1 AND active_until>CURRENT_TIMESTAMP LIMIT 1 FOR UPDATE",
             (current_user.user_id,),
         )
         existing_active_trip = cursor.fetchone()
@@ -339,9 +340,9 @@ def create_trip():
             INSERT INTO trips (
                 owner_user_id, origin_location_id, destination_location_id,
                 departure_at, seats_available, notes, vehicle_mode, offering_own_vehicle,
-                fare_type, fare_total_paisa, owner_share_percent
+                fare_type, fare_total_paisa, owner_share_percent, listing_active, active_until
             )
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,1,DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 1 HOUR))
             """,
             (current_user.user_id,origin_id,destination_id,departure_at,seats_available,notes or None,
              vehicle_mode,offering_own_vehicle,fare_type,fare_paisa,owner_share),
@@ -399,7 +400,7 @@ def trip_detail(trip_id):
             """
             SELECT t.trip_id, t.owner_user_id, owner.full_name AS owner_name,
                    COALESCE(origin.display_name, origin.city) AS origin_city, COALESCE(destination.display_name, destination.city) AS destination_city,
-                   t.departure_at, t.seats_available, t.trip_status, t.notes,
+                   t.departure_at, t.seats_available, t.trip_status, t.notes,(t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP) AS listing_active,t.active_until,
                    t.vehicle_mode,t.offering_own_vehicle,t.fare_type,t.fare_total_paisa,t.owner_share_percent,
                    route.geometry_json AS route_geometry,
                    route.provider AS route_provider,
@@ -485,7 +486,7 @@ def edit_trip(trip_id):
                 """
                 SELECT trip_id, owner_user_id, departure_at, seats_available, notes, trip_status
                 FROM trips
-                WHERE trip_id = %s AND owner_user_id = %s AND trip_status IN ('open', 'full')
+                WHERE trip_id = %s AND owner_user_id = %s AND trip_status IN ('open', 'full') AND listing_active=1 AND active_until>CURRENT_TIMESTAMP
                 """,
                 (trip_id, current_user.user_id),
             )
@@ -516,7 +517,8 @@ def edit_trip(trip_id):
         connection.start_transaction()
         cursor.execute(
             """
-            SELECT departure_at, trip_status
+            SELECT departure_at, trip_status, listing_active,
+                   (active_until > CURRENT_TIMESTAMP) AS listing_not_expired
             FROM trips
             WHERE trip_id = %s AND owner_user_id = %s
             FOR UPDATE
@@ -524,7 +526,7 @@ def edit_trip(trip_id):
             (trip_id, current_user.user_id),
         )
         current_trip = cursor.fetchone()
-        if current_trip is None or current_trip["trip_status"] not in ("open", "full"):
+        if current_trip is None or current_trip["trip_status"] not in ("open", "full") or not current_trip.get("listing_active") or not current_trip.get("listing_not_expired"):
             connection.rollback()
             abort(404)
 
@@ -632,33 +634,169 @@ def delete_trip(trip_id):
     return redirect(url_for("trips.my_trips"))
 
 
+@trips_bp.post("/<int:trip_id>/reactivate")
+@login_required
+def reactivate_trip(trip_id):
+    connection = get_db()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        connection.rollback()
+        connection.start_transaction()
+        cursor.execute("SELECT user_id FROM users WHERE user_id=%s FOR UPDATE", (current_user.user_id,))
+        cursor.fetchone()
+        cursor.execute(
+            "SELECT trip_id,trip_status,seats_available,(departure_at>CURRENT_TIMESTAMP) AS departure_future,(listing_active=1 AND active_until>CURRENT_TIMESTAMP) AS currently_active FROM trips "
+            "WHERE trip_id=%s AND owner_user_id=%s FOR UPDATE",
+            (trip_id,current_user.user_id),
+        )
+        trip = cursor.fetchone()
+        if not trip or trip["trip_status"] != "open" or trip["seats_available"] < 1 or not trip["departure_future"] or trip["currently_active"]:
+            connection.rollback()
+            abort(409)
+        cursor.execute(
+            "SELECT trip_id FROM trips WHERE owner_user_id=%s AND trip_id<>%s "
+            "AND trip_status IN ('open','full') AND listing_active=1 AND active_until>CURRENT_TIMESTAMP "
+            "LIMIT 1 FOR UPDATE",
+            (current_user.user_id,trip_id),
+        )
+        if cursor.fetchone():
+            connection.rollback()
+            flash("You already have another active trip. Let it expire or cancel it first.", "warning")
+            return redirect(url_for("trips.my_trips"))
+        cursor.execute(
+            "UPDATE trips SET listing_active=1,active_until=DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 1 HOUR) "
+            "WHERE trip_id=%s AND owner_user_id=%s AND trip_status='open' AND seats_available>0",
+            (trip_id,current_user.user_id),
+        )
+        if cursor.rowcount != 1:
+            connection.rollback()
+            abort(409)
+        connection.commit()
+    except mysql.connector.Error as exc:
+        connection.rollback()
+        current_app.logger.warning("Trip reactivation failed: %s", type(exc).__name__)
+        flash("The trip could not be reactivated. Please try again.", "error")
+        return redirect(url_for("trips.my_trips"))
+    finally:
+        cursor.close()
+    flash("Your trip is active again for one hour.", "success")
+    return redirect(url_for("trips.my_trips"))
+
+
 @trips_bp.post("/<int:trip_id>/cancel")
 @login_required
 def cancel_trip(trip_id):
     connection = get_db()
-    cursor = connection.cursor()
+    cursor = connection.cursor(dictionary=True)
     try:
+        connection.rollback()
+        connection.start_transaction()
         cursor.execute(
-            """
-            UPDATE trips
-            SET trip_status = 'cancelled', seats_available = 0
-            WHERE trip_id = %s
-              AND owner_user_id = %s
-              AND trip_status IN ('open', 'full')
-            """,
-            (trip_id, current_user.user_id),
+            "SELECT trip_id,owner_user_id,trip_status,offering_own_vehicle "
+            "FROM trips WHERE trip_id=%s FOR UPDATE",
+            (trip_id,),
         )
-        if cursor.rowcount != 1:
+        trip = cursor.fetchone()
+        if not trip or trip["owner_user_id"] != current_user.user_id or trip["trip_status"] not in ("open","full"):
             connection.rollback()
             abort(404)
+
         cursor.execute(
             """
-            UPDATE connection_requests
-            SET request_status = 'cancelled', responded_at = CURRENT_TIMESTAMP
-            WHERE trip_id = %s AND request_status IN ('pending', 'accepted')
+            SELECT p.user_id,p.source_trip_id
+            FROM trip_participants p
+            JOIN connection_requests cr
+              ON cr.trip_id=p.trip_id AND cr.requester_user_id=p.user_id
+             AND cr.request_status='accepted'
+            WHERE p.trip_id=%s AND p.participant_role='passenger'
+              AND p.participant_status='active'
+            FOR UPDATE
             """,
             (trip_id,),
         )
+        passengers = cursor.fetchall()
+        public_vehicle = not bool(trip["offering_own_vehicle"]) and bool(passengers)
+        if public_vehicle:
+            # Backfill source routes for passengers accepted before this
+            # migration introduced trip_participants.source_trip_id.
+            for passenger in passengers:
+                if passenger["source_trip_id"] is None:
+                    source_trip_id = find_compatible_trip_id(
+                        cursor,trip_id,passenger["user_id"],allow_full_candidate=True
+                    )
+                    if source_trip_id is not None:
+                        passenger["source_trip_id"] = source_trip_id
+                        cursor.execute(
+                            "UPDATE trip_participants SET source_trip_id=%s "
+                            "WHERE trip_id=%s AND user_id=%s",
+                            (source_trip_id,trip_id,passenger["user_id"]),
+                        )
+
+        cursor.execute(
+            """
+            UPDATE trips SET trip_status='cancelled',seats_available=0,listing_active=0
+            WHERE trip_id=%s AND owner_user_id=%s AND trip_status IN ('open','full')
+            """,
+            (trip_id,current_user.user_id),
+        )
+        if cursor.rowcount != 1:
+            connection.rollback()
+            abort(409)
+
+        cursor.execute(
+            """
+            UPDATE connection_requests
+            SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP
+            WHERE trip_id=%s AND request_status='pending'
+            """,
+            (trip_id,),
+        )
+
+        if public_vehicle:
+            for passenger in passengers:
+                cursor.execute(
+                    """
+                    INSERT INTO trip_replacement_offers
+                        (trip_id,passenger_user_id,source_trip_id,response_status)
+                    VALUES (%s,%s,%s,'pending')
+                    ON DUPLICATE KEY UPDATE source_trip_id=VALUES(source_trip_id),
+                        response_status='pending',responded_at=NULL,created_at=CURRENT_TIMESTAMP
+                    """,
+                    (trip_id,passenger["user_id"],passenger["source_trip_id"]),
+                )
+                cursor.execute(
+                    """
+                    INSERT INTO user_notifications
+                        (user_id,trip_id,notification_type,title,message)
+                    VALUES (%s,%s,'replacement_offer','Trip owner cancelled',
+                            'The public trip owner cancelled. Choose whether you want to help find a compatible replacement owner.')
+                    """,
+                    (passenger["user_id"],trip_id),
+                )
+        else:
+            cursor.execute(
+                """
+                UPDATE connection_requests
+                SET request_status='cancelled',responded_at=CURRENT_TIMESTAMP
+                WHERE trip_id=%s AND request_status='accepted'
+                """,
+                (trip_id,),
+            )
+            cursor.execute(
+                "UPDATE trip_participants SET participant_status='withdrawn',withdrawn_at=CURRENT_TIMESTAMP "
+                "WHERE trip_id=%s AND participant_role='passenger' AND participant_status='active'",
+                (trip_id,),
+            )
+            for passenger in passengers:
+                cursor.execute(
+                    """
+                    INSERT INTO user_notifications
+                        (user_id,trip_id,notification_type,title,message)
+                    VALUES (%s,%s,'trip_cancelled','Trip cancelled',
+                            'The trip owner cancelled this private-vehicle trip. No replacement owner search is available.')
+                    """,
+                    (passenger["user_id"],trip_id),
+                )
         connection.commit()
     except mysql.connector.Error as exc:
         connection.rollback()
@@ -668,7 +806,10 @@ def cancel_trip(trip_id):
     finally:
         cursor.close()
 
-    flash("Your trip has been cancelled.", "success")
+    if public_vehicle:
+        flash("Trip cancelled. Confirmed passengers have been notified to opt in or out of a replacement-owner search.", "success")
+    else:
+        flash("Your trip has been cancelled. Confirmed passengers have been notified; private trips do not get a replacement owner.", "success")
     return redirect(url_for("trips.trip_detail", trip_id=trip_id))
 
 
@@ -693,6 +834,7 @@ def trip_matches(trip_id):
             WHERE t.trip_id = %s
               AND t.owner_user_id = %s
               AND t.trip_status = 'open'
+              AND t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP
               AND t.seats_available > 0
               AND t.departure_at >= CURRENT_TIMESTAMP
             """,
@@ -732,6 +874,7 @@ def trip_matches(trip_id):
                 WHERE candidate.origin_location_id = %s
                   AND candidate.vehicle_mode = %s
                   AND candidate.trip_status = 'open'
+                  AND candidate.listing_active=1 AND candidate.active_until>CURRENT_TIMESTAMP
                   AND candidate.seats_available > 0
                   AND candidate.departure_at >= CURRENT_TIMESTAMP
                   AND candidate.owner_user_id <> %s

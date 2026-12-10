@@ -15,11 +15,16 @@ def _decode(value):
     return json.loads(value)
 
 
-def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
+def find_compatible_trip_id(cursor, candidate_trip_id, traveler_user_id, allow_full_candidate=False):
     """True only when the traveler owns an active same-origin, same-mode trip
     whose directed road route has the candidate destination on/near it, or vice versa.
     """
-    cursor.execute("""
+    candidate_status = (
+        "t.trip_status IN ('open','full')"
+        if allow_full_candidate else
+        "t.trip_status='open' AND t.seats_available>0"
+    )
+    cursor.execute(f"""
         SELECT t.trip_id,t.owner_user_id,t.origin_location_id,t.departure_at,t.vehicle_mode,
                t.trip_status,t.seats_available,route.geometry_json,
                origin.latitude AS origin_lat,origin.longitude AS origin_lon,
@@ -29,19 +34,20 @@ def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
         JOIN locations origin ON origin.location_id=t.origin_location_id
         JOIN locations destination ON destination.location_id=t.destination_location_id
         JOIN trip_route_geometry route ON route.trip_id=t.trip_id
-        WHERE t.trip_id=%s AND t.trip_status='open' AND t.seats_available>0
+        WHERE t.trip_id=%s AND {candidate_status}
+          AND t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP
           AND t.departure_at>=CURRENT_TIMESTAMP AND t.owner_user_id<>%s
     """,(candidate_trip_id,traveler_user_id))
     candidate=cursor.fetchone()
     if not candidate:
-        return False
+        return None
     if (not is_dhaka_point(candidate["origin_lat"],candidate["origin_lon"])
         or not is_dhaka_point(candidate["destination_lat"],candidate["destination_lon"])):
-        return False
+        return None
     try:
         candidate_geometry=_decode(candidate["geometry_json"])
     except (TypeError,ValueError,json.JSONDecodeError):
-        return False
+        return None
 
     cursor.execute("""
         SELECT t.trip_id,t.origin_location_id,t.departure_at,t.vehicle_mode,route.geometry_json,
@@ -53,7 +59,7 @@ def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
         JOIN locations destination ON destination.location_id=t.destination_location_id
         JOIN trip_route_geometry route ON route.trip_id=t.trip_id
         WHERE t.owner_user_id=%s AND t.origin_location_id=%s AND t.vehicle_mode=%s
-          AND t.trip_status='open' AND t.seats_available>0
+          AND t.trip_status='open' AND t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP AND t.seats_available>0
           AND t.departure_at>=CURRENT_TIMESTAMP
         ORDER BY t.departure_at,t.trip_id
     """,(traveler_user_id,candidate["origin_location_id"],candidate["vehicle_mode"]))
@@ -74,5 +80,10 @@ def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
         except (TypeError,ValueError,json.JSONDecodeError):
             continue
         if matches:
-            return True
-    return False
+            return int(own["trip_id"])
+    return None
+
+
+def has_compatible_trip(cursor, candidate_trip_id, traveler_user_id):
+    """Return whether a traveler has a route-compatible active trip."""
+    return find_compatible_trip_id(cursor, candidate_trip_id, traveler_user_id) is not None

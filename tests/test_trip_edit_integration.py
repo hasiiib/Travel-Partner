@@ -66,7 +66,7 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
             self.assertIsNotNone(match, f"No CSRF form at {path}; status={page.status_code}")
             return match.group(1).decode()
 
-        def create_trip(client, note, seats):
+        def create_trip(client, note, seats, own_vehicle=False):
             response = client.post(
                 "/trips/new",
                 data={
@@ -79,6 +79,7 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
                     "departure_at": "2027-10-20T10:00",
                     "seats_available": str(seats),
                     "notes": note,
+                    "offering_own_vehicle": "yes" if own_vehicle else "",
                 },
             )
             self.assertEqual(response.status_code, 302)
@@ -143,7 +144,7 @@ class TripEditMySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(pending_state, "cancelled")
         self.assertEqual(owner.get(f"/trips/{editable_trip}/edit").status_code, 200)
 
-        committed_trip = create_trip(second_owner, "Accepted companion locks edits", 2)
+        committed_trip = create_trip(second_owner, "Accepted companion locks edits", 2, own_vehicle=True)
         sent = requester.post(
             f"/requests/trips/{committed_trip}",
             data={"csrf_token": token(requester, f"/trips/{committed_trip}"), "message": ""},

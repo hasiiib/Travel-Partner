@@ -1,3 +1,5 @@
+> **Current development note (2026-12-11):** The active development target is Ubuntu only, using the `meme` self-hosted GitHub Actions runner. Windows/macOS compatibility is deferred. Read [the project journal](PROJECT_JOURNAL.md) before continuing work; it records decisions, completed work, open tasks, CI incidents and fixes.
+
 # Fast-Track Delivery Roadmap
 
 **Updated:** 2026-12-06 · **Mode:** ASAP, single developer
@@ -103,3 +105,21 @@ Fare-share rule accepted: if the ride owner's share is 60%, the remaining 40% is
 - [x] Replace old profile photo files after a successful photo update.
 - [x] Add responsive history/profile UI and reduced-motion-aware micro-animations.
 - [ ] Complete CI and manual multi-account lifecycle acceptance.
+
+
+## One-hour active listing lifecycle (2026-12-10)
+- [x] Persist listing expiry separately from trip completion; active trip listings expire after one hour without deleting trips or participant history.
+- [x] Exclude expired listings from Browse Trips and all route/request eligibility checks, even if the background worker is delayed.
+- [x] Add a Compose-managed expiry worker that deactivates expired listings every 30 seconds and restarts after transient DB errors.
+- [x] Allow owners to reactivate an expired, still-future trip with seats remaining for a fresh one-hour window; enforce one active owned listing.
+- [ ] Complete CI and local Ubuntu browser acceptance for expiry, reactivation, and worker restart.
+
+
+## Public-trip replacement owner (planned implementation branch, 2026-12-10)
+- [x] When a public-vehicle owner cancels a trip with confirmed passengers, create an in-app replacement decision for each confirmed passenger.
+- [x] Let each confirmed passenger opt in or out; only opt-in passengers are considered for the replacement group.
+- [x] Randomly choose among volunteers whose own active route can carry every other opted-in passenger's destination from the same canonical origin.
+- [x] Copy the selected volunteer's ordered stops and road geometry to the original shared trip, close their former route listing, and reserve seats for the remaining opted-in passengers.
+- [x] If no volunteer route fits everyone, keep the shared trip cancelled and notify participants rather than silently dropping passengers.
+- [x] For owner-provided private vehicles, cancel outright and notify confirmed passengers without offering replacement ownership.
+- [ ] Complete CI and manual multi-account browser acceptance for public replacement, no-compatible-route, and private cancellation paths.

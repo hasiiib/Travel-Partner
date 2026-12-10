@@ -9,6 +9,58 @@
   </div>
   <a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Browse trips</a>
 </section>
+{% if notifications %}
+  <section class="route-panel">
+    <p class="eyebrow">IN-APP UPDATES</p>
+    <h2>Notifications</h2>
+    <div class="trip-grid">
+      {% for notification in notifications %}
+        <article class="trip-card">
+          <div class="trip-meta"><strong>{{ notification.title }}</strong>{% if not notification.read_at %}<span class="status-pill">New</span>{% endif %}</div>
+          <p class="auth-intro">{{ notification.message }}</p>
+          {% if notification.trip_id %}<a class="secondary-link" href="{{ url_for('trips.trip_detail',trip_id=notification.trip_id) }}">View trip</a>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% if replacement_offers %}
+  <section class="route-panel">
+    <p class="eyebrow">PUBLIC TRIP REPLACEMENT</p>
+    <h2>Replacement-owner requests</h2>
+    <p class="auth-intro">If the owner of a public-vehicle trip cancels, confirmed passengers can opt in to finding a new owner. The new route must fit every passenger who opts in.</p>
+    <div class="trip-grid">
+      {% for offer in replacement_offers %}
+        <article class="trip-card">
+          <h3>{{ offer.origin_city }} → {{ offer.destination_city }}</h3>
+          <div class="trip-meta"><span class="status-pill">{{ offer.response_status|replace('_',' ')|title }}</span><span>{{ offer.trip_status|title }} trip</span></div>
+          {% if offer.response_status == 'pending' and offer.trip_status == 'cancelled' %}
+            <p class="form-hint">Do you want to help search for a replacement owner?</p>
+            <div class="request-actions">
+              <form method="post" action="{{ url_for('connection_requests.respond_to_replacement_offer',offer_id=offer.offer_id,decision='opt_in') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="primary-link auth-submit" type="submit">Yes, help find a new owner</button>
+              </form>
+              <form method="post" action="{{ url_for('connection_requests.respond_to_replacement_offer',offer_id=offer.offer_id,decision='opt_out') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="danger-button" type="submit">No, opt out</button>
+              </form>
+            </div>
+          {% elif offer.response_status == 'selected' %}
+            <p class="confirm-state">You were selected as the new trip owner.</p>
+          {% elif offer.response_status == 'not_selected' %}
+            <p class="confirm-state">Your seat remains booked under the selected replacement owner.</p>
+          {% elif offer.response_status == 'incompatible' %}
+            <p class="form-hint">No volunteer route could accommodate every opted-in passenger. The trip remains cancelled.</p>
+          {% elif offer.response_status == 'opt_out' %}
+            <p class="form-hint">You opted out of the replacement search.</p>
+          {% endif %}
+          <a class="secondary-link" href="{{ url_for('trips.trip_detail',trip_id=offer.trip_id) }}">View trip</a>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
 {% if requests %}
   <div class="trip-grid">
     {% for item in requests %}

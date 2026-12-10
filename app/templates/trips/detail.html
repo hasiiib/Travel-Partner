@@ -32,7 +32,10 @@
       <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Route by {% if trip.route_provider == 'geoapify' %}Geoapify{% else %}local OSRM{% endif %}.</p>
     </section>
   {% endif %}
-  {% if current_user.user_id == trip.owner_user_id and trip.trip_status in ('open', 'full') %}
+  {% if current_user.user_id == trip.owner_user_id and trip.trip_status in ('open', 'full') and not trip.listing_active %}
+    <p class="form-hint">This listing expired. Reactivate it for another hour if departure is still ahead and seats remain.</p>
+    {% if trip.trip_status == 'open' and trip.seats_available > 0 %}<form method="post" action="{{ url_for('trips.reactivate_trip',trip_id=trip.trip_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary-link auth-submit" type="submit">Reactivate listing</button></form>{% endif %}
+  {% elif current_user.user_id == trip.owner_user_id and trip.trip_status in ('open', 'full') and trip.listing_active %}
     {% if trip.trip_status == 'open' and trip.seats_available > 0 %}
       <a class="primary-link" href="{{ url_for('trips.trip_matches', trip_id=trip.trip_id) }}">Find route matches</a>
     {% endif %}
@@ -45,6 +48,8 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="danger-button" type="submit">Cancel this trip</button>
     </form>
+  {% elif trip.owner_user_id != current_user.user_id and not trip.listing_active %}
+    <p class="form-hint">This trip listing has expired and is no longer accepting requests.</p>
   {% elif trip.trip_status == 'open' and trip.seats_available > 0 and not i_blocked and not blocked_by_owner and route_compatible %}
     <form method="post" action="{{ url_for('connection_requests.create_request', trip_id=trip.trip_id) }}" class="request-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
