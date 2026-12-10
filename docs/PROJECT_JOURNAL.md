@@ -154,3 +154,13 @@ Append new entries below. Keep old entries for auditability.
 - **Errors:** exact symptom, root cause and fix, or “none observed”.
 - **Remaining:** what is still blocked or unverified.
 - **Next:** the next safe action.
+
+
+### 2026-12-11 — Establish durable project journal
+- **Plan:** Keep product decisions, roadmap progress, known CI/runtime errors, fixes, PR state and next actions in GitHub so development can resume without losing context.
+- **Changed:** Added this journal and error ledger; linked it from README; added current Ubuntu-only development notes to ROADMAP and PROJECT_STATUS; documented MIT licensing separately in LICENSE and README.
+- **Commits:** Journal `c418e5afa12c1f24f107991dd81019091dd3574f`; README journal link `e1f124e3d409c8c158887ee27bed6bec17e2d369`; roadmap note `38dbb556e7c621a23bbf389629a5740483b15c16`; status note `d9d6f87475e7b411bad835e317e9f48cb1cc5142`; license `5a4493358e64558560a420d86152c0c14720e797`; license README note `d3dbbde7dfaeb73c94759a5caa5292de2cae2f4b`.
+- **Tests:** Documentation-only change. No application tests were run. At the time of checking, no workflow run was returned for the latest documentation head; do not claim CI passed.
+- **Errors:** No new application error observed. Existing runner and replacement-flow incidents are preserved in the error ledger above with their known fixes and verification caveats.
+- **Remaining:** Check the latest PR #52 CI on the current head; finish code review and Ubuntu browser acceptance before merge.
+- **Next:** Continue from the PR #52 CI state, fix any existing failure first, and append a dated entry for each new change or failure.
