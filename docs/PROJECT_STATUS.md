@@ -1,3 +1,5 @@
+> **Current status note (2026-12-11):** This file contains historical snapshots that may predate later merges and workflow changes. For the live PR/CI state, latest decisions, known errors and next actions, consult [PROJECT_JOURNAL.md](PROJECT_JOURNAL.md). Current CI target is Ubuntu only on the `meme` self-hosted runner; Windows/macOS work is deferred.
+
 # Project Status
 
 **Last updated:** 2026-12-06  
