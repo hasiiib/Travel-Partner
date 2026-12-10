@@ -188,3 +188,11 @@ Append new entries below. Keep old entries for auditability.
 - **Superseded work:** PR #50 was closed because its CSS-only work is included in PR #53. Earlier PR #46 remains closed unmerged; no stale stacked branch was merged.
 - **Remaining acceptance:** Automated CI and responsive CSS implementation are complete. A live visual pass in an actual Ubuntu browser at phone and desktop widths, including keyboard-only and reduced-motion review, has not been performed in this session and remains the final manual acceptance gate.
 - **Next:** Perform the manual browser pass before calling the interface visually accepted; keep the Ubuntu-only `meme` CI policy.
+
+
+### 2026-12-11 — Drop low-priority location-search keyboard enhancement
+- **Decision:** Product priority is core trip creation, same-origin directed-route matching, connection requests, listing lifecycle, replacement-owner correctness, Dhaka geographic validation and DBMS submission readiness. Do not spend current development time on keyboard navigation within location suggestions.
+- **Changed:** Closed [PR #54](https://github.com/hasiiib/Travel-Partner/pull/54) without merging. Its changes are isolated on its feature branch and do not affect `main`. The PR CI run [#48673656375](https://github.com/hasiiib/Travel-Partner/actions/runs/48673656375) passed, but the enhancement was intentionally rejected as non-essential; CI success is not a reason to merge it.
+- **Priority backlog:** (1) replace the provisional Dhaka bounding envelope with authoritative DNCC+DSCC polygons and server-side tests; (2) add/verify real Dhaka road-route edge cases for river crossings, bridges, parallel roads, one-way streets and direction; (3) strengthen automated coverage for listing expiry/reactivation and every replacement outcome (all opt out, no compatible route, selected volunteer, private-vehicle cancellation); (4) complete authorization/privacy and DBMS rubric/report evidence.
+- **Validation boundary:** Manual browser review remains deferred until requested. Do not mark geographic coverage, real-provider behavior or multi-account browser flows complete based only on unit/CI success.
+- **Next:** Work on the highest-impact core correctness gap (authoritative Dhaka boundary and route eligibility), not optional interface micro-interactions.
