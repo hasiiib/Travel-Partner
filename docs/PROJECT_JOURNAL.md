@@ -164,3 +164,16 @@ Append new entries below. Keep old entries for auditability.
 - **Errors:** No new application error observed. Existing runner and replacement-flow incidents are preserved in the error ledger above with their known fixes and verification caveats.
 - **Remaining:** Check the latest PR #52 CI on the current head; finish code review and Ubuntu browser acceptance before merge.
 - **Next:** Continue from the PR #52 CI state, fix any existing failure first, and append a dated entry for each new change or failure.
+
+
+### 2026-12-11 — Fix final CI failures and merge PR #52
+- **Plan:** Resolve every failure on the Ubuntu self-hosted `meme` runner, verify the latest branch head, then merge only after both required jobs pass.
+- **Changed:** Fixed the trip-edit locking query to select its listing state and changed the expiry guard to compare against MySQL `CURRENT_TIMESTAMP` rather than the runner's local clock. Updated the replacement-flow integration test to use the actual Browse Trips endpoint (`/trips`) instead of the stale `/trips/browse` URL.
+- **Failure and fixes:**
+  - Run 282: Trip Edit returned 404 because the locking query did not select listing expiry fields; the guard could not validate the active listing.
+  - Run 283: Trip Edit still returned 404 because Python's local clock was compared with MySQL's listing expiry timestamp; changed the check to a DB-clock expression.
+  - Run 284: Connection-request integration test used the obsolete `/trips/browse` URL, while the current Browse Trips endpoint is `/trips`; corrected the test to exercise the real endpoint.
+- **Tests:** Final run [#285](https://github.com/hasiiib/Travel-Partner/actions/runs/48652154733), head `f6945904b06a02d93752bb4b7788bb73d8f2e506`: `Python tests (meme self-hosted)` SUCCESS; `MySQL 8.4 clean database build` SUCCESS. This run includes the trip-edit and connection-request integration tests, repeatable migration checks and consolidated SQL submission rebuild.
+- **Merge:** PR #52 merged into `main` using squash merge. Merge commit: `1f8de9c3c497f7918c31a25999878b62ad00d724`.
+- **Remaining:** Manual multi-account Ubuntu browser acceptance is still pending. Windows/macOS compatibility remains deferred. Dhaka's official DNCC+DSCC polygon replacement and public-launch review remain backlog items.
+- **Next:** Start from the updated `main`; keep the existing Ubuntu-only CI policy and record the next task and its evidence here.
