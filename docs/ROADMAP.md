@@ -1,3 +1,5 @@
+> **Current development note (2026-12-11):** The active development target is Ubuntu only, using the `meme` self-hosted GitHub Actions runner. Windows/macOS compatibility is deferred. Read [the project journal](PROJECT_JOURNAL.md) before continuing work; it records decisions, completed work, open tasks, CI incidents and fixes.
+
 # Fast-Track Delivery Roadmap
 
 **Updated:** 2026-12-06 · **Mode:** ASAP, single developer
