@@ -32,7 +32,8 @@
     const loading=document.createElement("div");loading.className="suggestion-status";loading.textContent="Searching…";results.append(loading);
     try{const r=await fetch("/api/map/geocode?q="+encodeURIComponent(query),{headers:{"Accept":"application/json"},credentials:"same-origin"});const data=await r.json();if(seq!==sequences.get(input))return;if(!r.ok)throw Error(data.error||"Location search unavailable.");results.replaceChildren();
       (data.results||[]).forEach(place=>{const b=document.createElement("button");b.type="button";b.className="place-suggestion";b.setAttribute("role","option");b.setAttribute("aria-selected","false");b.textContent=place.label;b.addEventListener("click",async()=>{b.disabled=true;results.replaceChildren();input.setAttribute("aria-expanded","false");try{await saveLocation(input.dataset.target,{lat:place.lat,lon:place.lon});}catch(e){locationStatus.textContent=e.message;}finally{b.disabled=false;}});results.append(b);});
-      input.setAttribute("aria-expanded",String(results.querySelector(".place-suggestion")!==null));\n      if(!results.childElementCount){const empty=document.createElement("div");empty.className="suggestion-status";empty.textContent="No matching place found in Dhaka.";results.append(empty);}
+      input.setAttribute("aria-expanded",String(results.querySelector(".place-suggestion")!==null));
+      if(!results.childElementCount){const empty=document.createElement("div");empty.className="suggestion-status";empty.textContent="No matching place found in Dhaka.";results.append(empty);}
     }catch(e){if(seq===sequences.get(input)){results.replaceChildren();input.setAttribute("aria-expanded","false");const msg=document.createElement("div");msg.className="suggestion-status";msg.textContent=e.message;results.append(msg);}}
   }
   form.addEventListener("input",e=>{const input=e.target.closest(".location-query");if(!input)return;const results=input.closest(".journey-point").querySelector(".location-search-results");input.setAttribute("aria-expanded","false");const target=document.getElementById(input.dataset.target);if(target)target.value="";const selected=input.closest(".journey-point").querySelector(".selected-location");if(selected)selected.textContent="Choose a suggestion to confirm this location.";window.clearTimeout(timers.get(input));timers.set(input,window.setTimeout(()=>search(input),320));scheduleRoute();});
@@ -42,7 +43,7 @@
       const row=input.closest(".journey-point"),results=row.querySelector(".location-search-results");
       const suggestions=[...results.querySelectorAll(".place-suggestion")];
       if(e.key==="ArrowDown"&&suggestions.length){e.preventDefault();suggestions[0].focus();return;}
-      if(e.key==="Enter"){e.preventDefault();suggestions.find(item=>item===document.activeElement)?.click()||suggestions[0]?.click();return;}
+      if(e.key==="Enter"){e.preventDefault();const active=suggestions.find(item=>item===document.activeElement);(active||suggestions[0])?.click();return;}
       if(e.key==="Escape"){results.replaceChildren();input.setAttribute("aria-expanded","false");return;}
     }
     const suggestion=e.target.closest(".place-suggestion");
