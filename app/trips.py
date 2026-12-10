@@ -517,7 +517,7 @@ def edit_trip(trip_id):
         connection.start_transaction()
         cursor.execute(
             """
-            SELECT departure_at, trip_status
+            SELECT departure_at, trip_status, listing_active, active_until
             FROM trips
             WHERE trip_id = %s AND owner_user_id = %s
             FOR UPDATE
