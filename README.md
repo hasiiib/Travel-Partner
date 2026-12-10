@@ -53,6 +53,7 @@ Python / Flask · MySQL 8.4 · Docker Compose · Leaflet · Geoapify (optional h
 
 - [Product scope and roadmap](docs/PRODUCT_SPEC.md)
 - [Current implementation status](docs/PROJECT_STATUS.md)
+- [Project journal, decisions, progress and error log](docs/PROJECT_JOURNAL.md)
 - [Architecture and database design](docs/ARCHITECTURE.md)
 - [Mapping, API quotas, caching and route matching](docs/MAPPING_AND_ROUTE_MATCHING.md)
 - [Local setup and troubleshooting](docs/LOCAL_DEVELOPMENT.md)
