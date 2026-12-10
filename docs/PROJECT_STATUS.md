@@ -27,6 +27,9 @@
 - [x] One active trip per user: creation checks for an existing open/full trip and locks the user row to serialize concurrent create submissions.
 - [x] My Trips page lists owned trips, booked seats, remaining seats, pending requests and lifecycle state; profile links directly to My Trips and My Requests.
 - [x] Grouped Start/Destination panel with per-location dropdown actions for saved places, map pinning and saving a selected place; profile/trip dropdown colors and focus states normalized.
+- [x] Premium visual refresh, responsive navigation, page/card/route feedback and reduced-motion support merged in PR #53.
+- [x] Profile gender and blood-group dropdowns receive consistent visual treatment; MySQL integration verifies valid saves and invalid-value rejection.
+- [ ] Live browser visual acceptance on Ubuntu at mobile/desktop widths, keyboard-only and reduced-motion settings.
 - [ ] Cancellation replacement notifications and replacement-user workflow need the product decision on who becomes the replacement trip owner.
 
 - [x] Trip edits update departure, available seats and notes; route endpoints/stops remain fixed.
