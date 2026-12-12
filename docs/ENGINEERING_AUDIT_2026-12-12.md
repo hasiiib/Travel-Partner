@@ -149,3 +149,16 @@ Pending verification: GitHub Actions on the feature PR must pass before merge. L
 ## Follow-up infrastructure — shared rate-limit store
 
 Docker Compose now starts a private Redis 7.4 service, waits for its health check before starting the web container, and defaults `RATELIMIT_STORAGE_URI` to `redis://redis:6379/0`. The setting is also documented in `.env.example` and `docs/SECURITY.md`. Direct non-Compose Flask runs retain the `memory://` fallback; public deployment still needs authenticated TLS Redis credentials and operational monitoring.
+
+
+## Geographic-boundary source investigation (2026-12-12)
+
+The DNCC official location/area page publishes the corporation's broad extent and ward/area descriptions, but not a downloadable polygon. The Bangladesh NSDI catalog lists Dhaka Guide Map (North) and Dhaka Guide Map (South) from the Survey of Bangladesh, in MXD/PDF/hard-copy formats, without a directly downloadable GeoJSON boundary in the catalog listing. DNCC/DSCC administrative map PDFs show the existing and 2017 extended jurisdictions but are not machine-readable boundary geometry.
+
+A current UN OCHA COD-AB dataset sourced from the Bangladesh Bureau of Statistics includes city corporations at administrative level 3 and is a useful independent cross-check, but its published source dates and boundary purpose do not by themselves establish a legally authoritative current DNCC+DSCC service polygon. Do not silently convert a map image or rough coordinate extent into a production geofence. Obtain and validate the authoritative GIS polygon from DNCC/DSCC or Survey of Bangladesh, record its licence/version/provenance, and only then replace the provisional envelope.
+
+Sources:
+- DNCC official location and area: https://dncc.gov.bd/pages/static-pages/6922ded3933eb65569e1da8e
+- Bangladesh NSDI catalogue: https://new.nsdi.gov.bd/datacatalog/
+- UN OCHA/BBS COD-AB metadata: https://data.humdata.org/dataset/cod-ab-bgd
+- DNCC/DSCC area map (JICA project report): https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dscc/2024/12/cfda1edb78ef4c8e8bff78764f2aea4c.pdf
