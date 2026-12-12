@@ -91,11 +91,11 @@ Latest PR #56 validation: Python tests SUCCESS; MySQL 8.4 clean database build a
 
 ### P2 — improve dependency and image reproducibility
 
-**Verified:** Python requirements use broad version ranges; the frontend has no lockfile and Docker uses `npm install --package-lock=false`. The offline Compose profile references mutable `latest` image tags for OSRM and TileServer GL.
+**Verified:** Python requirements use broad version ranges and are not yet fully hash-locked. The frontend now has an integrity-checked npm lockfile and Docker uses `npm ci`. The offline Compose profile still references mutable `latest` image tags for OSRM and TileServer GL.
 
 **Risk:** Rebuilds can resolve different dependency/image versions, complicating incident response and introducing supply-chain drift.
 
-**Action:** Generate and commit a tested Python lock/constraints file with hashes, commit an npm lockfile and use `npm ci`, and pin container image versions (prefer digests for release deployments). Update pins through a scheduled dependency review with CI.
+**Action:** Generate and commit a tested Python lock/constraints file with hashes, and pin container image versions (prefer digests for release deployments). The frontend lockfile and `npm ci` have now been added. Update pins through a scheduled dependency review with CI.
 
 ### P2 — add browser-level regression tests
 
@@ -162,3 +162,8 @@ Sources:
 - Bangladesh NSDI catalogue: https://new.nsdi.gov.bd/datacatalog/
 - UN OCHA/BBS COD-AB metadata: https://data.humdata.org/dataset/cod-ab-bgd
 - DNCC/DSCC area map (JICA project report): https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dscc/2024/12/cfda1edb78ef4c8e8bff78764f2aea4c.pdf
+
+
+## Follow-up build reproducibility — frontend
+
+Added `frontend/package-lock.json` with the Leaflet 1.9.4 tarball integrity hash, named the frontend package, and changed the Docker build stage from non-locking `npm install --package-lock=false` to `npm ci --omit=dev`. The Docker build in CI now validates the lockfile as part of the normal image build. Python dependency hashing and immutable OSRM/TileServer image pins remain outstanding.
