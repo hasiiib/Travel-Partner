@@ -6,13 +6,13 @@
   <div>
     <p class="eyebrow">ROAD-ROUTE DISCOVERY</p>
     <h1 class="page-title">Trips along your route</h1>
-    <p class="auth-intro">Same starting point, matching actual ordered road geometry in either direction.</p>
+    <p class="auth-intro">Nearby pickup points, matching actual ordered road geometry in either direction.</p>
   </div>
   <a class="secondary-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">Back to your trip</a>
 </section>
 <section class="match-explainer">
   <strong>Your trip: {{ trip.origin_city }} → {{ trip.destination_city }}</strong>
-  <p>Trips must share your exact saved starting location, depart within 180 minutes, have an available seat and pass the account/block filters. A match is shown when either final destination lies on or near the other trip's directed road route.</p>
+  <p>Pickup points may be up to 1 km apart. Trips must depart within 180 minutes, have an available seat and pass the account/block filters. A match is shown when either final destination lies on or near the other trip's directed road route.</p>
 </section>
 {% if not route_ready %}
   <section class="auth-card empty-state">
@@ -59,7 +59,7 @@
 {% else %}
   <section class="auth-card empty-state">
     <h2>No road-route matches yet</h2>
-    <p class="auth-intro">No open trip currently meets the same-origin, departure-window, availability, account and bidirectional block rules with a destination on the other trip's road route.</p>
+    <p class="auth-intro">No open trip currently meets the pickup-radius, departure-window, availability, account and bidirectional block rules with a destination on the other trip's road route.</p>
     <a class="secondary-link" href="{{ url_for('trips.list_trips') }}">Browse all open trips</a>
   </section>
 {% endif %}

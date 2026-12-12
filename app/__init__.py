@@ -46,6 +46,7 @@ def create_app(test_config=None) -> Flask:
         DB_USER=os.getenv("DB_USER", "travel_app"),
         DB_PASSWORD=os.getenv("DB_PASSWORD", ""),
         DB_CONNECT_TIMEOUT=int(os.getenv("DB_CONNECT_TIMEOUT", "5")),
+        ORIGIN_MATCH_RADIUS_M=float(os.getenv("ORIGIN_MATCH_RADIUS_M", "1000")),
     )
     app.config.update(load_mapping_config())
     if test_config:

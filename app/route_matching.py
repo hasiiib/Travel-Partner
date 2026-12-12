@@ -190,14 +190,28 @@ def find_symmetric_route_overlaps(
     route_b: Sequence[Sequence[float]],
     destination_b: Sequence[float],
     corridor_m: float = 250.0,
+    origin_a: Sequence[float] | None = None,
+    origin_b: Sequence[float] | None = None,
+    origin_radius_m: float = 0.0,
 ) -> tuple[RouteOverlap, ...]:
     """Check both destinations against the other directed route.
 
-    Origin IDs represent canonical, user-selected locations. No coordinate
-    proximity fallback is used to bypass the product's same-origin rule.
+    Different saved place IDs may match only when both origin coordinates are
+    supplied and their distance is within the configured pickup radius.
     """
     if origin_a_id != origin_b_id:
-        return ()
+        if origin_a is None or origin_b is None:
+            return ()
+        if isinstance(origin_radius_m, bool):
+            raise ValueError("origin_radius_m must be a non-negative finite number")
+        try:
+            radius = float(origin_radius_m)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("origin_radius_m must be a non-negative finite number") from exc
+        if not math.isfinite(radius) or radius < 0:
+            raise ValueError("origin_radius_m must be a non-negative finite number")
+        if _distance_m(_coordinate(origin_a, "origin_a"), _coordinate(origin_b, "origin_b")) > radius:
+            return ()
 
     destination_a_point = _coordinate(destination_a, "destination_a")
     destination_b_point = _coordinate(destination_b, "destination_b")

@@ -87,15 +87,15 @@ Latest PR #56 validation: Python tests SUCCESS; MySQL 8.4 clean database build a
 
 **Risk:** Limits reset on process restart and are not shared across multiple workers or replicas. This is acceptable for the current single-process local demo, not for a multi-worker public deployment.
 
-**Action:** Configure Redis-compatible shared storage, verify network/auth/TLS settings, and test limits across two workers before scaling.
+**Action:** For public deployment, configure an authenticated TLS Redis-compatible service through secrets and test limits across two workers before scaling. Compose now provides private Redis for local multi-worker testing.
 
 ### P2 — improve dependency and image reproducibility
 
-**Verified:** Python requirements use broad version ranges; the frontend has no lockfile and Docker uses `npm install --package-lock=false`. The offline Compose profile references mutable `latest` image tags for OSRM and TileServer GL.
+**Verified:** Python requirements use broad version ranges and are not yet fully hash-locked. The frontend now has an integrity-checked npm lockfile and Docker uses `npm ci`. The offline Compose profile still references mutable `latest` image tags for OSRM and TileServer GL.
 
 **Risk:** Rebuilds can resolve different dependency/image versions, complicating incident response and introducing supply-chain drift.
 
-**Action:** Generate and commit a tested Python lock/constraints file with hashes, commit an npm lockfile and use `npm ci`, and pin container image versions (prefer digests for release deployments). Update pins through a scheduled dependency review with CI.
+**Action:** Generate and commit a tested Python lock/constraints file with hashes, and pin container image versions (prefer digests for release deployments). The frontend lockfile and `npm ci` have now been added. Update pins through a scheduled dependency review with CI.
 
 ### P2 — add browser-level regression tests
 
@@ -129,3 +129,41 @@ Latest PR #56 validation: Python tests SUCCESS; MySQL 8.4 clean database build a
 5. Add Playwright smoke tests and reproducible dependency/image locks.
 6. Revisit shared rate-limit storage only when moving beyond the single-process local deployment.
 
+
+
+## Follow-up implementation — nearby pickup radius and auth contrast
+
+On 2026-12-12, the user requested a radius-based starting point instead of exact origin matching and a fix for the Create Account text contrast issue.
+
+Implemented on `feature/radius-origin-matching-ui-fixes`:
+- Added `ORIGIN_MATCH_RADIUS_M` (default 1,000 metres) to Flask configuration and `.env.example`.
+- Extended the pure route matcher to accept different origin IDs only when both coordinates are present and their haversine distance is within the configured radius.
+- Applied the same pickup radius to Browse, trip-specific Matches and the hard connection-request eligibility check. Destination-on-directed-road-route corridor checks remain independent.
+- Added unit coverage for within-radius, outside-radius and missing-coordinate cases.
+- Fixed the navigation Create Account CTA contrast: the previous `.nav-cta { color: var(--accent) !important; }` overrode the dark foreground on the pale gradient button. Added explicit dark foreground and text-fill colors, plus explicit auth-card title/intro contrast.
+- Updated trip creation, Browse, Matches and mapping documentation to explain the 1 km pickup-area default.
+
+Pending verification: GitHub Actions on the feature PR must pass before merge. Live browser visual acceptance and Dhaka route/pickup usability testing still require a running app and representative real journeys.
+
+
+## Follow-up infrastructure — shared rate-limit store
+
+Docker Compose now starts a private Redis 7.4 service, waits for its health check before starting the web container, and defaults `RATELIMIT_STORAGE_URI` to `redis://redis:6379/0`. The setting is also documented in `.env.example` and `docs/SECURITY.md`. Direct non-Compose Flask runs retain the `memory://` fallback; public deployment still needs authenticated TLS Redis credentials and operational monitoring.
+
+
+## Geographic-boundary source investigation (2026-12-12)
+
+The DNCC official location/area page publishes the corporation's broad extent and ward/area descriptions, but not a downloadable polygon. The Bangladesh NSDI catalog lists Dhaka Guide Map (North) and Dhaka Guide Map (South) from the Survey of Bangladesh, in MXD/PDF/hard-copy formats, without a directly downloadable GeoJSON boundary in the catalog listing. DNCC/DSCC administrative map PDFs show the existing and 2017 extended jurisdictions but are not machine-readable boundary geometry.
+
+A current UN OCHA COD-AB dataset sourced from the Bangladesh Bureau of Statistics includes city corporations at administrative level 3 and is a useful independent cross-check, but its published source dates and boundary purpose do not by themselves establish a legally authoritative current DNCC+DSCC service polygon. Do not silently convert a map image or rough coordinate extent into a production geofence. Obtain and validate the authoritative GIS polygon from DNCC/DSCC or Survey of Bangladesh, record its licence/version/provenance, and only then replace the provisional envelope.
+
+Sources:
+- DNCC official location and area: https://dncc.gov.bd/pages/static-pages/6922ded3933eb65569e1da8e
+- Bangladesh NSDI catalogue: https://new.nsdi.gov.bd/datacatalog/
+- UN OCHA/BBS COD-AB metadata: https://data.humdata.org/dataset/cod-ab-bgd
+- DNCC/DSCC area map (JICA project report): https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dscc/2024/12/cfda1edb78ef4c8e8bff78764f2aea4c.pdf
+
+
+## Follow-up build reproducibility — frontend
+
+Added `frontend/package-lock.json` with the Leaflet 1.9.4 tarball integrity hash, named the frontend package, and changed the Docker build stage from non-locking `npm install --package-lock=false` to `npm ci --omit=dev`. The Docker build in CI now validates the lockfile as part of the normal image build. Python dependency hashing and immutable OSRM/TileServer image pins remain outstanding.

@@ -1,12 +1,12 @@
 # Dhaka Mapping and Road-Route Matching Plan
 
 **Status:** Geoapify and local Nominatim/OSRM adapters, canonical address/map-point selection, persisted route geometry, trip/match maps and Dhaka offline preparation pipeline implemented; live Dhaka acceptance and offline hardware validation pending  
-**Updated:** 2026-12-06  
+**Updated:** 2026-12-12  
 **Initial coverage:** Dhaka, Bangladesh
 
 ## 1. Product decision
 
-Travelers must share the same starting point, but their final destinations may differ. A traveler may join another traveler at the common origin and leave at their own destination if that destination lies along the other traveler's actual road route.
+Travelers may choose different saved starting places inside a configurable pickup radius (default 1,000 metres). They meet in that nearby pickup area, but their final destinations may differ. A traveler may join another traveler near the common pickup area and leave at their own destination if that destination lies along the other traveler's actual road route.
 
 Example:
 - Traveler A: Natun Bazar → Badda
@@ -14,7 +14,7 @@ Example:
 - If B's selected road route passes through or sufficiently close to A's Badda destination, A and B are a match. A leaves at Badda while B continues to Rampura.
 - If B's selected route bypasses Badda, they are not a match merely because the places are geographically nearby.
 
-The rule is symmetric: check whether A's destination lies along B's route, and whether B's destination lies along A's route. A result must identify the traveler who can join and the proposed leave point. Same-origin remains mandatory.
+The rule is symmetric: check whether A's destination lies along B's route, and whether B's destination lies along A's route. A result must identify the traveler who can join and the proposed leave point. The pickup points must be within the configured radius; exact canonical location-ID equality is not required.
 
 ## 2. Address versus coordinates
 
@@ -101,14 +101,14 @@ Cache identical route calculations where safe and permitted. Recalculate when a 
 
 ## 6. Route-overlap matching algorithm
 
-1. Candidate trips must have the same canonical starting location (same-origin is mandatory).
+1. Candidate trips must start within `ORIGIN_MATCH_RADIUS_M` metres of one another (default 1,000 m). Canonical identical location IDs remain compatible; different IDs require valid origin coordinates and a haversine distance within the radius.
 2. Calculate/store a directed road route for each trip from origin through ordered waypoints to destination.
 3. Project each traveler's destination onto the other traveler's route geometry.
 4. A destination is on the other route only when its road-snapped point is within a configurable route-corridor distance and its projected position is between the shared origin and the other trip's destination.
 5. Check both directions:
    - A's destination lies along B's route → A may travel with B until A's destination.
    - B's destination lies along A's route → B may travel with A until B's destination.
-6. Use route direction/progress from the common origin; proximity to an opposite-direction route or a point beyond the route endpoint is not a match.
+6. Use route direction/progress from each selected origin; the road routes need not share the exact first coordinate, but the selected pickup points must be within the configured radius. Proximity to an opposite-direction route or a point beyond the route endpoint is not a match.
 7. Apply existing filters: active trip/account, departure-time window, available seats, no self-match and bidirectional block exclusion.
 8. Return a readable reason and proposed join/leave point.
 
@@ -148,10 +148,10 @@ The repository now contains app/route_matching.py and tests/test_route_matching.
 - accepts ordered (latitude, longitude) points and a candidate destination;
 - projects the destination onto route segments using a local metre-based approximation suitable for Dhaka-scale geometry;
 - enforces a configurable corridor and directed progress, rejecting points behind the origin or beyond the final route endpoint;
-- checks both travelers' destinations against the other route and requires identical canonical origin IDs;
+- checks both travelers' destinations against the other route and requires pickup coordinates to be within the configured origin radius;
 - has unit coverage for positive, negative, endpoint, direction and invalid-input cases.
 
-`app/route_matching_service.py` converts stored GeoJSON into the matcher's ordered latitude/longitude polyline and safely rejects disconnected MultiLineString fragments. Live trip search now requires a saved route for both trips, enforces the same canonical origin and existing eligibility/block filters, checks both directions, and explains which destination lies near which route. The initial 250 m corridor is configurable and remains a prototype value; it must be tuned against real Dhaka roads. Older trips without route geometry are not matched until routes are recalculated.
+`app/route_matching_service.py` converts stored GeoJSON into the matcher's ordered latitude/longitude polyline and safely rejects disconnected MultiLineString fragments. Live trip search now requires a saved route for both trips, enforces the configurable pickup radius and existing eligibility/block filters, checks both directions, and explains which destination lies near which route. The initial 250 m corridor is configurable and remains a prototype value; it must be tuned against real Dhaka roads. Older trips without route geometry are not matched until routes are recalculated.
 
 ## 7. Initial travel mode
 
@@ -207,7 +207,7 @@ Do not store users' live location or continuously track them. Only planned trip 
 - [x] Add route geometry and routing metadata persistence, plus a migration for existing databases.
 - [x] Add Geoapify and local Nominatim/OSRM geocoding/routing adapters and authenticated JSON endpoints; keep provider-specific logic out of trip/matching views.
 - [x] Implement ordered Geoapify/local driving route calculation, geometry validation and persistence; route caching remains pending.
-- [x] Implement pure-Python directed polyline projection and symmetric same-origin overlap helper with unit tests.
+- [x] Implement pure-Python directed polyline projection and symmetric nearby-origin overlap helper with unit tests.
 - [x] Integrate stored GeoJSON with the symmetric matcher and live trip search; return match direction and approximate route offset.
 - [x] Add GeoJSON conversion, symmetric/bypassed-road tests and MySQL matching/block integration tests; Dhaka-specific parallel-road/one-way acceptance remains pending.
 
@@ -244,3 +244,17 @@ Do not store users' live location or continuously track them. Only planned trip 
 - Geoapify pricing and limits: https://www.geoapify.com/pricing/
 - MapTiler Cloud pricing and terms: https://www.maptiler.com/cloud/pricing/ and https://www.maptiler.com/terms/cloud/
 - LocationIQ pricing: https://www.locationiq.com/pricing/
+
+
+## 8. Nearby pickup radius (implemented 2026-12-12)
+
+A trip's selected starting point is now a pickup-area anchor rather than an exact canonical-ID requirement. The default `ORIGIN_MATCH_RADIUS_M=1000` means two different saved places can be considered a shared pickup area when their coordinates are within one kilometre. Set the environment variable to tune this for a deployment; values are metres.
+
+- Browse, a trip owner's match page, and the hard connection-request eligibility check all use the same radius-aware matcher.
+- Existing identical canonical location IDs continue to match without needing a coordinate fallback.
+- Different location IDs require both origin coordinates and a valid haversine distance no greater than the configured radius.
+- Destination-to-directed-road-route corridor matching remains a separate rule and is not relaxed by the pickup radius.
+- The trip creation page and match/browse pages explain the one-kilometre default.
+- Unit tests cover nearby distinct origins, origins outside the radius, and missing origin coordinates.
+
+This radius represents an acceptable pickup-area distance, not a promise that the road-network travel distance between two points is the same as their straight-line distance. A later UX improvement can show both pickup pins and let participants agree on a practical meeting point.

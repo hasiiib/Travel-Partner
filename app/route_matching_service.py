@@ -68,8 +68,11 @@ def match_route_geometries(
     origin_b_id: int,
     geometry_b: dict[str, Any],
     corridor_m: float = 250.0,
+    origin_a: tuple[float, float] | None = None,
+    origin_b: tuple[float, float] | None = None,
+    origin_radius_m: float = 0.0,
 ) -> tuple[RouteOverlap, ...]:
-    """Find either destination on the other traveler's same-origin road route."""
+    """Find destinations on the other route when pickup origins are close enough."""
     route_a = geometry_to_route_coordinates(geometry_a)
     route_b = geometry_to_route_coordinates(geometry_b)
     return find_symmetric_route_overlaps(
@@ -80,4 +83,7 @@ def match_route_geometries(
         route_b,
         route_b[-1],
         corridor_m,
+        origin_a=origin_a,
+        origin_b=origin_b,
+        origin_radius_m=origin_radius_m,
     )
