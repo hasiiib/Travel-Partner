@@ -43,3 +43,7 @@ frontend/node_modules/
 # Leaflet distribution files are generated from the pinned frontend package
 app/static/vendor/leaflet/*
 !app/static/vendor/leaflet/LICENSE
+
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
