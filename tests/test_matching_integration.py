@@ -32,6 +32,7 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
             try:
                 test_places = [
                     ("CI Match Dhaka", 23.7800, 90.4000),
+                    ("CI Match Dhaka Nearby", 23.7805, 90.4000),
                     ("CI Match Badda", 23.7800, 90.4300),
                     ("CI Match Rampura", 23.7600, 90.4200),
                     ("CI Match Gulshan", 23.7900, 90.4100),
@@ -46,8 +47,8 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
                         (city, city + ", Dhaka, Bangladesh", lat, lon, "ci-match-" + city.lower().replace(" ","-")),
                     )
                 cursor.execute(
-                    "SELECT city, location_id FROM locations WHERE city IN (%s,%s,%s,%s,%s)",
-                    ("CI Match Dhaka", "CI Match Badda", "CI Match Rampura", "CI Match Gulshan", "CI Match Tejgaon"),
+                    "SELECT city, location_id FROM locations WHERE city IN (%s,%s,%s,%s,%s,%s)",
+                    ("CI Match Dhaka", "CI Match Dhaka Nearby", "CI Match Badda", "CI Match Rampura", "CI Match Gulshan", "CI Match Tejgaon"),
                 )
                 locations = {row["city"]: row["location_id"] for row in cursor.fetchall()}
                 cursor.execute("SELECT user_id, email FROM users WHERE email IN (%s, %s)", (owner_email, candidate_email))
@@ -113,7 +114,7 @@ class RouteAwareMatchingIntegrationTests(unittest.TestCase):
             )
             candidate_trip_id = create_trip(
                 candidate_client,
-                locations["CI Match Dhaka"],
+                locations["CI Match Dhaka Nearby"],
                 locations["CI Match Rampura"],
                 "2027-08-20T10:30",
             )
