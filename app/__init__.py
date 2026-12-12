@@ -88,6 +88,12 @@ def create_app(test_config=None) -> Flask:
         message = getattr(error, "description", "Too many requests. Please wait before trying again.")
         return render_template("errors/429.html", message=message), 429
 
+    @app.context_processor
+    def inject_matching_settings():
+        radius_m = float(app.config.get("ORIGIN_MATCH_RADIUS_M", 1000))
+        radius_label = f"{radius_m / 1000:g} km" if radius_m >= 1000 else f"{radius_m:g} m"
+        return {"pickup_radius_label": radius_label}
+
     @app.get("/")
     def home():
         return render_template("index.html")
