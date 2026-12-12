@@ -1,0 +1,11 @@
+{
+  "name": "travel-companion-e2e",
+  "private": true,
+  "description": "Browser smoke tests for the Travel Companion Flask app",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.0"
+  }
+}
