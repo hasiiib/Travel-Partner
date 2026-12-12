@@ -3,5 +3,7 @@
   "description": "Pinned browser map dependency for the Travel Companion Docker image",
   "dependencies": {
     "leaflet": "1.9.4"
-  }
+  },
+  "name": "travel-companion-frontend",
+  "version": "1.0.0"
 }
