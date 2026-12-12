@@ -87,7 +87,7 @@ Latest PR #56 validation: Python tests SUCCESS; MySQL 8.4 clean database build a
 
 **Risk:** Limits reset on process restart and are not shared across multiple workers or replicas. This is acceptable for the current single-process local demo, not for a multi-worker public deployment.
 
-**Action:** Configure Redis-compatible shared storage, verify network/auth/TLS settings, and test limits across two workers before scaling.
+**Action:** For public deployment, configure an authenticated TLS Redis-compatible service through secrets and test limits across two workers before scaling. Compose now provides private Redis for local multi-worker testing.
 
 ### P2 — improve dependency and image reproducibility
 
@@ -144,3 +144,8 @@ Implemented on `feature/radius-origin-matching-ui-fixes`:
 - Updated trip creation, Browse, Matches and mapping documentation to explain the 1 km pickup-area default.
 
 Pending verification: GitHub Actions on the feature PR must pass before merge. Live browser visual acceptance and Dhaka route/pickup usability testing still require a running app and representative real journeys.
+
+
+## Follow-up infrastructure — shared rate-limit store
+
+Docker Compose now starts a private Redis 7.4 service, waits for its health check before starting the web container, and defaults `RATELIMIT_STORAGE_URI` to `redis://redis:6379/0`. The setting is also documented in `.env.example` and `docs/SECURITY.md`. Direct non-Compose Flask runs retain the `memory://` fallback; public deployment still needs authenticated TLS Redis credentials and operational monitoring.
