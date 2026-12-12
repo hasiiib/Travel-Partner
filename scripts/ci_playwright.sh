@@ -2,6 +2,13 @@
 set -euo pipefail
 
 PROJECT="travel-companion-e2e"
+OVERRIDE_FILE="$(mktemp)"
+cat > "$OVERRIDE_FILE" <<'YAML'
+services:
+  web:
+    volumes: []
+YAML
+export COMPOSE_FILE="$PWD/compose.yaml:$OVERRIDE_FILE"
 export FLASK_SECRET_KEY="ci-browser-smoke-secret-key-not-for-production"
 export MYSQL_ROOT_PASSWORD="ci_browser_root_password"
 export MYSQL_APP_PASSWORD="ci_browser_app_password"
@@ -16,6 +23,7 @@ compose() {
 
 cleanup() {
   compose down -v --remove-orphans
+  rm -f "$OVERRIDE_FILE"
 }
 trap cleanup EXIT
 
