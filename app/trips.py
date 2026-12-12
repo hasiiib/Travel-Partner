@@ -144,7 +144,19 @@ def list_trips():
         if my_trips:
             # Candidate origins are intentionally not restricted to the same
             # location_id: different saved places can be within pickup radius.
-            cursor.execute("""
+            origin_filters = " OR ".join(
+                ["ST_Distance_Sphere(POINT(origin.longitude,origin.latitude),POINT(%s,%s)) <= %s"]
+                * len(my_trips)
+            )
+            origin_params = tuple(
+                value
+                for trip in my_trips
+                for value in (
+                    trip["origin_lon"], trip["origin_lat"],
+                    current_app.config.get("ORIGIN_MATCH_RADIUS_M", 1000),
+                )
+            )
+            cursor.execute(f"""
                 SELECT c.trip_id,c.owner_user_id,c.origin_location_id,c.departure_at,c.vehicle_mode,
                        c.fare_type,c.fare_total_paisa,c.owner_share_percent,c.seats_available,
                        owner.full_name AS owner_name,
@@ -158,13 +170,13 @@ def list_trips():
                 JOIN locations origin ON origin.location_id=c.origin_location_id
                 JOIN locations destination ON destination.location_id=c.destination_location_id
                 JOIN trip_route_geometry candidate_route ON candidate_route.trip_id=c.trip_id
-                WHERE c.trip_status='open' AND c.listing_active=1 AND c.active_until>CURRENT_TIMESTAMP
+                WHERE ({origin_filters}) AND c.trip_status='open' AND c.listing_active=1 AND c.active_until>CURRENT_TIMESTAMP
                   AND c.seats_available>0 AND c.departure_at>=CURRENT_TIMESTAMP AND c.owner_user_id<>%s
                   AND NOT EXISTS (SELECT 1 FROM user_blocks b
                     WHERE (b.blocker_user_id=%s AND b.blocked_user_id=c.owner_user_id)
                        OR (b.blocker_user_id=c.owner_user_id AND b.blocked_user_id=%s))
                 ORDER BY c.departure_at,c.trip_id
-            """,(current_user.user_id,current_user.user_id,current_user.user_id))
+            """,(*origin_params,current_user.user_id,current_user.user_id,current_user.user_id))
             candidates=cursor.fetchall()
     finally:
         cursor.close()
@@ -875,6 +887,10 @@ def trip_matches(trip_id):
                 JOIN trip_route_geometry AS candidate_route
                   ON candidate_route.trip_id = candidate.trip_id
                 WHERE candidate.vehicle_mode = %s
+                  AND ST_Distance_Sphere(
+                        POINT(candidate_origin.longitude,candidate_origin.latitude),
+                        POINT(%s,%s)
+                      ) <= %s
                   AND candidate.trip_status = 'open'
                   AND candidate.listing_active=1 AND candidate.active_until>CURRENT_TIMESTAMP
                   AND candidate.seats_available > 0
@@ -892,6 +908,9 @@ def trip_matches(trip_id):
                 """,
                 (
                     my_trip["vehicle_mode"],
+                    my_trip["origin_lon"],
+                    my_trip["origin_lat"],
+                    current_app.config.get("ORIGIN_MATCH_RADIUS_M", 1000),
                     current_user.user_id,
                     my_trip["departure_at"],
                     current_user.user_id,
