@@ -63,6 +63,13 @@ class SavedLocationsIntegrationTests(unittest.TestCase):
         removed=owner.post(f"/api/saved-locations/{custom.json['saved_location_id']}/delete",json={},headers=headers)
         self.assertEqual(removed.status_code,200)
         self.assertEqual(len(owner.get("/api/saved-locations").json["saved_locations"]),1)
+
+        # The write endpoint allows 12 attempts per minute per client/IP.
+        for _ in range(9):
+            limited=owner.post("/api/saved-locations",json={"location_id":"invalid","category":"home"},headers=headers)
+            self.assertEqual(limited.status_code,400)
+        rate_limited=owner.post("/api/saved-locations",json={"location_id":"invalid","category":"home"},headers=headers)
+        self.assertEqual(rate_limited.status_code,429)
         # CI removes the temporary users with its administrative MySQL connection.
 
 
