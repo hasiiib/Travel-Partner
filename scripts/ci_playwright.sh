@@ -33,8 +33,10 @@ for attempt in $(seq 1 90); do
   sleep 2
 done
 
-# Build the test database using the same additive migrations as the app's CI path.
-for migration in database/migrations/*.sql; do
+# The consolidated init schema already contains the 20261206/07 location and
+# route-geometry structures. Apply only later additive feature migrations,
+# matching the order used by the MySQL CI job.
+for migration in database/migrations/20261208_*.sql database/migrations/20261209_*.sql database/migrations/20261210_*.sql database/migrations/20261211_*.sql database/migrations/20261212_*.sql database/migrations/20261213_*.sql database/migrations/20261214_*.sql; do
   echo "Applying $migration"
   compose exec -T db sh -lc 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < "$migration"
 done
