@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT="travel-companion-e2e"
+export FLASK_SECRET_KEY="ci-browser-smoke-secret-key-not-for-production"
+export MYSQL_ROOT_PASSWORD="ci_browser_root_password"
+export MYSQL_APP_PASSWORD="ci_browser_app_password"
+export APP_PORT_PUBLISHED="5510"
+export MYSQL_PORT_PUBLISHED="13306"
+export MAP_PROVIDER="geoapify"
+export GEOAPIFY_API_KEY=""
+
+compose() {
+  docker compose -p "$PROJECT" "$@"
+}
+
+cleanup() {
+  compose down -v --remove-orphans
+}
+trap cleanup EXIT
+
+compose up -d db redis
+
+for attempt in $(seq 1 90); do
+  if compose exec -T db sh -lc 'mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent' >/dev/null 2>&1; then
+    break
+  fi
+  if [ "$attempt" -eq 90 ]; then
+    compose logs db
+    echo "MySQL did not become healthy in time" >&2
+    exit 1
+  fi
+  sleep 2
+done
+
+# Build the test database using the same additive migrations as the app's CI path.
+for migration in database/migrations/*.sql; do
+  echo "Applying $migration"
+  compose exec -T db sh -lc 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < "$migration"
+done
+
+compose up -d --build web
+
+ready=0
+for attempt in $(seq 1 90); do
+  if curl --fail --silent http://127.0.0.1:5510/health/db >/dev/null; then
+    ready=1
+    break
+  fi
+  sleep 2
+done
+if [ "$ready" -ne 1 ]; then
+  compose logs web db redis
+  echo "Travel Companion did not become ready" >&2
+  exit 1
+fi
+
+docker run --rm --network host \
+  -e BASE_URL="http://127.0.0.1:5510" \
+  -v "$PWD:/workspace" \
+  -w /workspace/e2e \
+  mcr.microsoft.com/playwright:v1.58.0-noble \
+  bash -lc 'npm install --no-save --package-lock=false && npm test'
