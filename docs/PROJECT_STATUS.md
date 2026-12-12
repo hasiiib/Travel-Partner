@@ -13,7 +13,7 @@
 - **CI-verified:** Python unit tests, JavaScript syntax checks, Docker image build, MySQL 8.4 clean schema and consolidated SQL rebuild, repeatable migrations, DBMS triggers/views/roles, and the existing MySQL integration suite including saved-place API rate-limit coverage.
 - **Not yet manually accepted:** Live Geoapify Bangla/English coverage and quota/terms, real Dhaka road edge cases, mobile/desktop browser behavior, keyboard/reduced-motion review, multi-account expiry/replacement/history flows, saved-place UX and two-account fare-split behavior.
 - **Important geographic limitation:** The current Dhaka service area is a provisional bounding envelope, not an authoritative DNCC+DSCC polygon.
-- **Important deployment limitation:** Rate limiting defaults to process-local `memory://`; shared Redis-compatible storage is required before multi-worker/public deployment. This project is not production-certified.
+- **Important deployment limitation:** Docker Compose now uses a private shared Redis service for rate limiting; public deployments must configure authenticated TLS Redis. This project is not production-certified.
 - **Repository setting:** `main` is currently unprotected with no required status checks. Configure a ruleset in GitHub Settings to require PR review and both CI jobs.
 - **Prioritized audit:** See [ENGINEERING_AUDIT_2026-12-12.md](ENGINEERING_AUDIT_2026-12-12.md) for the complete findings and remediation sequence.
 
@@ -130,3 +130,14 @@ Implemented on a feature branch: additive/repeatable migration adds persisted li
 
 ## Public-trip replacement owner workflow (2026-12-10)
 Implemented on a feature branch: accepted passengers retain the source trip route used to qualify for the shared trip. Public-vehicle owner cancellation creates per-passenger in-app opt-in/out offers. After every passenger responds, the system randomly selects among volunteers whose active source route has the same canonical origin and contains every other opted-in passenger's destination on its directed road geometry. The selected route replaces the shared trip route; the source listing is closed and remaining opted-in passengers retain accepted seats. If no route fits all volunteers, the trip remains cancelled and accepted requests are closed. Private-vehicle cancellation sends an in-app cancellation notice and never starts replacement ownership. CI and manual browser acceptance are pending.
+
+
+## Latest changes awaiting CI (2026-12-12)
+
+- PR #58 adds configurable radius-based pickup matching (`ORIGIN_MATCH_RADIUS_M=1000` metres by default) across Browse, trip matches and connection eligibility. Exact same location IDs still match; different location IDs require valid coordinates within the radius.
+- MySQL `ST_Distance_Sphere` prefilters candidates before Python road-route geometry matching.
+- Trip creation, Browse and Matches UI explain the pickup radius.
+- Create Account navigation CTA contrast is fixed by overriding the earlier important mint text color with a dark foreground on the light gradient.
+- Docker Compose starts a private Redis service and uses it as shared rate-limit storage. Public Redis must use authentication and TLS.
+- Added unit tests for within/outside radius and missing origin coordinates, plus a MySQL integration scenario using different nearby origin IDs.
+- PR #58 CI is pending. Do not mark these changes CI-verified until the latest PR head passes both Python and MySQL jobs.
