@@ -120,7 +120,7 @@ def my_trips():
 @trips_bp.get("")
 @login_required
 def list_trips():
-    """Browse only candidates that satisfy same-origin directed-road-route matching."""
+    """Browse trips within the pickup radius that satisfy directed-road-route matching."""
     cursor = get_db().cursor(dictionary=True)
     try:
         cursor.execute("""
