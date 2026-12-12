@@ -129,3 +129,18 @@ Latest PR #56 validation: Python tests SUCCESS; MySQL 8.4 clean database build a
 5. Add Playwright smoke tests and reproducible dependency/image locks.
 6. Revisit shared rate-limit storage only when moving beyond the single-process local deployment.
 
+
+
+## Follow-up implementation — nearby pickup radius and auth contrast
+
+On 2026-12-12, the user requested a radius-based starting point instead of exact origin matching and a fix for the Create Account text contrast issue.
+
+Implemented on `feature/radius-origin-matching-ui-fixes`:
+- Added `ORIGIN_MATCH_RADIUS_M` (default 1,000 metres) to Flask configuration and `.env.example`.
+- Extended the pure route matcher to accept different origin IDs only when both coordinates are present and their haversine distance is within the configured radius.
+- Applied the same pickup radius to Browse, trip-specific Matches and the hard connection-request eligibility check. Destination-on-directed-road-route corridor checks remain independent.
+- Added unit coverage for within-radius, outside-radius and missing-coordinate cases.
+- Fixed the navigation Create Account CTA contrast: the previous `.nav-cta { color: var(--accent) !important; }` overrode the dark foreground on the pale gradient button. Added explicit dark foreground and text-fill colors, plus explicit auth-card title/intro contrast.
+- Updated trip creation, Browse, Matches and mapping documentation to explain the 1 km pickup-area default.
+
+Pending verification: GitHub Actions on the feature PR must pass before merge. Live browser visual acceptance and Dhaka route/pickup usability testing still require a running app and representative real journeys.
