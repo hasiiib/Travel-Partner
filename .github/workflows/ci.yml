@@ -12,9 +12,14 @@ jobs:
   python-tests:
     name: Python tests (self-hosted)
     runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: ci-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          path: ci-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -40,6 +45,9 @@ jobs:
   mysql-schema:
     name: MySQL 8.4 clean database build
     runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: ci-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
     services:
       mysql:
         image: mysql:8.4
@@ -58,6 +66,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          path: ci-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Resolve dynamically assigned MySQL service port
         run: echo "MYSQL_PORT=${{ job.services.mysql.ports[3306] }}" >> "$GITHUB_ENV"
       - name: Validate Docker Compose configuration
@@ -355,11 +365,13 @@ jobs:
     name: Playwright browser smoke (self-hosted)
     runs-on: self-hosted
     timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ci-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          path: browser-smoke-workspace
+          path: ci-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Run isolated Compose browser smoke tests
-        working-directory: browser-smoke-workspace
         run: bash scripts/ci_playwright.sh
