@@ -17,6 +17,7 @@
 - Connection request creation and acceptance use transactions and lock the trip row to prevent oversubscribing seats under concurrent accepts.
 - Requests are rejected when either participant has blocked the other; matching applies the same bidirectional block rule.
 - Users can view and remove blocks they created; self-blocking and blocking inactive/nonexistent accounts are rejected.
+- Saved-place create, rename and delete operations are limited to 12 attempts per minute per client/IP; database failures roll back and return a generic service-unavailable response.
 - Error responses do not expose raw database exception details.
 - Baseline response headers and request-size limit are enabled.
 
@@ -24,7 +25,7 @@
 
 - Geoapify credentials are read only from environment variables (`GEOAPIFY_API_KEY`) and passed into Flask configuration; they are not stored in source files, SQL, templates or public health responses.
 - The checked-in `.env.example` contains an empty placeholder only. Local `.env` is ignored by Git and excluded from the Docker build context.
-- Docker Compose explicitly passes mapping configuration into the web container. The mapping provider is selected with `MAP_PROVIDER` (`geoapify` or reserved `local` mode); unsupported values fail application configuration rather than silently switching providers.
+- Docker Compose explicitly passes mapping configuration into the web container. The mapping provider is selected with `MAP_PROVIDER` (`geoapify` or `local`); unsupported values fail application configuration rather than silently switching providers.
 - Keep the server-side geocoding/routing key secret. If a browser-visible tile key is later required, create a separate restricted key and expose only that restricted key. Do not reuse a server key in browser JavaScript.
 - Any key pasted into chat, committed, or exposed in a URL should be considered compromised and rotated in the Geoapify dashboard. Do not put keys in query-string examples, logs, screenshots or issue reports.
 - Geoapify geocoding, reverse geocoding and routing are called only by authenticated backend endpoints. Browser code never receives the server API key.
