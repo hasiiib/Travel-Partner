@@ -58,11 +58,11 @@ def find_compatible_trip_id(cursor, candidate_trip_id, traveler_user_id, allow_f
         JOIN locations origin ON origin.location_id=t.origin_location_id
         JOIN locations destination ON destination.location_id=t.destination_location_id
         JOIN trip_route_geometry route ON route.trip_id=t.trip_id
-        WHERE t.owner_user_id=%s AND t.origin_location_id=%s AND t.vehicle_mode=%s
+        WHERE t.owner_user_id=%s AND t.vehicle_mode=%s
           AND t.trip_status='open' AND t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP AND t.seats_available>0
           AND t.departure_at>=CURRENT_TIMESTAMP
         ORDER BY t.departure_at,t.trip_id
-    """,(traveler_user_id,candidate["origin_location_id"],candidate["vehicle_mode"]))
+    """,(traveler_user_id,candidate["vehicle_mode"]))
     own_trips=cursor.fetchall()
     for own in own_trips:
         if (not is_dhaka_point(own["origin_lat"],own["origin_lon"])
@@ -76,6 +76,9 @@ def find_compatible_trip_id(cursor, candidate_trip_id, traveler_user_id, allow_f
                 own["origin_location_id"],own_geometry,
                 candidate["origin_location_id"],candidate_geometry,
                 corridor_m=current_app.config.get("ROUTE_MATCH_CORRIDOR_M",250),
+                origin_a=(own["origin_lat"],own["origin_lon"]),
+                origin_b=(candidate["origin_lat"],candidate["origin_lon"]),
+                origin_radius_m=current_app.config.get("ORIGIN_MATCH_RADIUS_M",1000),
             )
         except (TypeError,ValueError,json.JSONDecodeError):
             continue
