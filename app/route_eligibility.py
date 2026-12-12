@@ -1,4 +1,4 @@
-"""Shared hard eligibility check for requesting a seat on another Dhaka trip."""
+"""Shared hard eligibility check using pickup-radius and directed-route compatibility."""
 import json
 
 from flask import current_app
