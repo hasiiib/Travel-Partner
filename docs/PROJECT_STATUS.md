@@ -2,6 +2,23 @@
 
 # Project Status
 
+## Current verified snapshot (2026-12-12)
+
+**Repository:** `hasiiib/Travel-Partner`  
+**Latest main commit:** `b5b075dcd84bc1cb8bf225b2459dd5ba3706a832`  
+**Latest verified CI:** PR #56 head `41c9642c44e3ddab60c8d9e133d3458648509634` — Python and MySQL 8.4 jobs SUCCESS.
+
+- **Implemented and merged:** Flask/MySQL foundation, secure auth and CSRF, trip creation/editing, directed road-route matching, connection requests, blocks, private preferences/profile, saved places, Dhaka location validation, BDT fare sharing, participant history/account anonymisation, one-hour listing expiry and public-trip replacement-owner workflow.
+- **Latest hardening merged:** Saved-place mutations are rate-limited and delete failures roll back safely. CI now uses a dynamically assigned MySQL host port to avoid collisions on the self-hosted runner.
+- **CI-verified:** Python unit tests, JavaScript syntax checks, Docker image build, MySQL 8.4 clean schema and consolidated SQL rebuild, repeatable migrations, DBMS triggers/views/roles, and the existing MySQL integration suite including saved-place API rate-limit coverage.
+- **Not yet manually accepted:** Live Geoapify Bangla/English coverage and quota/terms, real Dhaka road edge cases, mobile/desktop browser behavior, keyboard/reduced-motion review, multi-account expiry/replacement/history flows, saved-place UX and two-account fare-split behavior.
+- **Important geographic limitation:** The current Dhaka service area is a provisional bounding envelope, not an authoritative DNCC+DSCC polygon.
+- **Important deployment limitation:** Rate limiting defaults to process-local `memory://`; shared Redis-compatible storage is required before multi-worker/public deployment. This project is not production-certified.
+- **Repository setting:** `main` is currently unprotected with no required status checks. Configure a ruleset in GitHub Settings to require PR review and both CI jobs.
+- **Prioritized audit:** See [ENGINEERING_AUDIT_2026-12-12.md](ENGINEERING_AUDIT_2026-12-12.md) for the complete findings and remediation sequence.
+
+---
+
 **Last updated:** 2026-12-11  
 **Current gate:** Final authorization review, live Dhaka acceptance and presentation validation  
 **Mapping status:** Geoapify and local Nominatim/OSRM adapters, canonical address/map-point selection, persisted route geometry, trip/match maps and Dhaka offline data pipeline implemented; live Dhaka acceptance and offline hardware validation pending
