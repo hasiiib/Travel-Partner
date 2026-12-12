@@ -1,9 +1,9 @@
 # Project Journal — Plans, Progress, Decisions and Issues
 
-**Last updated:** 2026-12-11 (Asia/Dhaka)  
+**Last updated:** 2026-12-12 (Asia/Dhaka)  
 **Repository:** `hasiiib/Travel-Partner`  
-**Active development branch:** `main`  
-**Active pull request:** None. Latest merged: [#53 — final interface polish](https://github.com/hasiiib/Travel-Partner/pull/53)
+**Active development branch:** `docs/full-engineering-audit-2026-12-12`  
+**Active pull request:** [#57 — full engineering audit](https://github.com/hasiiib/Travel-Partner/pull/57). Latest merged: [#56 — saved-place API and CI hardening](https://github.com/hasiiib/Travel-Partner/pull/56)
 
 This file is the durable handover log. Update it whenever a feature is planned, started, changed, tested, blocked, fixed, merged or deferred. Keep the detailed product scope in [PRODUCT_SPEC.md](PRODUCT_SPEC.md), the ordered backlog in [ROADMAP.md](ROADMAP.md), the current implementation snapshot in [PROJECT_STATUS.md](PROJECT_STATUS.md), and technical rules in [DEVELOPMENT_GUIDELINES.md](DEVELOPMENT_GUIDELINES.md).
 
@@ -196,3 +196,14 @@ Append new entries below. Keep old entries for auditability.
 - **Priority backlog:** (1) replace the provisional Dhaka bounding envelope with authoritative DNCC+DSCC polygons and server-side tests; (2) add/verify real Dhaka road-route edge cases for river crossings, bridges, parallel roads, one-way streets and direction; (3) strengthen automated coverage for listing expiry/reactivation and every replacement outcome (all opt out, no compatible route, selected volunteer, private-vehicle cancellation); (4) complete authorization/privacy and DBMS rubric/report evidence.
 - **Validation boundary:** Manual browser review remains deferred until requested. Do not mark geographic coverage, real-provider behavior or multi-account browser flows complete based only on unit/CI success.
 - **Next:** Work on the highest-impact core correctness gap (authoritative Dhaka boundary and route eligibility), not optional interface micro-interactions.
+
+
+### 2026-12-12 — Full engineering audit and saved-place/CI hardening
+- **Plan:** Review the live `main` tree, application/security modules, database/migrations, mapping adapters, CI and project handover docs. Fix verified issues without risking user data or merging intentionally rejected work.
+- **Merged PR #55:** Added regression coverage for public-trip replacement when every passenger opts out and when no compatible volunteer route exists. Both Python and MySQL checks passed. Merge commit: `d079442e72428d27a0d4f37489b699fa1fe00d6e`.
+- **Merged PR #56:** Added 12/minute per-client/IP limits to saved-place create/rename/delete; made delete rollback on missing rows and return a safe 503 on database failures; added an integration assertion. CI initially exposed a pre-existing fixed-port collision on the self-hosted runner (host port 3307 was already occupied). Changed the MySQL service to a dynamically assigned host port and wired the assigned port through all SQL and integration steps.
+- **Validation:** Latest PR #56 head `41c9642c44e3ddab60c8d9e133d3458648509634`: Python tests SUCCESS; MySQL 8.4 clean schema, migration, Docker build, DBMS and integration checks SUCCESS. The saved-place integration test passed with the new rate-limit assertion. Merge commit: `b5b075dcd84bc1cb8bf225b2459dd5ba3706a832`.
+- **Audit:** Added [ENGINEERING_AUDIT_2026-12-12.md](ENGINEERING_AUDIT_2026-12-12.md) with source-verified strengths, prioritized findings and the distinction between automated CI and manual/live acceptance.
+- **Verified remaining gates:** `main` is not protected and has no required status checks; the current Dhaka boundary is a provisional envelope, not an authoritative DNCC+DSCC polygon; live Geoapify coverage and manual multi-account/browser acceptance remain unverified; rate limiting uses `memory://`; dependencies and offline image tags are not fully locked/pinned; no browser automation suite currently runs.
+- **Explicit non-change:** PR #54's keyboard suggestion navigation remains intentionally unmerged per the recorded product-priority decision. Old feature branches were not deleted automatically.
+- **Next:** Configure required checks/branch protection in GitHub Settings; source authoritative Dhaka polygons; complete live route/provider and manual browser acceptance; then add Playwright smoke coverage and lock dependencies/images.
