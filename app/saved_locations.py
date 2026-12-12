@@ -5,6 +5,7 @@ from flask_login import current_user, login_required
 
 from .db import get_db
 from .dhaka_scope import is_dhaka_point
+from .extensions import limiter
 
 saved_locations_bp = Blueprint("saved_locations", __name__)
 
@@ -45,6 +46,7 @@ def list_saved_locations():
 
 @saved_locations_bp.post("/api/saved-locations")
 @login_required
+@limiter.limit("12 per minute")
 def save_location():
     data=request.get_json(silent=True) or {}
     try:
@@ -88,6 +90,7 @@ def save_location():
 
 @saved_locations_bp.post("/api/saved-locations/<int:saved_id>/rename")
 @login_required
+@limiter.limit("12 per minute")
 def rename_saved_location(saved_id):
     data=request.get_json(silent=True) or {}
     name=" ".join(str(data.get("custom_name") or "").split())
@@ -111,13 +114,19 @@ def rename_saved_location(saved_id):
 
 @saved_locations_bp.post("/api/saved-locations/<int:saved_id>/delete")
 @login_required
+@limiter.limit("12 per minute")
 def delete_saved_location(saved_id):
-    cursor=get_db().cursor()
+    connection=get_db();cursor=connection.cursor()
     try:
         cursor.execute("DELETE FROM saved_locations WHERE saved_location_id=%s AND user_id=%s",(saved_id,current_user.user_id))
-        get_db().commit()
         if cursor.rowcount!=1:
+            connection.rollback()
             return jsonify({"error":"Saved place not found."}),404
+        connection.commit()
         return jsonify({"message":"Saved place removed."})
+    except mysql.connector.Error as exc:
+        connection.rollback()
+        current_app.logger.warning("Saved place deletion failed: %s",type(exc).__name__)
+        return jsonify({"error":"Could not remove this place right now."}),503
     finally:
         cursor.close()
