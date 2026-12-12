@@ -12,7 +12,7 @@
 </section>
 <section class="match-explainer">
   <strong>Your trip: {{ trip.origin_city }} → {{ trip.destination_city }}</strong>
-  <p>Pickup points may be up to 1 km apart. Trips must depart within 180 minutes, have an available seat and pass the account/block filters. A match is shown when either final destination lies on or near the other trip's directed road route.</p>
+  <p>Pickup points may be up to {{ pickup_radius_label }} apart. Trips must depart within 180 minutes, have an available seat and pass the account/block filters. A match is shown when either final destination lies on or near the other trip's directed road route.</p>
 </section>
 {% if not route_ready %}
   <section class="auth-card empty-state">
