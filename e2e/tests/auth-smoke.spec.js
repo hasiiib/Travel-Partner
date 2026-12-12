@@ -6,7 +6,7 @@ test("visitor can register, sign out and sign back in", async ({ page }) => {
   const password = "TravelPartner!2026-Strong";
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/register");
+  await page.goto("/auth/register");
   await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
 
   await page.getByLabel("Full name").fill("Browser Smoke User");
@@ -33,7 +33,7 @@ test("visitor can register, sign out and sign back in", async ({ page }) => {
 test("Create account navigation remains readable on desktop and mobile", async ({ page }) => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
-    await page.goto("/register");
+    await page.goto("/auth/register");
 
     const createAccount = page.locator(".nav-links .nav-cta");
     await expect(createAccount).toBeVisible();
