@@ -50,5 +50,35 @@ class RouteGeometryAdapterTests(unittest.TestCase):
         self.assertEqual(match_route_geometries(7, route_a, 8, route_b), ())
 
 
+    def test_different_origin_ids_match_inside_configured_pickup_radius(self):
+        route_a = {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8]]}
+        route_b = {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8]]}
+        overlaps = match_route_geometries(
+            7, route_a, 8, route_b, corridor_m=50,
+            origin_a=(23.7000, 90.4000),
+            origin_b=(23.7005, 90.4000),
+            origin_radius_m=100,
+        )
+        self.assertEqual(len(overlaps), 2)
+
+    def test_different_origin_ids_outside_pickup_radius_do_not_match(self):
+        route_a = {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8]]}
+        route_b = {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8]]}
+        self.assertEqual(
+            match_route_geometries(
+                7, route_a, 8, route_b, corridor_m=50,
+                origin_a=(23.7000, 90.4000),
+                origin_b=(23.7100, 90.4000),
+                origin_radius_m=1000,
+            ),
+            (),
+        )
+
+    def test_different_origin_ids_require_coordinates_for_radius_matching(self):
+        route_a = {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8]]}
+        route_b = {"type": "LineString", "coordinates": [[90.4, 23.7], [90.5, 23.8]]}
+        self.assertEqual(match_route_geometries(7, route_a, 8, route_b, origin_radius_m=1000), ())
+
+
 if __name__ == "__main__":
     unittest.main()
