@@ -35,7 +35,7 @@
 
 ## Remaining security work
 
-- The default rate-limit backend is memory:// and is suitable only for this single-process local demo. It resets when the process restarts and is not shared across workers. Configure a shared Redis-compatible storage before multi-worker/public deployment.
+- The Flask code fallback is memory:// when run directly without environment configuration. Docker Compose now starts a private Redis service and defaults the web container to redis://redis:6379/0 so limits are shared across app workers in that Compose deployment. Public deployments must configure an authenticated, TLS-protected Redis-compatible service through deployment secrets; the bundled unauthenticated Redis service is intended only for the private local Compose network.
 - Preferences are private to the authenticated user; review all authorization boundaries and any future administrative actions.
 - Add/maintain integration tests for blocked users, invalid transitions and concurrent seat reservation.
 - Set SESSION_COOKIE_SECURE=1 for HTTPS deployments; local HTTP development keeps it disabled.
