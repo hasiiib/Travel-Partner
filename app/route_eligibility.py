@@ -59,10 +59,18 @@ def find_compatible_trip_id(cursor, candidate_trip_id, traveler_user_id, allow_f
         JOIN locations destination ON destination.location_id=t.destination_location_id
         JOIN trip_route_geometry route ON route.trip_id=t.trip_id
         WHERE t.owner_user_id=%s AND t.vehicle_mode=%s
+          AND ST_Distance_Sphere(
+                POINT(origin.longitude,origin.latitude),
+                POINT(%s,%s)
+              ) <= %s
           AND t.trip_status='open' AND t.listing_active=1 AND t.active_until>CURRENT_TIMESTAMP AND t.seats_available>0
           AND t.departure_at>=CURRENT_TIMESTAMP
         ORDER BY t.departure_at,t.trip_id
-    """,(traveler_user_id,candidate["vehicle_mode"]))
+    """,(
+        traveler_user_id,candidate["vehicle_mode"],
+        candidate["origin_lon"],candidate["origin_lat"],
+        current_app.config.get("ORIGIN_MATCH_RADIUS_M",1000),
+    ))
     own_trips=cursor.fetchall()
     for own in own_trips:
         if (not is_dhaka_point(own["origin_lat"],own["origin_lon"])
