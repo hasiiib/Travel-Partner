@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   python-tests:
-    name: Python tests (meme self-hosted)
+    name: Python tests (self-hosted)
     runs-on: self-hosted
     steps:
       - name: Check out repository
@@ -352,11 +352,14 @@ jobs:
           if-no-files-found: warn
 
   browser-smoke:
-    name: Playwright browser smoke (meme self-hosted)
+    name: Playwright browser smoke (self-hosted)
     runs-on: self-hosted
     timeout-minutes: 25
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          path: browser-smoke-workspace
       - name: Run isolated Compose browser smoke tests
+        working-directory: browser-smoke-workspace
         run: bash scripts/ci_playwright.sh
