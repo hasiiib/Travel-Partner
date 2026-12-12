@@ -456,3 +456,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:480px){
   .profile-card .auth-form select{min-height:46px;font-size:16px}
 }
+
+
+/* Authentication contrast: keep CTA text readable on its light gradient surface. */
+.nav-links .nav-cta,
+.nav-links .nav-cta:visited {
+  color: #092019 !important;
+  -webkit-text-fill-color: #092019;
+  background: linear-gradient(115deg, #83e8cd, #a4d9ed);
+  border-color: rgba(255,255,255,.22);
+}
+.nav-links .nav-cta:hover,
+.nav-links .nav-cta:focus-visible {
+  color: #061711 !important;
+  -webkit-text-fill-color: #061711;
+  filter: brightness(1.06);
+}
+.auth-card .auth-title {
+  color: #edf3fb;
+  -webkit-text-fill-color: #edf3fb;
+  background: none;
+  opacity: 1;
+}
+.auth-card .auth-intro,
+.auth-card .auth-switch {
+  color: #c3cfdf;
+}
+.auth-card .auth-switch a {
+  color: #8af0d3;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-form label {
+  color: #edf3fb;
+}
+.auth-form input::placeholder {
+  color: #a4b2c5;
+  opacity: 1;
+}
