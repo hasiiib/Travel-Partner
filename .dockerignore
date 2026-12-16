@@ -21,3 +21,4 @@ data/*
 !data/geo/
 data/geo/*
 !data/geo/dhaka_service_area.json
+!data/geo/dhaka_areas.json

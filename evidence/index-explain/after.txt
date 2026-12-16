@@ -1,0 +1,15 @@
+Table	Op	Msg_type	Msg_text
+travel_companion.activity_logs	analyze	status	OK
+evidence_stage
+AFTER: optimizer-selected plan
+EXPLAIN
+{\n  "query_block": {\n    "select_id": 1,\n    "cost_info": {\n      "query_cost": "1.65"\n    },\n    "ordering_operation": {\n      "using_filesort": false,\n      "table": {\n        "table_name": "activity_logs",\n        "access_type": "ref",\n        "possible_keys": [\n          "idx_activity_actor_created"\n        ],\n        "key": "idx_activity_actor_created",\n        "used_key_parts": [\n          "actor_user_id"\n        ],\n        "key_length": "9",\n        "ref": [\n          "const"\n        ],\n        "rows_examined_per_scan": 9,\n        "rows_produced_per_join": 9,\n        "filtered": "100.00",\n        "backward_index_scan": true,\n        "cost_info": {\n          "read_cost": "0.75",\n          "eval_cost": "0.90",\n          "prefix_cost": "1.65",\n          "data_read_per_join": "4K"\n        },\n        "used_columns": [\n          "log_id",\n          "actor_user_id",\n          "event_type",\n          "entity_type",\n          "entity_id",\n          "created_at"\n        ]\n      }\n    }\n  }\n}
+evidence_stage
+AFTER: index-available access path
+EXPLAIN
+{\n  "query_block": {\n    "select_id": 1,\n    "cost_info": {\n      "query_cost": "1.55"\n    },\n    "ordering_operation": {\n      "using_filesort": false,\n      "table": {\n        "table_name": "activity_logs",\n        "access_type": "ref",\n        "possible_keys": [\n          "idx_activity_actor_created"\n        ],\n        "key": "idx_activity_actor_created",\n        "used_key_parts": [\n          "actor_user_id"\n        ],\n        "key_length": "9",\n        "ref": [\n          "const"\n        ],\n        "rows_examined_per_scan": 8,\n        "rows_produced_per_join": 8,\n        "filtered": "100.00",\n        "backward_index_scan": true,\n        "cost_info": {\n          "read_cost": "0.75",\n          "eval_cost": "0.80",\n          "prefix_cost": "1.55",\n          "data_read_per_join": "4K"\n        },\n        "used_columns": [\n          "log_id",\n          "actor_user_id",\n          "event_type",\n          "entity_type",\n          "entity_id",\n          "created_at"\n        ]\n      }\n    }\n  }\n}
+EXPLAIN
+-> Limit: 50 row(s)  (cost=1.55 rows=8) (actual time=0.824..0.829 rows=9 loops=1)\n    -> Index lookup on activity_logs using idx_activity_actor_created (actor_user_id=1) (reverse)  (cost=1.55 rows=8) (actual time=0.453..0.458 rows=9 loops=1)\n
+Table	Non_unique	Key_name	Seq_in_index	Column_name	Collation	Cardinality	Sub_part	Packed	Null	Index_type	Comment	Index_comment	Visible	Expression
+activity_logs	1	idx_activity_actor_created	1	actor_user_id	A	16	NULL	NULL	YES	BTREE			YES	NULL
+activity_logs	1	idx_activity_actor_created	2	created_at	A	132	NULL	NULL		BTREE			YES	NULL
