@@ -38,6 +38,23 @@ cd ~/Travel-Partner && docker compose down
 
 > Never use `docker compose down -v` unless you intentionally want to permanently delete the database and all its data.
 
+## View the database (for demos)
+
+**In the browser (Adminer):** with the app running, start the viewer and open <http://localhost:8081>:
+
+```bash
+docker compose --profile dbviewer up -d adminer
+grep MYSQL_ROOT_PASSWORD .env      # the password to type in
+```
+
+Log in with System `MySQL`, Server `db`, Username `root`, the password above, Database `travel_companion`. Click a table, then **Select data**. Click a column such as `created_at` twice to sort newest first. Stop it with `docker compose stop adminer`. It listens on this computer only.
+
+**In the terminal:** the newest 10 rows of every main table and the exact row count of each table:
+
+```bash
+docker compose exec -T db sh -c 'mysql -t -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/queries/02_show_latest_records.sql
+```
+
 ## Publish online (Cloudflare Tunnel)
 
 The server (a VPS or an always-on Linux PC) needs Docker and a domain added to Cloudflare. No router or firewall port has to be opened.
@@ -71,7 +88,8 @@ Python / Flask · MySQL 8.4 · Docker Compose · Leaflet · Geoapify (optional h
 - `app/` Flask application (routes, templates, static files)
 - `database/init/` schema, seed data, triggers, views, roles and indexes (loaded by Docker Compose)
 - `database/migrations/` repeatable upgrades applied by `scripts/quickstart.sh`
-- `database/queries/`, `database/tests/`, `database/performance/` SQL query pack and CI checks
+- `database/queries/` queries Q01-Q17 and the latest-records viewer
+- `database/tests/`, `database/performance/` SQL checks and EXPLAIN evidence used by CI
 - `scripts/` setup and offline-mapping helpers
 - `tests/` unit and integration tests
 

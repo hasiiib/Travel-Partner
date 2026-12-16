@@ -84,5 +84,20 @@ services:
       retries: 30
       start_period: 25s
     restart: unless-stopped
+  # Optional database viewer for demos (browser): starts only with
+  #   docker compose --profile dbviewer up -d adminer
+  # then open http://localhost:8081 (local machine only, never public).
+  adminer:
+    image: adminer:4
+    profiles: ["dbviewer"]
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+      ADMINER_DESIGN: pepa-linha
+    ports:
+      - "127.0.0.1:${ADMINER_PORT_PUBLISHED:-8081}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
 volumes:
   travel_companion_mysql_data:

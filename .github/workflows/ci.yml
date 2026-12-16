@@ -95,35 +95,35 @@ jobs:
           test "$(mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND table_name='locations' AND column_name IN ('display_name','latitude','longitude','provider','provider_place_id')")" -eq 5
           mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password -e "DROP DATABASE travel_companion; DROP ROLE 'travel_app_role'"
       - name: Build schema from clean database
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/01_schema.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/01_create_tables.sql
       - name: Load deterministic seed data
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/02_seed_data.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/02_sample_data.sql
       - name: Install route and request integrity triggers
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/03_integrity_triggers.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/03_triggers.sql
       - name: Run negative integrity tests
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/tests/01_integrity_negative_tests.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/tests/01_invalid_data_rejection_tests.sql
       - name: Verify connection-request audit triggers
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/tests/03_trigger_positive_tests.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/tests/03_trigger_tests.sql
       - name: Create privacy-aware DBMS views
         run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/04_views.sql
       - name: Create least-privilege DBMS roles
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/05_roles_and_grants.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/05_users_roles_and_grants.sql
       - name: Verify route geometry migration is safe on an existing database
         run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/migrations/20261206_add_trip_route_geometry.sql
       - name: Verify views and role grants
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/tests/02_dbms_feature_tests.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/tests/02_views_and_roles_tests.sql
       - name: Validate core SQL query pack
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/queries/01_core_queries.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/queries/01_queries_Q01_to_Q17.sql
       - name: Capture EXPLAIN before composite index
         run: |
           mkdir -p evidence/index-explain
-          mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/performance/00_before_index.sql > evidence/index-explain/before.txt
+          mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/performance/01_explain_before_index.sql > evidence/index-explain/before.txt
       - name: Add activity-log composite index
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/06_performance_indexes.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/init/06_indexes.sql
       - name: Capture EXPLAIN after composite index
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/performance/01_after_index.sql > evidence/index-explain/after.txt
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/performance/02_explain_after_index.sql > evidence/index-explain/after.txt
       - name: Verify composite index
-        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/tests/03_performance_index_test.sql
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/tests/04_index_test.sql
       - name: Verify minimum seed counts
         run: |
           test "$(mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password -Nse 'SELECT COUNT(*) FROM travel_companion.users')" -ge 15
@@ -179,6 +179,8 @@ jobs:
           mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password < database/migrations/20261216_recovery_codes_and_trust.sql
           test "$(mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='travel_companion' AND ((table_name='users' AND column_name='recovery_code_hash') OR (table_name='user_profiles' AND column_name='share_phone') OR (table_name='trips' AND column_name='women_only'))")" -eq 3
           test "$(mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='travel_companion' AND table_name='trip_ratings'")" -eq 1
+      - name: Validate latest-records viewer queries
+        run: mysql --protocol=TCP -h 127.0.0.1 -P "$MYSQL_PORT" -uroot -pci_root_password -t < database/queries/02_show_latest_records.sql
       - name: Verify Flask MySQL connectivity with restricted app role
         env:
           DB_HOST: 127.0.0.1
