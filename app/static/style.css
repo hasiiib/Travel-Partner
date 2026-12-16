@@ -760,3 +760,6 @@ a[data-disabled]{opacity:.45;cursor:not-allowed;pointer-events:auto}
 .rate-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
 .rate-row span{flex:1 1 120px}
 .rate-row select{background:#0b1627;color:#f3c97a;border:1px solid #34465e;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+
+.brand{display:inline-flex;align-items:center}
+.brand-logo{width:30px;height:30px;border-radius:8px;flex:none;margin-right:10px}

@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 
 INSERT IGNORE INTO users (user_id,full_name,email,password_hash,account_status) VALUES
 (1,'Amin Rahman','amin01@example.test','seed-not-a-login-hash','active'),
@@ -79,7 +79,7 @@ INSERT IGNORE INTO travel_preferences (preference_id,user_id,travel_style,luggag
 INSERT IGNORE INTO connection_requests (request_id,trip_id,requester_user_id,request_status,message,created_at) VALUES
 (1,1,2,'pending','I am travelling along part of your route.','2026-12-01 10:00:00'),
 (2,2,1,'accepted','Can we coordinate the trip?','2026-12-01 11:00:00'),
-(3,3,4,'declined','Looking for a travel companion.','2026-12-02 09:00:00'),
+(3,3,4,'declined','Looking for a travel partner.','2026-12-02 09:00:00'),
 (4,4,5,'pending','Would like to join your route.','2026-12-02 10:00:00'),
 (5,5,3,'cancelled','Plans changed.','2026-12-02 11:00:00'),
 (6,6,1,'pending','Are you accepting companions?','2026-12-03 08:00:00'),

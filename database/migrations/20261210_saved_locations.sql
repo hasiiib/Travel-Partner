@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 CREATE TABLE IF NOT EXISTS saved_locations (
  saved_location_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  user_id BIGINT UNSIGNED NOT NULL,
@@ -15,4 +15,4 @@ CREATE TABLE IF NOT EXISTS saved_locations (
  INDEX idx_saved_locations_user (user_id,category),
  INDEX idx_saved_locations_location (location_id)
 ) ENGINE=InnoDB;
-GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.saved_locations TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_partner.saved_locations TO 'travel_app_role';

@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 DELIMITER $$
 
 CREATE TRIGGER trg_trips_validate_bi

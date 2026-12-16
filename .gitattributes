@@ -5,3 +5,4 @@
 *.jpeg binary
 *.pdf binary
 *.sql linguist-detectable=true
+*.ps1 text eol=crlf

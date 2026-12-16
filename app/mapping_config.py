@@ -44,7 +44,7 @@ def load_mapping_config() -> dict:
             "LOCAL_ROUTING_BASE_URL", "http://osrm:5000"
         ).rstrip("/"),
         "LOCAL_NOMINATIM_USER_AGENT": os.getenv(
-            "LOCAL_NOMINATIM_USER_AGENT", "TravelCompanion/1.0 (self-hosted offline instance)"
+            "LOCAL_NOMINATIM_USER_AGENT", "TravelPartner/1.0 (self-hosted offline instance)"
         ).strip(),
         "MAP_TILE_URL": os.getenv(
             "MAP_TILE_URL", "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

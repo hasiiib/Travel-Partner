@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 SELECT 'BEFORE: actor/date composite index' AS evidence_stage;
 EXPLAIN FORMAT=JSON
 SELECT log_id, event_type, entity_type, entity_id, created_at

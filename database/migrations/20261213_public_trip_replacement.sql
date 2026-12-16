@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 
 -- Keep the route a passenger used to qualify for the shared trip.
 DELIMITER $$
@@ -58,6 +58,6 @@ CREATE TABLE IF NOT EXISTS user_notifications (
   INDEX idx_user_notifications_inbox (user_id,read_at,created_at)
 ) ENGINE=InnoDB;
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_replacement_offers TO 'travel_app_role';
-GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_notifications TO 'travel_app_role';
-GRANT SELECT, INSERT, UPDATE ON travel_companion.trip_participants TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_partner.trip_replacement_offers TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_partner.user_notifications TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE ON travel_partner.trip_participants TO 'travel_app_role';

@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 
 CREATE OR REPLACE VIEW v_public_active_profiles AS
 SELECT user_id, full_name, account_status, created_at

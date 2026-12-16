@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Travel Companion{% endblock %}</title>
+  <title>{% block title %}Travel Partner{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block head %}{% endblock %}
 </head>
@@ -13,7 +14,7 @@
     <a href="{{ url_for(target) }}"{% if endpoint == target %} aria-current="page"{% endif %}>{{ label }}</a>
   {%- endmacro %}
   <header class="topbar">
-    <a class="brand" href="{{ url_for('home') }}">Travel<span>Companion</span></a>
+    <a class="brand" href="{{ url_for('home') }}"><img class="brand-logo" src="{{ url_for('static', filename='logo.svg') }}" alt="" width="30" height="30">Travel<span>Partner</span></a>
     <nav class="nav-links" aria-label="Main navigation">
       {% if current_user.is_authenticated %}
         {{ nav_link('trips.list_trips', 'Browse') }}

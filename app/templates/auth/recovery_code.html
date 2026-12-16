@@ -1,5 +1,5 @@
 {% extends "auth/base.html" %}
-{% block title %}Save your recovery code · Travel Companion{% endblock %}
+{% block title %}Save your recovery code · Travel Partner{% endblock %}
 {% block content %}
 <dialog class="modal recovery-modal" open data-modal aria-labelledby="recovery-title">
   <h1 id="recovery-title" class="auth-title">{{ heading }}</h1>
@@ -9,8 +9,8 @@
   <div class="card-actions">
     <button type="button" class="secondary-link btn-sm" data-copy="#recovery-code">Copy</button>
     <button type="button" class="secondary-link btn-sm" data-download-text="#recovery-code"
-            data-filename="travel-companion-recovery-code.txt"
-            data-prefix="Travel Companion recovery code for {{ email }}: ">Download .txt</button>
+            data-filename="travel-partner-recovery-code.txt"
+            data-prefix="Travel Partner recovery code for {{ email }}: ">Download .txt</button>
   </div>
   <label class="checkbox-label recovery-ack"><input type="checkbox" data-enables="#recovery-continue"> I have saved my recovery code</label>
   <a class="primary-link" id="recovery-continue" href="{{ next_url }}" aria-disabled="true" data-disabled>{{ next_label }}</a>

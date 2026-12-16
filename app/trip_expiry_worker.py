@@ -11,7 +11,7 @@ def expire_once():
     connection = mysql.connector.connect(
         host=os.getenv("DB_HOST", "db"),
         port=int(os.getenv("DB_PORT", "3306")),
-        database=os.getenv("DB_NAME", "travel_companion"),
+        database=os.getenv("DB_NAME", "travel_partner"),
         user=os.getenv("DB_USER", "travel_app"),
         password=os.getenv("DB_PASSWORD", ""),
         connection_timeout=int(os.getenv("DB_CONNECT_TIMEOUT", "5")),

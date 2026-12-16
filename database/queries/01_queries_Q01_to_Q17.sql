@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 
 -- Demo parameters. Change these values to explore other trips and users.
 SET @search_trip_id = 1;

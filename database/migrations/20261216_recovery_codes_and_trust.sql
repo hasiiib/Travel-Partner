@@ -1,6 +1,6 @@
 -- Account recovery codes, opt-in phone sharing, women-only trips and
 -- co-traveller ratings. Repeatable: every step checks before it changes.
-USE travel_companion;
+USE travel_partner;
 
 DROP PROCEDURE IF EXISTS tc_add_column_if_missing;
 DELIMITER $$
@@ -8,7 +8,7 @@ CREATE PROCEDURE tc_add_column_if_missing(IN p_table VARCHAR(64), IN p_column VA
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM information_schema.columns
-         WHERE table_schema = 'travel_companion' AND table_name = p_table AND column_name = p_column
+         WHERE table_schema = 'travel_partner' AND table_name = p_table AND column_name = p_column
     ) THEN
         SET @ddl := CONCAT('ALTER TABLE ', p_table, ' ADD COLUMN ', p_column, ' ', p_definition);
         PREPARE add_column FROM @ddl;
@@ -43,4 +43,4 @@ CREATE TABLE IF NOT EXISTS trip_ratings (
     CONSTRAINT fk_trip_ratings_rated FOREIGN KEY (rated_user_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-GRANT SELECT, INSERT, UPDATE ON travel_companion.trip_ratings TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE ON travel_partner.trip_ratings TO 'travel_app_role';

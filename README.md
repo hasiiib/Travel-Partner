@@ -1,104 +1,117 @@
-# Travel Companion
+<div align="center">
 
-A Dhaka-focused ride-sharing companion. Travelers share the same starting point; a trip can match another trip when its destination lies along the other traveler's actual road route.
+<img src="app/static/logo.svg" alt="Travel Partner logo" width="88" height="88">
 
-## Run the app
+# Travel Partner
 
-**Ubuntu / Debian — first-time setup:** open a terminal and copy-paste:
+**Find people heading your way in Dhaka, matched by the real road route instead of straight-line distance.**
 
-```bash
-git clone https://github.com/hasiiib/Travel-Partner.git && cd Travel-Partner && bash scripts/quickstart.sh
-```
+[![CI](https://github.com/hasiiib/Travel-Partner/actions/workflows/ci.yml/badge.svg)](https://github.com/hasiiib/Travel-Partner/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3-000000?logo=flask&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-72dfc1)](LICENSE)
 
-The setup script checks for required software, installs missing Docker/Python packages on Ubuntu/Debian, starts the app and database, applies safe migrations, waits for the health check, and opens the app in your browser.
+<img src="docs/screenshots/home.webp" alt="Travel Partner home page" width="860">
 
-**Geoapify API key:** the script checks your local `.env` first. If a key is already saved, it reuses it without prompting. If no key is found, it asks you to enter one (input is hidden). You may leave it blank and configure it later in `.env`. Your key stays on your computer and is never uploaded to GitHub.
+</div>
 
-**Windows / macOS:** install and start Docker Desktop first, then run the same command in Git Bash (Windows) or Terminal (macOS).
+## 🚀 Quick start
 
-## Upgrade an existing installation
+You need **[Git](https://git-scm.com/downloads)** and **[Docker Desktop](https://www.docker.com/products/docker-desktop/)**. On Ubuntu/Debian the script installs Docker for you. Open a terminal and paste the line for your system:
 
-When a newer version is available, run this from your existing project folder:
-
-```bash
-cd ~/Travel-Partner && git switch main && git pull --ff-only origin main && bash scripts/quickstart.sh
-```
-
-This updates your local code to the latest `main` branch, rebuilds/restarts the app, checks the database, applies any new migrations, and opens the updated app in your browser. Your existing local `.env` file (including the Geoapify key), generated secrets, and Docker database volume are preserved.
-
-If Git refuses to switch or pull because you have uncommitted changes, commit or stash those changes first, then rerun the upgrade command. Do not use `docker compose down -v` during an upgrade; that permanently deletes the database volume and its data.
-
-## Stop the app
-
-To stop the app without deleting your data:
+**Linux / macOS**
 
 ```bash
-cd ~/Travel-Partner && docker compose down
+git clone https://github.com/hasiiib/Travel-Partner.git && cd Travel-Partner && ./start.sh
 ```
 
-> Never use `docker compose down -v` unless you intentionally want to permanently delete the database and all its data.
+**Windows** (PowerShell)
 
-## View the database (for demos)
+```powershell
+git clone https://github.com/hasiiib/Travel-Partner.git; cd Travel-Partner; .\start.bat
+```
 
-**In the browser (Adminer):** with the app running, start the viewer and open <http://localhost:8081>:
+The script starts Docker if it is not running, creates a private `.env` with random passwords and builds the app. It then sets up the MySQL database and opens **<http://localhost:5000>** in your browser. The first run takes a few minutes.
+
+> [!TIP]
+> It asks once for a free **[Geoapify API key](https://myprojects.geoapify.com/)**, which place search and road routes need. Press Enter to skip and add `GEOAPIFY_API_KEY=` to `.env` later. The key stays on your computer.
+
+## 🧭 Everyday commands
+
+| What | Linux / macOS | Windows |
+|---|---|---|
+| Start and open the app | `./start.sh` | `.\start.bat` (or double-click it) |
+| Update to the latest version | `git pull && ./start.sh` | `git pull; .\start.bat` |
+| Stop (your data is kept) | `docker compose down` | `docker compose down` |
+| Watch the app logs | `docker compose logs -f web` | `docker compose logs -f web` |
+
+> [!WARNING]
+> `docker compose down -v` permanently deletes the database. Use it only to start completely fresh.
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/trip_detail.webp" alt="Trip detail with route map"><br><sub><b>Trip detail:</b> stops and the road route on the map</sub></td>
+    <td width="50%"><img src="docs/screenshots/matches.webp" alt="Route matches"><br><sub><b>Route matching:</b> trips whose destination lies on your route</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/new_trip.webp" alt="Create a trip"><br><sub><b>Create a trip:</b> search Dhaka places or pick them on the map</sub></td>
+    <td width="50%"><img src="docs/screenshots/home.webp" alt="Landing page"><br><sub><b>Home:</b> one route, different destinations</sub></td>
+  </tr>
+</table>
+
+## ✨ Features
+
+- **Route-aware matching:** a trip matches when your destination lies along another traveller's actual road route.
+- **Shared starting point:** travellers leaving from within 1 km of each other can ride together.
+- **Trips and requests:** seats, fares, join requests with accept or decline, and in-app notices.
+- **Dhaka places:** place search, map pins and private saved places (home, office, university).
+- **Trust and safety:** ratings, blocked users, recovery codes and rate-limited sign-in.
+- **Solid database:** 16 tables in 3NF with triggers, views, roles and indexes, all tested in CI.
+
+## 🗄️ See the database
+
+**In the browser:** start the viewer, then open **<http://localhost:8081>**.
 
 ```bash
 docker compose --profile dbviewer up -d adminer
-grep MYSQL_ROOT_PASSWORD .env      # the password to type in
 ```
 
-Log in with System `MySQL`, Server `db`, Username `root`, the password above, Database `travel_companion`. Click a table, then **Select data**. Click a column such as `created_at` twice to sort newest first. Stop it with `docker compose stop adminer`. It listens on this computer only.
+Log in with System `MySQL`, Server `db`, Username `root` and Database `travel_partner`. The password is the `MYSQL_ROOT_PASSWORD` value in your `.env` file. Click a table, then **Select data**. Click `created_at` twice to see the newest rows first.
 
-**In the terminal:** the newest 10 rows of every main table and the exact row count of each table:
+**In the terminal:** show the newest 10 rows of every main table and the row count of each table:
 
 ```bash
-docker compose exec -T db sh -c 'mysql -t -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/queries/02_show_latest_records.sql
+docker compose exec db sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql -t -uroot travel_partner < /queries/02_show_latest_records.sql'
 ```
 
-## Publish online (Cloudflare Tunnel)
+Both work on Windows, macOS and Linux, and are reachable from this computer only.
 
-The server (a VPS or an always-on Linux PC) needs Docker and a domain added to Cloudflare. No router or firewall port has to be opened.
+## 🛠️ Tech stack
 
-1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → Create a tunnel (Cloudflared). Copy its token.
-2. In the tunnel, add a Public Hostname: your domain (for example `travel.example.com`) → Service `HTTP` → URL `web:5000`.
-3. On the server, after cloning, add to `.env`:
+Python 3.12 · Flask 3 · MySQL 8.4 · Redis · Docker Compose · Leaflet + OpenStreetMap · Geoapify (geocoding and routing)
 
-   ```bash
-   COMPOSE_FILE=compose.yaml:compose.prod.yaml
-   CLOUDFLARE_TUNNEL_TOKEN=<token from step 1>
-   ```
+<details>
+<summary><b>📁 Project layout</b></summary>
 
-4. Run `bash scripts/quickstart.sh`. It creates strong passwords and the secret key, starts the app with gunicorn and the tunnel, and applies migrations.
+| Path | Contents |
+|---|---|
+| `start.sh`, `start.bat` | One-command launchers (they run `scripts/quickstart.sh` / `scripts/quickstart.ps1`) |
+| `app/` | Flask application: routes, templates, static files, logo |
+| `database/init/` | Tables, sample data, triggers, views, roles and indexes, loaded on first start |
+| `database/migrations/` | Safe, repeatable upgrades for existing databases (`apply_all.sh`) |
+| `database/queries/` | Queries Q01 to Q17 and the latest-records viewer |
+| `database/tests/`, `database/performance/` | SQL checks and EXPLAIN evidence used by CI |
+| `tests/` | Python unit and MySQL integration tests |
+| `scripts/` | Setup and optional offline-map helpers |
 
-Check with `docker compose ps` and `docker compose logs -f cloudflared web`. Back up the database regularly, for example `docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' > backups/travel_companion_$(date +%F).sql` (run `mkdir -p backups` once; `backups/` is gitignored).
+</details>
 
-## What it does
+## 📄 License
 
-- Create trips with a shared starting point and different destinations.
-- Match trips using directed road-route geometry, not straight-line distance.
-- Search Dhaka locations, select map pins, and reuse private saved places.
-- Manage profiles, trip requests, seats, blocks and trip history.
+[MIT](LICENSE). Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Geoapify and other providers have their own terms.
 
-## Technology
-
-Python / Flask · MySQL 8.4 · Docker Compose · Leaflet · Geoapify (optional hosted geocoding/routing)
-
-## Project layout
-
-- `app/` Flask application (routes, templates, static files)
-- `database/init/` schema, seed data, triggers, views, roles and indexes (loaded by Docker Compose)
-- `database/migrations/` repeatable upgrades applied by `scripts/quickstart.sh`
-- `database/queries/` queries Q01-Q17 and the latest-records viewer
-- `database/tests/`, `database/performance/` SQL checks and EXPLAIN evidence used by CI
-- `scripts/` setup and offline-mapping helpers
-- `tests/` unit and integration tests
-
-## License
-
-The Travel Companion project code and its accompanying documentation are licensed under the [MIT License](LICENSE). You may use, modify and distribute them subject to the license terms.
-
-This license does not replace or change the terms of third-party software, map data, tiles or services used by the project. In particular, OpenStreetMap data is subject to the Open Database License (ODbL) and requires appropriate attribution; Geoapify and other providers remain subject to their own terms. See the relevant provider and data-source notices before redistributing data or deploying the application.
-
-## Important
-
-This is a local development/academic project, not a public hosted service. The initial service area is Dhaka and uses a versioned geographic boundary envelope; it is not an authoritative DNCC/DSCC boundary. Verify live mapping coverage, current provider quotas and terms before public launch.
+<sub>An academic project, not a public service. The Dhaka service area is an approximate boundary, not an official DNCC/DSCC one.</sub>

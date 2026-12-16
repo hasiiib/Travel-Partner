@@ -4,9 +4,9 @@
 -- hashes are never shown.
 --
 -- Run (from the project folder, while the app is running):
---   docker compose exec -T db sh -c 'mysql -t -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/queries/02_show_latest_records.sql
+--   docker compose exec -T db sh -c 'mysql -t -uroot -p"$MYSQL_ROOT_PASSWORD" travel_partner' < database/queries/02_show_latest_records.sql
 
-USE travel_companion;
+USE travel_partner;
 
 SELECT '1. Newest user accounts' AS section;
 SELECT u.user_id, u.full_name, u.email, u.account_status, u.created_at,

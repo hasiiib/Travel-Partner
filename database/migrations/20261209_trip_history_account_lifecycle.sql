@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 CREATE TABLE IF NOT EXISTS trip_participants (
  trip_id BIGINT UNSIGNED NOT NULL,
  user_id BIGINT UNSIGNED NOT NULL,
@@ -26,5 +26,5 @@ INSERT IGNORE INTO trip_participants (trip_id,user_id,participant_role) SELECT t
 INSERT IGNORE INTO user_trip_history (user_id,trip_id) SELECT owner_user_id,trip_id FROM trips;
 INSERT IGNORE INTO trip_participants (trip_id,user_id,participant_role) SELECT trip_id,requester_user_id,'passenger' FROM connection_requests WHERE request_status='accepted';
 INSERT IGNORE INTO user_trip_history (user_id,trip_id) SELECT requester_user_id,trip_id FROM connection_requests WHERE request_status='accepted';
-GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.trip_participants TO 'travel_app_role';
-GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_trip_history TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_partner.trip_participants TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_partner.user_trip_history TO 'travel_app_role';

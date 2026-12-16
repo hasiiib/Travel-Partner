@@ -27,7 +27,7 @@ Seed account names and emails are fictional; their password_hash values are deli
 
 
 ## Dhaka ride/profile migration
-`migrations/20261208_dhaka_rides_and_profiles.sql` is additive and repeatable. It creates the private `user_profiles` extension table and adds vehicle/fare columns to existing trips. It does not delete or recreate existing data. The Ubuntu/macOS/Linux quickstart applies it automatically after the app/database health check. To apply manually, run it as a MySQL administrator against `travel_companion`. Back up the database first as with any schema change.
+`migrations/20261208_dhaka_rides_and_profiles.sql` is additive and repeatable. It creates the private `user_profiles` extension table and adds vehicle/fare columns to existing trips. It does not delete or recreate existing data. The Ubuntu/macOS/Linux quickstart applies it automatically after the app/database health check. To apply manually, run it as a MySQL administrator against `travel_partner`. Back up the database first as with any schema change.
 
 
 ## Trip listing lifecycle and public replacement migrations

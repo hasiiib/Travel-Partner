@@ -1,9 +1,9 @@
 {
   "private": true,
-  "description": "Pinned browser map dependency for the Travel Companion Docker image",
+  "description": "Pinned browser map dependency for the Travel Partner Docker image",
   "dependencies": {
     "leaflet": "1.9.4"
   },
-  "name": "travel-companion-frontend",
+  "name": "travel-partner-frontend",
   "version": "1.0.0"
 }

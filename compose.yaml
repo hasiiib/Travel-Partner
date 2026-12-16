@@ -21,7 +21,7 @@ services:
       ORIGIN_MATCH_RADIUS_M: ${ORIGIN_MATCH_RADIUS_M:-1000}
       DB_HOST: db
       DB_PORT: 3306
-      DB_NAME: travel_companion
+      DB_NAME: travel_partner
       DB_USER: travel_app
       DB_PASSWORD: ${MYSQL_APP_PASSWORD:-local_app_change_me}
     volumes:
@@ -43,7 +43,7 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 3306
-      DB_NAME: travel_companion
+      DB_NAME: travel_partner
       DB_USER: travel_app
       DB_PASSWORD: ${MYSQL_APP_PASSWORD:-local_app_change_me}
       TRIP_EXPIRY_POLL_SECONDS: ${TRIP_EXPIRY_POLL_SECONDS:-30}
@@ -66,15 +66,17 @@ services:
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_root_change_me}
-      MYSQL_DATABASE: travel_companion
+      MYSQL_DATABASE: travel_partner
       MYSQL_USER: travel_app
       MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:-local_app_change_me}
     # Dhaka has a fixed UTC+06:00 offset (no DST). Matching the app's session
     # time zone keeps seed/migration/admin sessions consistent with stored times.
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci --default-time-zone=+06:00
     volumes:
-      - travel_companion_mysql_data:/var/lib/mysql
+      - travel_partner_mysql_data:/var/lib/mysql
       - ./database/init:/docker-entrypoint-initdb.d:ro
+      - ./database/migrations:/migrations:ro
+      - ./database/queries:/queries:ro
     ports:
       - "127.0.0.1:${MYSQL_PORT_PUBLISHED:-3306}:3306"
     healthcheck:
@@ -100,4 +102,4 @@ services:
         condition: service_healthy
     restart: "no"
 volumes:
-  travel_companion_mysql_data:
+  travel_partner_mysql_data:

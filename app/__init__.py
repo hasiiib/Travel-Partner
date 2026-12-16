@@ -6,7 +6,6 @@ import mysql.connector
 from flask import Flask, jsonify, render_template
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
-from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .auth import auth_bp, load_user
 from .blocks import blocks_bp
@@ -43,7 +42,7 @@ def create_app(test_config=None) -> Flask:
         RATELIMIT_HEADERS_ENABLED=True,
         DB_HOST=os.getenv("DB_HOST", "127.0.0.1"),
         DB_PORT=int(os.getenv("DB_PORT", "3306")),
-        DB_NAME=os.getenv("DB_NAME", "travel_companion"),
+        DB_NAME=os.getenv("DB_NAME", "travel_partner"),
         DB_USER=os.getenv("DB_USER", "travel_app"),
         DB_PASSWORD=os.getenv("DB_PASSWORD", ""),
         DB_CONNECT_TIMEOUT=int(os.getenv("DB_CONNECT_TIMEOUT", "5")),
@@ -52,10 +51,6 @@ def create_app(test_config=None) -> Flask:
     app.config.update(load_mapping_config())
     if test_config:
         app.config.update(test_config)
-
-    if os.getenv("BEHIND_CLOUDFLARE", "0") == "1":
-        # cloudflared terminates HTTPS: trust its X-Forwarded-Proto/Host (one proxy hop).
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     init_db_app(app)
     csrf.init_app(app)
@@ -105,7 +100,7 @@ def create_app(test_config=None) -> Flask:
 
     @app.get("/health")
     def health():
-        return jsonify({"status": "ok", "application": "Travel Companion"})
+        return jsonify({"status": "ok", "application": "Travel Partner"})
 
     @app.get("/health/db")
     def database_health():

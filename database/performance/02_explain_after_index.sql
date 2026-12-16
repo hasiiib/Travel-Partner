@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 ANALYZE TABLE activity_logs;
 SELECT 'AFTER: optimizer-selected plan' AS evidence_stage;
 EXPLAIN FORMAT=JSON

@@ -3,7 +3,7 @@ set -Eeuo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 fail() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
-info() { printf '\n[Travel Companion] %s\n' "$*"; }
+info() { printf '\n[Travel Partner] %s\n' "$*"; }
 
 # Bootstrap missing prerequisites automatically on Ubuntu/Debian.
 missing_packages=()
@@ -32,8 +32,15 @@ command -v python3 >/dev/null 2>&1 || fail "Python 3 installation did not provid
 
 # Start Docker automatically and handle Ubuntu socket permissions.
 DOCKER_USE_SUDO=0
+if ! docker info >/dev/null 2>&1 && [[ "$(uname -s)" == "Darwin" ]]; then
+  info "Starting Docker Desktop..."
+  open -a Docker >/dev/null 2>&1 || true
+  for _ in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 3; done
+fi
 if ! docker info >/dev/null 2>&1; then
-  if [[ "$EUID" -eq 0 ]]; then
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    :
+  elif [[ "$EUID" -eq 0 ]]; then
     if command -v systemctl >/dev/null 2>&1; then systemctl enable --now docker || true; fi
   elif command -v sudo >/dev/null 2>&1; then
     sudo systemctl enable --now docker >/dev/null 2>&1 || sudo service docker start >/dev/null 2>&1 || true
@@ -41,7 +48,7 @@ if ! docker info >/dev/null 2>&1; then
   fi
 fi
 docker_cmd() { if [[ "$DOCKER_USE_SUDO" -eq 1 ]]; then sudo docker "$@"; else docker "$@"; fi; }
-docker_cmd info >/dev/null 2>&1 || fail "Docker daemon is unavailable or permission was denied. Check: sudo systemctl status docker"
+docker_cmd info >/dev/null 2>&1 || fail "Docker is not running. Start Docker Desktop (macOS/Windows) or run: sudo systemctl start docker"
 docker_cmd compose version >/dev/null 2>&1 || fail "Docker Compose v2 is unavailable. Install docker-compose-v2 and rerun."
 
 if ! command -v xdg-open >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then
@@ -60,11 +67,11 @@ if [[ ! -f .env ]]; then cp .env.example .env; FRESH_ENV=1; fi
 ROTATE_PLACEHOLDER_PASSWORDS=0
 COMPOSE_PROJECT="$(docker_cmd compose config 2>/dev/null | sed -n 's/^name: //p' | head -n 1 || true)"
 if [[ "$FRESH_ENV" -eq 1 && -n "$COMPOSE_PROJECT" ]] \
-  && ! docker_cmd volume inspect "${COMPOSE_PROJECT}_travel_companion_mysql_data" >/dev/null 2>&1; then
+  && ! docker_cmd volume inspect "${COMPOSE_PROJECT}_travel_partner_mysql_data" >/dev/null 2>&1; then
   ROTATE_PLACEHOLDER_PASSWORDS=1
 fi
 export ROTATE_PLACEHOLDER_PASSWORDS
-printf 'Travel Companion setup\n'
+printf 'Travel Partner setup\n'
 printf 'Geoapify key stays in your local .env file and is never uploaded to GitHub.\n'
 EXISTING_GEOAPIFY_KEY="$(sed -n 's/^GEOAPIFY_API_KEY=//p' .env | tail -n 1)"
 GEOAPIFY_API_KEY="$EXISTING_GEOAPIFY_KEY"
@@ -172,18 +179,10 @@ then
 fi
 
 info "Applying safe, repeatable database migrations..."
-docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261208_dhaka_rides_and_profiles.sql
-docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261209_trip_history_account_lifecycle.sql
-docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261210_saved_locations.sql
-docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261211_trip_delete_privilege.sql
-docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261212_trip_listing_ttl.sql
-docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261213_public_trip_replacement.sql
-docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261214_atomic_trip_route_replacement.sql
-docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261215_unique_login_phone.sql
-docker_cmd compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' < database/migrations/20261216_recovery_codes_and_trust.sql
+docker_cmd compose exec -T db sh /migrations/apply_all.sh || fail "A database migration failed. Your data is untouched; review the error above."
 
 APP_URL="http://localhost:${APP_PORT}"
-printf '\nTravel Companion is running.\n'
+printf '\nTravel Partner is running.\n'
 printf 'App: %s\nRegister: %s/auth/register\nHealth: %s/health/db\n' "$APP_URL" "$APP_URL" "$APP_URL"
 printf 'Stop later with: docker compose down  (keeps your database data)\n'
 

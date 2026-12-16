@@ -1,6 +1,6 @@
 {% extends "auth/base.html" %}
 {% from "_rating.html" import stars %}
-{% block title %}Trip {{ trip.trip_id }} · Travel Companion{% endblock %}
+{% block title %}Trip {{ trip.trip_id }} · Travel Partner{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
 {% block content %}
 {% set is_owner = current_user.user_id == trip.owner_user_id %}

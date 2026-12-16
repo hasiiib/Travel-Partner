@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 DROP TRIGGER IF EXISTS trg_trips_validate_bu;
 DROP TRIGGER IF EXISTS trg_trip_stops_validate_bu;
 DROP TRIGGER IF EXISTS trg_trip_stops_validate_bd;

@@ -1,5 +1,5 @@
--- Apply once to an existing Travel Companion database.
-USE travel_companion;
+-- Apply once to an existing Travel Partner database.
+USE travel_partner;
 
 CREATE TABLE IF NOT EXISTS trip_route_geometry (
  trip_id BIGINT UNSIGNED NOT NULL,
@@ -17,4 +17,4 @@ CREATE TABLE IF NOT EXISTS trip_route_geometry (
 ) ENGINE=InnoDB;
 
 GRANT SELECT, INSERT, UPDATE, DELETE
-ON travel_companion.trip_route_geometry TO 'travel_app_role';
+ON travel_partner.trip_route_geometry TO 'travel_app_role';

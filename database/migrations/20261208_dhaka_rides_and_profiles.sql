@@ -1,5 +1,5 @@
 -- Safe, additive and repeatable migration. Never drops or recreates existing user data.
-USE travel_companion;
+USE travel_partner;
 CREATE ROLE IF NOT EXISTS 'travel_app_role';
 CREATE TABLE IF NOT EXISTS user_profiles (
  user_id BIGINT UNSIGNED NOT NULL,
@@ -48,5 +48,5 @@ END//
 CALL migrate_dhaka_ride_profile_v1()//
 DROP PROCEDURE migrate_dhaka_ride_profile_v1//
 DELIMITER ;
-GRANT SELECT, INSERT, UPDATE, DELETE ON travel_companion.user_profiles TO 'travel_app_role';
-GRANT SELECT, INSERT, UPDATE ON travel_companion.trips TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE, DELETE ON travel_partner.user_profiles TO 'travel_app_role';
+GRANT SELECT, INSERT, UPDATE ON travel_partner.trips TO 'travel_app_role';

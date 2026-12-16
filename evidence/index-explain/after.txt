@@ -1,5 +1,5 @@
 Table	Op	Msg_type	Msg_text
-travel_companion.activity_logs	analyze	status	OK
+travel_partner.activity_logs	analyze	status	OK
 evidence_stage
 AFTER: optimizer-selected plan
 EXPLAIN

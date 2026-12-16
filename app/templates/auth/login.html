@@ -1,5 +1,5 @@
 {% extends "auth/base.html" %}
-{% block title %}Sign in · Travel Companion{% endblock %}
+{% block title %}Sign in · Travel Partner{% endblock %}
 {% block content %}
 <section class="auth-card narrow-card">
   <h1 class="auth-title">Sign in</h1>
@@ -13,6 +13,6 @@
     <p class="form-hint forgot-link"><a class="text-link" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></p>
     <button class="primary-link auth-submit" type="submit">Sign in</button>
   </form>
-  <p class="auth-switch">New to Travel Companion? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  <p class="auth-switch">New to Travel Partner? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
 </section>
 {% endblock %}

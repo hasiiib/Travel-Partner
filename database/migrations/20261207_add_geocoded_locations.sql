@@ -1,5 +1,5 @@
 -- Apply once to a database created before geocoded location support.
-USE travel_companion;
+USE travel_partner;
 
 ALTER TABLE locations
  ADD COLUMN display_name VARCHAR(255) NULL,
@@ -14,4 +14,4 @@ ALTER TABLE locations
  );
 
 GRANT SELECT, INSERT, UPDATE
-ON travel_companion.locations TO 'travel_app_role';
+ON travel_partner.locations TO 'travel_app_role';

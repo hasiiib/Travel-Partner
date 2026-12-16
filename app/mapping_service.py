@@ -24,7 +24,7 @@ def _request_json(url, params):
     query = urlencode(params)
     request = Request(
         f"{url}?{query}",
-        headers={"Accept": "application/json", "User-Agent": current_app.config.get("LOCAL_NOMINATIM_USER_AGENT", "TravelCompanion/1.0")},
+        headers={"Accept": "application/json", "User-Agent": current_app.config.get("LOCAL_NOMINATIM_USER_AGENT", "TravelPartner/1.0")},
     )
     try:
         timeout = 20 if current_app.config.get("MAP_PROVIDER") == "local" else 8

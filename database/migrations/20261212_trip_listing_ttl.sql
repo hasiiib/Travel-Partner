@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 DELIMITER $$
 DROP PROCEDURE IF EXISTS migrate_trip_listing_ttl$$
 CREATE PROCEDURE migrate_trip_listing_ttl()

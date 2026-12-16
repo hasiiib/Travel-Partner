@@ -1,4 +1,4 @@
-USE travel_companion;
+USE travel_partner;
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS assert_integrity_rejection$$
