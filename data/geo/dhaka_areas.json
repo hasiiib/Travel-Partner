@@ -1,0 +1,1081 @@
+{
+ "version": "dhaka-areas-v1",
+ "source": "OpenStreetMap contributors via Nominatim (ODbL); reviewed 2026-12-16",
+ "note": "Approximate centre points for well-known Dhaka areas, sectors and landmarks, used to rank place search. Entries whose OSM match was ambiguous were left out.",
+ "places": [
+  {
+   "label": "Sector 1, Uttara",
+   "aliases": [
+    "uttara 1",
+    "uttara sec 1",
+    "uttara sector 1",
+    "উত্তরা সেক্টর ১"
+   ],
+   "lat": 23.860845,
+   "lon": 90.398579,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 2, Uttara",
+   "aliases": [
+    "uttara 2",
+    "uttara sec 2",
+    "uttara sector 2",
+    "উত্তরা সেক্টর ২"
+   ],
+   "lat": 23.859681,
+   "lon": 90.403492,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 3, Uttara",
+   "aliases": [
+    "uttara 3",
+    "uttara sec 3",
+    "uttara sector 3",
+    "উত্তরা সেক্টর ৩"
+   ],
+   "lat": 23.86418,
+   "lon": 90.396152,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 4, Uttara",
+   "aliases": [
+    "uttara 4",
+    "uttara sec 4",
+    "uttara sector 4",
+    "উত্তরা সেক্টর ৪"
+   ],
+   "lat": 23.868097,
+   "lon": 90.401606,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 5, Uttara",
+   "aliases": [
+    "uttara 5",
+    "uttara sec 5",
+    "uttara sector 5",
+    "উত্তরা সেক্টর ৫"
+   ],
+   "lat": 23.863496,
+   "lon": 90.390309,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 6, Uttara",
+   "aliases": [
+    "uttara 6",
+    "uttara sec 6",
+    "uttara sector 6",
+    "উত্তরা সেক্টর ৬"
+   ],
+   "lat": 23.873369,
+   "lon": 90.403548,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 7, Uttara",
+   "aliases": [
+    "uttara 7",
+    "uttara sec 7",
+    "uttara sector 7",
+    "উত্তরা সেক্টর ৭"
+   ],
+   "lat": 23.86996,
+   "lon": 90.397338,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 8, Uttara",
+   "aliases": [
+    "uttara 8",
+    "uttara sec 8",
+    "uttara sector 8",
+    "উত্তরা সেক্টর ৮"
+   ],
+   "lat": 23.877729,
+   "lon": 90.403834,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 9, Uttara",
+   "aliases": [
+    "uttara 9",
+    "uttara sec 9",
+    "uttara sector 9",
+    "উত্তরা সেক্টর ৯"
+   ],
+   "lat": 23.877445,
+   "lon": 90.39818,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 10, Uttara",
+   "aliases": [
+    "uttara 10",
+    "uttara sec 10",
+    "uttara sector 10",
+    "উত্তরা সেক্টর ১০"
+   ],
+   "lat": 23.882338,
+   "lon": 90.389375,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 11, Uttara",
+   "aliases": [
+    "uttara 11",
+    "uttara sec 11",
+    "uttara sector 11",
+    "উত্তরা সেক্টর ১১"
+   ],
+   "lat": 23.877386,
+   "lon": 90.390466,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 12, Uttara",
+   "aliases": [
+    "uttara 12",
+    "uttara sec 12",
+    "uttara sector 12",
+    "উত্তরা সেক্টর ১২"
+   ],
+   "lat": 23.871656,
+   "lon": 90.381593,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 13, Uttara",
+   "aliases": [
+    "uttara 13",
+    "uttara sec 13",
+    "uttara sector 13",
+    "উত্তরা সেক্টর ১৩"
+   ],
+   "lat": 23.87134,
+   "lon": 90.387557,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 14, Uttara",
+   "aliases": [
+    "uttara 14",
+    "uttara sec 14",
+    "uttara sector 14",
+    "উত্তরা সেক্টর ১৪"
+   ],
+   "lat": 23.867197,
+   "lon": 90.389468,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 15, Uttara",
+   "aliases": [
+    "uttara 15",
+    "uttara sec 15",
+    "uttara sector 15",
+    "উত্তরা সেক্টর ১৫"
+   ],
+   "lat": 23.869107,
+   "lon": 90.36753,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 16, Uttara",
+   "aliases": [
+    "uttara 16",
+    "uttara sec 16",
+    "uttara sector 16",
+    "উত্তরা সেক্টর ১৬"
+   ],
+   "lat": 23.855952,
+   "lon": 90.3524,
+   "kind": "area"
+  },
+  {
+   "label": "Sector 18, Uttara",
+   "aliases": [
+    "uttara 18",
+    "uttara sec 18",
+    "uttara sector 18",
+    "উত্তরা সেক্টর ১৮"
+   ],
+   "lat": 23.845904,
+   "lon": 90.363153,
+   "kind": "area"
+  },
+  {
+   "label": "Mirpur 1",
+   "aliases": [
+    "mirpur section 1",
+    "মিরপুর ১"
+   ],
+   "lat": 23.801924,
+   "lon": 90.352346,
+   "kind": "area"
+  },
+  {
+   "label": "Mirpur 2",
+   "aliases": [
+    "mirpur section 2",
+    "মিরপুর ২"
+   ],
+   "lat": 23.80634,
+   "lon": 90.357026,
+   "kind": "area"
+  },
+  {
+   "label": "Mirpur 6",
+   "aliases": [
+    "mirpur section 6",
+    "মিরপুর ৬"
+   ],
+   "lat": 23.810508,
+   "lon": 90.363556,
+   "kind": "area"
+  },
+  {
+   "label": "Mirpur 7",
+   "aliases": [
+    "mirpur section 7",
+    "মিরপুর ৭"
+   ],
+   "lat": 23.818344,
+   "lon": 90.363055,
+   "kind": "area"
+  },
+  {
+   "label": "Mirpur 10",
+   "aliases": [
+    "mirpur section 10",
+    "মিরপুর ১০"
+   ],
+   "lat": 23.810407,
+   "lon": 90.371463,
+   "kind": "area"
+  },
+  {
+   "label": "Mirpur 11",
+   "aliases": [
+    "mirpur section 11",
+    "মিরপুর ১১"
+   ],
+   "lat": 23.817385,
+   "lon": 90.374838,
+   "kind": "area"
+  },
+  {
+   "label": "Mirpur 12",
+   "aliases": [
+    "mirpur section 12",
+    "মিরপুর ১২"
+   ],
+   "lat": 23.825104,
+   "lon": 90.370672,
+   "kind": "area"
+  },
+  {
+   "label": "Mirpur 13",
+   "aliases": [
+    "mirpur section 13",
+    "মিরপুর ১৩"
+   ],
+   "lat": 23.8064,
+   "lon": 90.37765,
+   "kind": "area"
+  },
+  {
+   "label": "Mirpur 14",
+   "aliases": [
+    "mirpur section 14",
+    "মিরপুর ১৪"
+   ],
+   "lat": 23.798842,
+   "lon": 90.384712,
+   "kind": "area"
+  },
+  {
+   "label": "Abdullahpur",
+   "aliases": [
+    "আব্দুল্লাহপুর"
+   ],
+   "lat": 23.880684,
+   "lon": 90.401847,
+   "kind": "area"
+  },
+  {
+   "label": "Adabor",
+   "aliases": [
+    "adabar",
+    "আদাবর"
+   ],
+   "lat": 23.773584,
+   "lon": 90.357464,
+   "kind": "area"
+  },
+  {
+   "label": "Aftabnagar",
+   "aliases": [
+    "আফতাবনগর"
+   ],
+   "lat": 23.765752,
+   "lon": 90.445198,
+   "kind": "area"
+  },
+  {
+   "label": "Agargaon",
+   "aliases": [
+    "আগারগাঁও"
+   ],
+   "lat": 23.781597,
+   "lon": 90.376232,
+   "kind": "area"
+  },
+  {
+   "label": "Ahsanullah University of Science and Technology",
+   "aliases": [
+    "aust"
+   ],
+   "lat": 23.763447,
+   "lon": 90.407215,
+   "kind": "landmark"
+  },
+  {
+   "label": "Airport Railway Station",
+   "aliases": [
+    "airport station",
+    "biman bandar railway station"
+   ],
+   "lat": 23.85182,
+   "lon": 90.408232,
+   "kind": "landmark"
+  },
+  {
+   "label": "American International University-Bangladesh",
+   "aliases": [
+    "aiub"
+   ],
+   "lat": 23.822048,
+   "lon": 90.427408,
+   "kind": "landmark"
+  },
+  {
+   "label": "Azampur",
+   "aliases": [
+    "আজমপুর"
+   ],
+   "lat": 23.86655,
+   "lon": 90.41001,
+   "kind": "area"
+  },
+  {
+   "label": "Azimpur",
+   "aliases": [
+    "আজিমপুর"
+   ],
+   "lat": 23.725295,
+   "lon": 90.383464,
+   "kind": "area"
+  },
+  {
+   "label": "BRAC University",
+   "aliases": [
+    "brac",
+    "bracu"
+   ],
+   "lat": 23.773079,
+   "lon": 90.424486,
+   "kind": "landmark"
+  },
+  {
+   "label": "BUET",
+   "aliases": [
+    "bangladesh university of engineering and technology"
+   ],
+   "lat": 23.725303,
+   "lon": 90.391172,
+   "kind": "landmark"
+  },
+  {
+   "label": "Badda",
+   "aliases": [
+    "বাড্ডা"
+   ],
+   "lat": 23.776543,
+   "lon": 90.446301,
+   "kind": "area"
+  },
+  {
+   "label": "Banani",
+   "aliases": [
+    "বনানী"
+   ],
+   "lat": 23.790321,
+   "lon": 90.407696,
+   "kind": "area"
+  },
+  {
+   "label": "Banani DOHS",
+   "aliases": [],
+   "lat": 23.792659,
+   "lon": 90.398385,
+   "kind": "landmark"
+  },
+  {
+   "label": "Banasree",
+   "aliases": [
+    "বনশ্রী"
+   ],
+   "lat": 23.761712,
+   "lon": 90.431277,
+   "kind": "area"
+  },
+  {
+   "label": "BSMMU (PG Hospital), Shahbag",
+   "aliases": [
+    "bsmmu",
+    "pg hospital"
+   ],
+   "lat": 23.73874,
+   "lon": 90.393815,
+   "kind": "landmark"
+  },
+  {
+   "label": "Bangla Motor",
+   "aliases": [
+    "বাংলা মোটর"
+   ],
+   "lat": 23.74584,
+   "lon": 90.394939,
+   "kind": "area"
+  },
+  {
+   "label": "Baridhara",
+   "aliases": [],
+   "lat": 23.803358,
+   "lon": 90.420262,
+   "kind": "area"
+  },
+  {
+   "label": "Baridhara DOHS",
+   "aliases": [
+    "বারিধারা ডিওএইচএস"
+   ],
+   "lat": 23.813116,
+   "lon": 90.413129,
+   "kind": "area"
+  },
+  {
+   "label": "Basabo",
+   "aliases": [
+    "উত্তর বাসাবো"
+   ],
+   "lat": 23.743249,
+   "lon": 90.4295,
+   "kind": "area"
+  },
+  {
+   "label": "Bashundhara Residential Area",
+   "aliases": [
+    "bashundhara",
+    "bashundhara r/a",
+    "bashundhara ra",
+    "বসুন্ধরা আবাসিক এলাকা"
+   ],
+   "lat": 23.818926,
+   "lon": 90.436823,
+   "kind": "area"
+  },
+  {
+   "label": "Beraid",
+   "aliases": [
+    "বেরাইদ"
+   ],
+   "lat": 23.799983,
+   "lon": 90.475727,
+   "kind": "area"
+  },
+  {
+   "label": "Dhaka Cantonment",
+   "aliases": [
+    "ঢাকা সেনানিবাস"
+   ],
+   "lat": 23.804793,
+   "lon": 90.398693,
+   "kind": "area"
+  },
+  {
+   "label": "Dhaka Medical College Hospital",
+   "aliases": [
+    "dhaka medical",
+    "dmc",
+    "dmch"
+   ],
+   "lat": 23.726181,
+   "lon": 90.397645,
+   "kind": "landmark"
+  },
+  {
+   "label": "Dhanmondi",
+   "aliases": [
+    "ধানমন্ডি"
+   ],
+   "lat": 23.747912,
+   "lon": 90.374587,
+   "kind": "area"
+  },
+  {
+   "label": "Diabari",
+   "aliases": [
+    "দিয়াবাড়ি"
+   ],
+   "lat": 23.873849,
+   "lon": 90.36742,
+   "kind": "area"
+  },
+  {
+   "label": "East West University",
+   "aliases": [
+    "ewu"
+   ],
+   "lat": 23.768623,
+   "lon": 90.425607,
+   "kind": "landmark"
+  },
+  {
+   "label": "Farmgate",
+   "aliases": [
+    "ফার্মগেট"
+   ],
+   "lat": 23.758147,
+   "lon": 90.389647,
+   "kind": "area"
+  },
+  {
+   "label": "Gabtoli Bus Terminal",
+   "aliases": [
+    "gabtali",
+    "gabtoli bus terminal"
+   ],
+   "lat": 23.782348,
+   "lon": 90.340021,
+   "kind": "landmark"
+  },
+  {
+   "label": "Gulistan",
+   "aliases": [
+    "gulisthan",
+    "গুলিস্তান"
+   ],
+   "lat": 23.724904,
+   "lon": 90.412079,
+   "kind": "area"
+  },
+  {
+   "label": "Gulshan 1",
+   "aliases": [
+    "gulshan-1"
+   ],
+   "lat": 23.779983,
+   "lon": 90.415356,
+   "kind": "area"
+  },
+  {
+   "label": "Gulshan 2",
+   "aliases": [
+    "gulshan-2",
+    "গুলশান ২"
+   ],
+   "lat": 23.79689,
+   "lon": 90.413703,
+   "kind": "area"
+  },
+  {
+   "label": "Hatirjheel",
+   "aliases": [],
+   "lat": 23.772035,
+   "lon": 90.413936,
+   "kind": "landmark"
+  },
+  {
+   "label": "Hazaribagh",
+   "aliases": [
+    "হাজারীবাগ"
+   ],
+   "lat": 23.731984,
+   "lon": 90.368413,
+   "kind": "area"
+  },
+  {
+   "label": "Hazrat Shahjalal International Airport",
+   "aliases": [
+    "airport",
+    "biman bandar",
+    "dhaka airport",
+    "shahjalal airport"
+   ],
+   "lat": 23.843144,
+   "lon": 90.405303,
+   "kind": "landmark"
+  },
+  {
+   "label": "Ibrahimpur",
+   "aliases": [
+    "ইব্রাহিমপুর"
+   ],
+   "lat": 23.795395,
+   "lon": 90.384333,
+   "kind": "area"
+  },
+  {
+   "label": "Independent University, Bangladesh",
+   "aliases": [
+    "iub"
+   ],
+   "lat": 23.815506,
+   "lon": 90.42769,
+   "kind": "landmark"
+  },
+  {
+   "label": "Jamuna Future Park",
+   "aliases": [
+    "jamuna",
+    "jfp"
+   ],
+   "lat": 23.813498,
+   "lon": 90.424089,
+   "kind": "landmark"
+  },
+  {
+   "label": "Jatrabari",
+   "aliases": [
+    "যাত্রাবাড়ী"
+   ],
+   "lat": 23.709398,
+   "lon": 90.433806,
+   "kind": "area"
+  },
+  {
+   "label": "Jigatola",
+   "aliases": [
+    "জিগাতলা"
+   ],
+   "lat": 23.740319,
+   "lon": 90.372048,
+   "kind": "area"
+  },
+  {
+   "label": "Kafrul",
+   "aliases": [
+    "কাফরুল"
+   ],
+   "lat": 23.789156,
+   "lon": 90.385622,
+   "kind": "area"
+  },
+  {
+   "label": "Kakrail",
+   "aliases": [
+    "কাকরাইল"
+   ],
+   "lat": 23.73854,
+   "lon": 90.407147,
+   "kind": "area"
+  },
+  {
+   "label": "Kalabagan",
+   "aliases": [],
+   "lat": 23.747128,
+   "lon": 90.38322,
+   "kind": "area"
+  },
+  {
+   "label": "Kallyanpur",
+   "aliases": [
+    "kalyanpur",
+    "কল্যাণপুর"
+   ],
+   "lat": 23.780685,
+   "lon": 90.361332,
+   "kind": "area"
+  },
+  {
+   "label": "Kamalapur",
+   "aliases": [
+    "কমলাপুর"
+   ],
+   "lat": 23.730403,
+   "lon": 90.424798,
+   "kind": "area"
+  },
+  {
+   "label": "Kamalapur Railway Station",
+   "aliases": [
+    "kamalapur station"
+   ],
+   "lat": 23.73054,
+   "lon": 90.426858,
+   "kind": "landmark"
+  },
+  {
+   "label": "Kazipara",
+   "aliases": [
+    "কাজীপাড়া"
+   ],
+   "lat": 23.799249,
+   "lon": 90.372604,
+   "kind": "area"
+  },
+  {
+   "label": "Khilgaon",
+   "aliases": [
+    "খিলগাঁও"
+   ],
+   "lat": 23.750655,
+   "lon": 90.423282,
+   "kind": "area"
+  },
+  {
+   "label": "Khilkhet",
+   "aliases": [
+    "খিলক্ষেত"
+   ],
+   "lat": 23.831668,
+   "lon": 90.424832,
+   "kind": "area"
+  },
+  {
+   "label": "Kuril",
+   "aliases": [
+    "কুড়িল"
+   ],
+   "lat": 23.818138,
+   "lon": 90.422129,
+   "kind": "area"
+  },
+  {
+   "label": "Lalbagh Fort",
+   "aliases": [
+    "lalbagh fort"
+   ],
+   "lat": 23.718843,
+   "lon": 90.388153,
+   "kind": "landmark"
+  },
+  {
+   "label": "Lalmatia",
+   "aliases": [],
+   "lat": 23.755818,
+   "lon": 90.368515,
+   "kind": "area"
+  },
+  {
+   "label": "Malibagh",
+   "aliases": [
+    "মালিবাগ"
+   ],
+   "lat": 23.747067,
+   "lon": 90.413772,
+   "kind": "area"
+  },
+  {
+   "label": "Merul Badda",
+   "aliases": [
+    "মেরুল বাড্ডা"
+   ],
+   "lat": 23.772211,
+   "lon": 90.426078,
+   "kind": "area"
+  },
+  {
+   "label": "Mirpur DOHS",
+   "aliases": [
+    "মিরপুর ডিওএইচএস"
+   ],
+   "lat": 23.837188,
+   "lon": 90.368983,
+   "kind": "area"
+  },
+  {
+   "label": "Moghbazar",
+   "aliases": [
+    "mogbazar",
+    "মগবাজার"
+   ],
+   "lat": 23.754587,
+   "lon": 90.409689,
+   "kind": "area"
+  },
+  {
+   "label": "Mohakhali",
+   "aliases": [
+    "মহাখালী"
+   ],
+   "lat": 23.779468,
+   "lon": 90.404631,
+   "kind": "area"
+  },
+  {
+   "label": "Mohakhali Bus Terminal",
+   "aliases": [
+    "mohakhali terminal"
+   ],
+   "lat": 23.77257,
+   "lon": 90.401586,
+   "kind": "landmark"
+  },
+  {
+   "label": "Mohakhali DOHS",
+   "aliases": [],
+   "lat": 23.780905,
+   "lon": 90.395742,
+   "kind": "area"
+  },
+  {
+   "label": "Mohammadpur",
+   "aliases": [],
+   "lat": 23.759389,
+   "lon": 90.366325,
+   "kind": "landmark"
+  },
+  {
+   "label": "Motijheel",
+   "aliases": [
+    "মতিঝিল"
+   ],
+   "lat": 23.72726,
+   "lon": 90.421196,
+   "kind": "area"
+  },
+  {
+   "label": "Mugda",
+   "aliases": [
+    "মুগদা"
+   ],
+   "lat": 23.729122,
+   "lon": 90.433565,
+   "kind": "area"
+  },
+  {
+   "label": "New Market",
+   "aliases": [],
+   "lat": 23.733242,
+   "lon": 90.384369,
+   "kind": "landmark"
+  },
+  {
+   "label": "Nikunja 1",
+   "aliases": [
+    "nikunja-1",
+    "নিকুঞ্জ ১"
+   ],
+   "lat": 23.824279,
+   "lon": 90.419181,
+   "kind": "area"
+  },
+  {
+   "label": "Nikunja 2",
+   "aliases": [
+    "nikunja-2",
+    "নিকুঞ্জ ২"
+   ],
+   "lat": 23.832298,
+   "lon": 90.417167,
+   "kind": "area"
+  },
+  {
+   "label": "Nilkhet",
+   "aliases": [
+    "নীলক্ষেত"
+   ],
+   "lat": 23.732936,
+   "lon": 90.386085,
+   "kind": "area"
+  },
+  {
+   "label": "North South University",
+   "aliases": [
+    "nsu"
+   ],
+   "lat": 23.815387,
+   "lon": 90.426106,
+   "kind": "landmark"
+  },
+  {
+   "label": "Notun Bazar",
+   "aliases": [
+    "natun bazar",
+    "নতুন বাজার"
+   ],
+   "lat": 23.798294,
+   "lon": 90.423971,
+   "kind": "area"
+  },
+  {
+   "label": "Pallabi",
+   "aliases": [
+    "পল্লবী"
+   ],
+   "lat": 23.824994,
+   "lon": 90.357978,
+   "kind": "area"
+  },
+  {
+   "label": "Paltan",
+   "aliases": [
+    "পল্টন"
+   ],
+   "lat": 23.731756,
+   "lon": 90.411419,
+   "kind": "area"
+  },
+  {
+   "label": "Panthapath",
+   "aliases": [],
+   "lat": 23.752754,
+   "lon": 90.382766,
+   "kind": "landmark"
+  },
+  {
+   "label": "Rampura",
+   "aliases": [
+    "রামপুরা"
+   ],
+   "lat": 23.762613,
+   "lon": 90.420568,
+   "kind": "area"
+  },
+  {
+   "label": "Rayer Bazar",
+   "aliases": [
+    "রায়ের বাজার"
+   ],
+   "lat": 23.744842,
+   "lon": 90.362734,
+   "kind": "area"
+  },
+  {
+   "label": "Sadarghat Launch Terminal",
+   "aliases": [],
+   "lat": 23.705877,
+   "lon": 90.409257,
+   "kind": "landmark"
+  },
+  {
+   "label": "Sayedabad Bus Terminal",
+   "aliases": [
+    "saidabad",
+    "sayedabad bus terminal"
+   ],
+   "lat": 23.71535,
+   "lon": 90.427544,
+   "kind": "landmark"
+  },
+  {
+   "label": "Shahbag",
+   "aliases": [
+    "শাহবাগ"
+   ],
+   "lat": 23.737336,
+   "lon": 90.396172,
+   "kind": "area"
+  },
+  {
+   "label": "Shahjahanpur",
+   "aliases": [
+    "শাহজাহানপুর"
+   ],
+   "lat": 23.740741,
+   "lon": 90.424013,
+   "kind": "area"
+  },
+  {
+   "label": "Shantinagar",
+   "aliases": [
+    "শান্তিনগর"
+   ],
+   "lat": 23.738536,
+   "lon": 90.413916,
+   "kind": "area"
+  },
+  {
+   "label": "Shewrapara",
+   "aliases": [
+    "sheorapara",
+    "শেওড়াপাড়া"
+   ],
+   "lat": 23.792434,
+   "lon": 90.375165,
+   "kind": "area"
+  },
+  {
+   "label": "Shyamoli",
+   "aliases": [
+    "শ্যামলী"
+   ],
+   "lat": 23.774395,
+   "lon": 90.365428,
+   "kind": "area"
+  },
+  {
+   "label": "Tejgaon",
+   "aliases": [
+    "তেজগাঁও"
+   ],
+   "lat": 23.76282,
+   "lon": 90.391299,
+   "kind": "area"
+  },
+  {
+   "label": "United International University",
+   "aliases": [
+    "uiu"
+   ],
+   "lat": 23.798902,
+   "lon": 90.4496,
+   "kind": "landmark"
+  },
+  {
+   "label": "University of Dhaka",
+   "aliases": [
+    "dhaka university",
+    "dhaka versity",
+    "du"
+   ],
+   "lat": 23.731244,
+   "lon": 90.391528,
+   "kind": "landmark"
+  },
+  {
+   "label": "Uttara",
+   "aliases": [
+    "উত্তরা"
+   ],
+   "lat": 23.869328,
+   "lon": 90.392689,
+   "kind": "area"
+  },
+  {
+   "label": "Vatara",
+   "aliases": [
+    "bhatara",
+    "ভাটারা"
+   ],
+   "lat": 23.799724,
+   "lon": 90.431281,
+   "kind": "area"
+  },
+  {
+   "label": "Wari",
+   "aliases": [
+    "ওয়ারী"
+   ],
+   "lat": 23.718657,
+   "lon": 90.415399,
+   "kind": "area"
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{% extends "auth/base.html" %}
+{% from "_rating.html" import stars %}
+{% block title %}Requests · Travel Companion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1 class="page-title">Requests</h1>
+    <p class="auth-intro">Join requests you've sent and received, plus trip updates.</p>
+  </div>
+</section>
+
+{% if notifications %}
+  <section class="notice-list" aria-label="Notifications">
+    {% for notification in notifications %}
+      <article class="notice{% if not notification.read_at %} notice-new{% endif %}">
+        <div>
+          <strong>{{ notification.title }}</strong>
+          <p>{{ notification.message }}</p>
+        </div>
+        {% if notification.trip_id %}<a class="text-link" href="{{ url_for('trips.trip_detail', trip_id=notification.trip_id) }}">View trip</a>{% endif %}
+      </article>
+    {% endfor %}
+  </section>
+{% endif %}
+
+{% if replacement_offers %}
+  <section class="section-block">
+    <h2 class="section-title">Replacement-owner requests</h2>
+    <p class="form-hint">A public-vehicle trip you joined was cancelled. Opt in to let a passenger whose route fits everyone take over.</p>
+    <div class="trip-grid">
+      {% for offer in replacement_offers %}
+        <article class="trip-card">
+          <h3>{{ offer.origin_city }} → {{ offer.destination_city }}</h3>
+          <div class="trip-meta"><span class="status-pill status-{{ offer.response_status }}">{{ offer.response_status|replace('_',' ') }}</span><span>{{ offer.trip_status|title }} trip</span></div>
+          {% if offer.response_status == 'pending' and offer.trip_status == 'cancelled' %}
+            <div class="card-actions">
+              <form method="post" action="{{ url_for('connection_requests.respond_to_replacement_offer', offer_id=offer.offer_id, decision='opt_in') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="primary-link btn-sm" type="submit">Yes, help find a new owner</button>
+              </form>
+              <form method="post" action="{{ url_for('connection_requests.respond_to_replacement_offer', offer_id=offer.offer_id, decision='opt_out') }}" data-confirm="Opt out? You will leave this trip.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="danger-button btn-sm" type="submit">No, opt out</button>
+              </form>
+            </div>
+          {% elif offer.response_status == 'selected' %}
+            <p class="confirm-state">You are the new trip owner.</p>
+          {% elif offer.response_status == 'not_selected' %}
+            <p class="confirm-state">Your seat stays booked with the new owner.</p>
+          {% elif offer.response_status == 'incompatible' %}
+            <p class="form-hint">No volunteer route fit every passenger, so the trip stays cancelled.</p>
+          {% elif offer.response_status == 'opt_out' %}
+            <p class="form-hint">You opted out.</p>
+          {% endif %}
+          <div class="card-actions"><a class="text-link" href="{{ url_for('trips.trip_detail', trip_id=offer.trip_id) }}">View trip</a></div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{% if requests %}
+  <div class="trip-grid">
+    {% for item in requests %}
+      {% set incoming = item.direction == 'incoming' %}
+      <article class="trip-card">
+        <p class="eyebrow">{{ 'Received' if incoming else 'Sent' }}</p>
+        <h2>{{ item.origin_city }} → {{ item.destination_city }}</h2>
+        <p class="trip-owner">{% if incoming %}From {{ item.requester_name }} {{ stars(item.requester_rating) }}{% else %}To {{ item.owner_name }}{% endif %} · {{ item.departure_at.strftime('%d %b · %H:%M') }}</p>
+        <div class="trip-meta">
+          <span class="status-pill status-{{ item.request_status }}">{{ item.request_status }}</span>
+          {% if item.trip_status != 'open' %}<span>Trip {{ item.trip_status }}</span>{% endif %}
+        </div>
+        {% if item.message %}<p class="match-note">“{{ item.message }}”</p>{% endif %}
+        <div class="card-actions">
+          {% if item.request_status == 'pending' and incoming %}
+            {% if not item.participants_blocked %}
+              <form method="post" action="{{ url_for('connection_requests.accept_request', request_id=item.request_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="primary-link btn-sm" type="submit">Accept</button>
+              </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('connection_requests.decline_request', request_id=item.request_id) }}" data-confirm="Decline {{ item.requester_name }}'s request?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="danger-button btn-sm" type="submit">Decline</button>
+            </form>
+          {% elif item.request_status == 'pending' %}
+            <form method="post" action="{{ url_for('connection_requests.cancel_request', request_id=item.request_id) }}" data-confirm="Cancel your request?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="danger-button btn-sm" type="submit">Cancel request</button>
+            </form>
+          {% endif %}
+          <a class="text-link" href="{{ url_for('trips.trip_detail', trip_id=item.trip_id) }}">View trip</a>
+          {% if item.request_status == 'pending' and incoming and item.participants_blocked %}<p class="form-hint">Accepting is unavailable because one of you has blocked the other.</p>{% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% elif not notifications and not replacement_offers %}
+  <section class="auth-card empty-state">
+    <h2>No requests yet</h2>
+    <p class="auth-intro">Requests you send or receive will show up here.</p>
+    <a class="primary-link" href="{{ url_for('trips.list_trips') }}">Browse trips</a>
+  </section>
+{% endif %}
+{% endblock %}

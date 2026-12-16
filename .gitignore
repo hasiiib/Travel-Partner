@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+
+# Flask / local config
+instance/
+.env
+.env.*
+!.env.example
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local database exports / temporary files
+*.dump
+*.bak
+*.tmp
+
+# Local/offline OSM extracts and generated routing/tile artifacts
+data/osm/*
+!data/osm/.gitkeep
+data/tiles/*
+!data/tiles/.gitkeep
+
+# Frontend build dependencies
+frontend/node_modules/
+
+# Leaflet distribution files are generated from the pinned frontend package
+app/static/vendor/leaflet/*
+!app/static/vendor/leaflet/LICENSE
+
+# Local database backups (contain password hashes)
+backups/
+
+# DBMS course submission (report, consolidated SQL) and local extras: never pushed
+DBMS_Submission/
+_extra_files_not_needed/

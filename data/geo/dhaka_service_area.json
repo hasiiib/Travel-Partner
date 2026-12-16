@@ -1,0 +1,13 @@
+{
+  "version": "dhaka-city-corporation-envelope-v1",
+  "source": "ArcGIS Bangladesh CRIIPS Dhaka City Corporation (Landuse) layer extent",
+  "source_url": "https://www.arcgisbd.com/server/rest/services/ADB005/CRIIPS/MapServer/layers",
+  "crs": "EPSG:4326",
+  "bounds": {
+    "south": 23.669186936,
+    "west": 90.328907834,
+    "north": 23.900693388,
+    "east": 90.511980992
+  },
+  "note": "Operational bounding envelope, not a legal administrative polygon. Replace with authoritative DNCC+DSCC polygons before public launch."
+}

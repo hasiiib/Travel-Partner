@@ -1,0 +1,18 @@
+{% extends "auth/base.html" %}
+{% block title %}Save your recovery code · Travel Companion{% endblock %}
+{% block content %}
+<dialog class="modal recovery-modal" open data-modal aria-labelledby="recovery-title">
+  <h1 id="recovery-title" class="auth-title">{{ heading }}</h1>
+  <p class="auth-intro">{{ intro or "Save this recovery code somewhere safe. If you forget your password, it is the only way to reset it." }}</p>
+  <p class="recovery-code" id="recovery-code">{{ code }}</p>
+  <p class="form-hint">Shown only once. Each code works one time; after a reset you get a new one.</p>
+  <div class="card-actions">
+    <button type="button" class="secondary-link btn-sm" data-copy="#recovery-code">Copy</button>
+    <button type="button" class="secondary-link btn-sm" data-download-text="#recovery-code"
+            data-filename="travel-companion-recovery-code.txt"
+            data-prefix="Travel Companion recovery code for {{ email }}: ">Download .txt</button>
+  </div>
+  <label class="checkbox-label recovery-ack"><input type="checkbox" data-enables="#recovery-continue"> I have saved my recovery code</label>
+  <a class="primary-link" id="recovery-continue" href="{{ next_url }}" aria-disabled="true" data-disabled>{{ next_label }}</a>
+</dialog>
+{% endblock %}

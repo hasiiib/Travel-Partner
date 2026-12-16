@@ -1,0 +1,36 @@
+{% extends "auth/base.html" %}
+{% from "_rating.html" import stars %}
+{% block title %}Browse trips · Travel Companion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1 class="page-title">Browse trips</h1>
+    <p class="auth-intro">Trips starting within {{ pickup_radius_label }} of you whose route fits yours.</p>
+  </div>
+</section>
+{% if trips %}
+  <div class="trip-grid">
+    {% for trip in trips %}
+      <article class="trip-card">
+        <p class="trip-date">{{ trip.departure_at.strftime('%d %b · %H:%M') }}</p>
+        <h2>{{ trip.origin_city }} <span>→</span> {{ trip.destination_city }}</h2>
+        <p class="trip-owner">Hosted by {{ trip.owner_name }} {{ stars(trip.owner_rating) }}</p>
+        <div class="trip-meta">
+          <span>{{ trip.seats_available }} seat{{ 's' if trip.seats_available != 1 }}</span>
+          <span>{{ trip.vehicle_mode|replace('_',' ')|title }}</span>
+          <span>{% if trip.fare_type == 'free' %}Free{% else %}৳{{ '%.0f'|format(trip.fare_total_paisa / 100) }}{% endif %}</span>
+          {% if trip.women_only %}<span class="women-only-pill">Women only</span>{% endif %}
+        </div>
+        <p class="form-hint">{{ trip.match_direction }} · about {{ trip.route_offset_m }} m off route</p>
+        <div class="card-actions"><a class="primary-link btn-sm" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">View &amp; request</a></div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="auth-card empty-state">
+    <h2>No matching trips yet</h2>
+    <p class="auth-intro">Matches appear once you have an active trip and someone nearby is heading your way.</p>
+    <a class="primary-link" href="{{ url_for('trips.my_trips') }}">Go to my trips</a>
+  </section>
+{% endif %}
+{% endblock %}

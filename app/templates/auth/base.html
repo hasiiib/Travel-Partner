@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Travel Companion{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% set endpoint = request.endpoint or '' %}
+  {% macro nav_link(target, label) -%}
+    <a href="{{ url_for(target) }}"{% if endpoint == target %} aria-current="page"{% endif %}>{{ label }}</a>
+  {%- endmacro %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">Travel<span>Companion</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      {% if current_user.is_authenticated %}
+        {{ nav_link('trips.list_trips', 'Browse') }}
+        {{ nav_link('trips.my_trips', 'My trips') }}
+        {{ nav_link('connection_requests.list_requests', 'Requests') }}
+        {{ nav_link('history.trip_history', 'History') }}
+        <a class="nav-cta" href="{{ url_for('trips.create_trip') }}">＋ New trip</a>
+        <details class="nav-menu">
+          <summary aria-label="Account menu">{% if current_user.has_photo %}<img class="nav-avatar nav-avatar-photo" src="{{ url_for('profile.profile_photo', v=current_user.photo_version) }}" alt="" width="30" height="30">{% else %}<span class="nav-avatar" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</span>{% endif %}<span class="nav-menu-name">{{ current_user.full_name.split(' ')[0] }}</span></summary>
+          <div class="nav-menu-panel">
+            {{ nav_link('profile.profile', 'Profile') }}
+            {{ nav_link('preferences.edit_preferences', 'Preferences') }}
+            {{ nav_link('blocks.list_blocks', 'Blocked users') }}
+            <form action="{{ url_for('auth.logout') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="nav-button" type="submit">Sign out</button>
+            </form>
+          </div>
+        </details>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}"{% if endpoint == 'auth.login' %} aria-current="page"{% endif %}>Sign in</a>
+        <a class="nav-cta" href="{{ url_for('auth.register') }}">Create account</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="shell {% block main_class %}auth-shell{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" role="status">
+          {% for category, message in messages %}
+            <p class="flash flash-{{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

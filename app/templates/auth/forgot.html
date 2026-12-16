@@ -1,0 +1,21 @@
+{% extends "auth/base.html" %}
+{% block title %}Reset password · Travel Companion{% endblock %}
+{% block content %}
+<section class="auth-card narrow-card">
+  <h1 class="auth-title">Reset password</h1>
+  <p class="auth-intro">Use the recovery code you saved when you created your account.</p>
+  <form method="post" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="login">Email or phone number</label>
+    <input id="login" name="login" type="text" maxlength="190" autocomplete="username" autocapitalize="none" spellcheck="false" required value="{{ request.form.get('login', '') }}">
+    <label for="recovery_code">Recovery code</label>
+    <input id="recovery_code" name="recovery_code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required>
+    <label for="password">New password</label>
+    <input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+    <label for="confirm_password">Confirm new password</label>
+    <input id="confirm_password" name="confirm_password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+    <button class="primary-link auth-submit" type="submit">Reset password</button>
+  </form>
+  <p class="auth-switch">Lost your recovery code too? It cannot be recovered; create a new account. <a href="{{ url_for('auth.login') }}">Back to sign in</a></p>
+</section>
+{% endblock %}

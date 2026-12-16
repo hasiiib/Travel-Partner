@@ -1,0 +1,26 @@
+{% extends "auth/base.html" %}
+{% block title %}Travel preferences · Travel Companion{% endblock %}
+{% block content %}
+<section class="auth-card narrow-card">
+  <h1 class="auth-title">Travel preferences</h1>
+  <p class="auth-intro">Saved privately to your account.</p>
+  <form method="post" class="auth-form preferences-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid form-grid-3">
+      <div class="field"><label for="travel-style">Travel style</label>
+        <select id="travel-style" name="travel_style" required>
+          {% for value,label in [('quiet','Quiet'),('social','Social'),('flexible','Flexible')] %}<option value="{{ value }}" {% if preferences.travel_style == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="luggage-size">Luggage</label>
+        <select id="luggage-size" name="luggage_size" required>
+          {% for value,label in [('small','Small'),('medium','Medium'),('large','Large')] %}<option value="{{ value }}" {% if preferences.luggage_size == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="preferred-contact">Contact via</label>
+        <select id="preferred-contact" name="preferred_contact" required>
+          {% for value,label in [('in_app','In app'),('email','Email')] %}<option value="{{ value }}" {% if preferences.preferred_contact == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+    </div>
+    <div class="card-actions"><button class="primary-link" type="submit">Save preferences</button><a class="text-link" href="{{ url_for('profile.profile') }}">Back to profile</a></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+# Local development override: live code reload without rebuilding the image.
+#
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d
+#
+# Python changes restart the server automatically; template, CSS and JS changes
+# appear on a browser refresh. Never use this file for a shared or public
+# deployment: debug mode enables the interactive Werkzeug debugger. The port is
+# still bound to 127.0.0.1 only (see compose.yaml).
+services:
+  web:
+    environment:
+      FLASK_DEBUG: "1"
+    volumes:
+      - ./app:/workspace/app
+      - ./data:/workspace/data:ro
+      - ./run.py:/workspace/run.py:ro
+      # Leaflet is installed into the image at build time and is not in Git.
+      # This anonymous volume keeps the image's copy visible under the ./app mount.
+      - /workspace/app/static/vendor

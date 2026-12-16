@@ -1,0 +1,22 @@
+{% extends "auth/base.html" %}
+{% block title %}Travel Companion{% endblock %}
+{% block main_class %}dashboard-shell{% endblock %}
+{% block content %}
+{% if current_user.is_authenticated %}
+<section class="dashboard-welcome">
+  <p class="eyebrow">YOUR TRAVEL SPACE</p>
+  <h1 class="dashboard-title">Hi, {{ current_user.full_name.split(' ')[0] }}.</h1>
+  <p class="intro">Plan a ride and find travelers heading the same way.</p>
+</section>
+<section class="dashboard-grid" aria-label="Travel actions">
+  <a class="dashboard-action action-primary" href="{{ url_for('trips.create_trip') }}"><span class="action-icon">＋</span><strong>Create a trip</strong><small>Share your route and seats</small></a>
+  <a class="dashboard-action" href="{{ url_for('trips.list_trips') }}"><span class="action-icon">⌕</span><strong>Browse trips</strong><small>Travelers along your route</small></a>
+  <a class="dashboard-action" href="{{ url_for('trips.my_trips') }}"><span class="action-icon">◷</span><strong>My trips</strong><small>Manage your active trip</small></a>
+  <a class="dashboard-action" href="{{ url_for('connection_requests.list_requests') }}"><span class="action-icon">↔</span><strong>Requests</strong><small>Join requests and updates</small></a>
+</section>
+{% else %}
+<section class="hero"><p class="eyebrow">ROUTE-AWARE TRAVEL MATCHING</p><h1>Find a companion<br><span>along your journey.</span></h1><p class="intro">Share a starting point, follow a road route, and discover travelers whose destination is along the way.</p><div class="hero-actions"><a class="primary-link" href="{{ url_for('auth.register') }}">Get started</a><a class="secondary-link" href="{{ url_for('auth.login') }}">I already have an account</a></div></section>
+<section class="route-panel"><p class="eyebrow">HOW MATCHING WORKS</p><h2>One route. Different destinations.</h2><div class="route-line"><div class="stop"><span class="dot origin"></span><strong>Natun Bazar</strong><small>Shared starting point</small></div><div class="track"><span></span></div><div class="stop matched"><span class="dot"></span><strong>Badda</strong><small>Along the road route</small></div><div class="track"><span></span></div><div class="stop"><span class="dot end"></span><strong>Rampura</strong><small>Another destination</small></div></div><p class="match-note">A match is possible only when the selected road route actually passes near the other traveler's destination.</p></section>
+<footer class="footer"><span>Travel Companion</span><span>Dhaka-focused · Route-aware</span></footer>
+{% endif %}
+{% endblock %}

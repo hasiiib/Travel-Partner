@@ -1,0 +1,63 @@
+{% extends "auth/base.html" %}
+{% from "_rating.html" import stars %}
+{% block title %}Route matches · Travel Companion{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1 class="page-title">Trips along your route</h1>
+    <p class="auth-intro">{{ trip.origin_city }} → {{ trip.destination_city }} · pickups within {{ pickup_radius_label }}, departing within 3 hours.</p>
+  </div>
+  <a class="text-link" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">← Your trip</a>
+</section>
+{% if not route_ready %}
+  <section class="auth-card empty-state">
+    <h2>No road route saved</h2>
+    <p class="auth-intro">This trip was created without a road route, so it can't be matched. Add a Geoapify key and create the trip again.</p>
+  </section>
+{% elif matches %}
+  <div class="trip-grid">
+    {% for match in matches %}
+      <article class="trip-card">
+        <p class="eyebrow">{{ match.match_direction }}</p>
+        <h2>{{ match.matched_destination }}</h2>
+        <p class="trip-owner">Hosted by {{ match.candidate_name }} {{ stars(match.owner_rating) }}</p>
+        <div class="trip-meta">
+          {% if match.women_only %}<span class="women-only-pill">Women only</span>{% endif %}
+          <span>{{ match.departure_at.strftime('%d %b · %H:%M') }}</span>
+          <span>{{ match.seats_available }} seat{{ 's' if match.seats_available != 1 }}</span>
+          <span>{{ match.route_offset_m }} m off route</span>
+        </div>
+        <div class="route-map match-route-map"
+             data-own-route="{{ own_route_geometry | tojson | forceescape }}"
+             data-candidate-route="{{ match.route_geometry_data | tojson | forceescape }}"
+             data-match-point="{{ match.match_point | tojson | forceescape }}"
+             data-own-start-label="{{ trip.origin_city }}"
+             data-own-end-label="{{ trip.destination_city }}"
+             data-candidate-end-label="{{ match.destination_city }}"
+             data-match-label="{{ match.matched_destination }}"></div>
+        <div class="map-legend" aria-label="Route map legend">
+          <span><i></i>Your trip</span>
+          <span><i class="candidate-line"></i>Their trip</span>
+          <span><i class="match-point"></i>Drop-off near route</span>
+        </div>
+        <form method="post" action="{{ url_for('connection_requests.create_request', trip_id=match.trip_id) }}" class="card-actions inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input name="message" maxlength="500" placeholder="Message (optional)" aria-label="Message to {{ match.candidate_name }}">
+          <button class="primary-link btn-sm" type="submit">Request to join</button>
+          <a class="text-link" href="{{ url_for('trips.trip_detail', trip_id=match.trip_id) }}">Details</a>
+        </form>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="auth-card empty-state">
+    <h2>No matches right now</h2>
+    <p class="auth-intro">No open trip nearby currently fits your route and departure time. Check back closer to departure.</p>
+  </section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='route-viewer.js') }}" defer></script>
+{% endblock %}

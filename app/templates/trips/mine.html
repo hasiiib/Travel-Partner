@@ -1,0 +1,56 @@
+{% extends "auth/base.html" %}
+{% block title %}My trips · Travel Companion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1 class="page-title">My trips</h1>
+    <p class="auth-intro">You can have one active trip at a time. Listings stay active for one hour.</p>
+  </div>
+  {% if trips and not active_trip %}<a class="primary-link" href="{{ url_for('trips.create_trip') }}">＋ New trip</a>{% endif %}
+</section>
+{% if trips %}
+  <div class="trip-grid">
+    {% for trip in trips %}
+      {% set live = trip.trip_status in ('open', 'full') %}
+      {% set expired = live and not trip.listing_active %}
+      <article class="trip-card">
+        <p class="trip-date">{{ trip.departure_at.strftime('%d %b %Y · %H:%M') }}</p>
+        <h2>{{ trip.origin_city }} <span>→</span> {{ trip.destination_city }}</h2>
+        <div class="trip-meta">
+          {% set status = 'expired' if expired else trip.trip_status %}
+          <span class="status-pill status-{{ status }}">{{ 'Expired' if expired else trip.trip_status }}</span>
+          <span>{{ trip.booked_seats }} booked</span>
+          {% if live and trip.listing_active %}<span>{{ trip.seats_available }} free</span>{% endif %}
+          {% if trip.pending_requests %}<span class="status-pending">{{ trip.pending_requests }} pending</span>{% endif %}
+        </div>
+        <div class="card-actions">
+          <a class="secondary-link btn-sm" href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}">View</a>
+          {% if expired and trip.trip_status == 'open' and trip.seats_available > 0 %}
+            <form method="post" action="{{ url_for('trips.reactivate_trip', trip_id=trip.trip_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary-link btn-sm" type="submit">Reactivate</button></form>
+          {% endif %}
+          {% if live and trip.listing_active and trip.booked_seats == 0 %}
+            <a class="secondary-link btn-sm" href="{{ url_for('trips.edit_trip', trip_id=trip.trip_id) }}">Edit</a>
+          {% endif %}
+          {% if live and trip.booked_seats == 0 %}
+            <form method="post" action="{{ url_for('trips.delete_trip', trip_id=trip.trip_id) }}" data-confirm="Delete this trip permanently?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="danger-button btn-sm" type="submit">Delete</button>
+            </form>
+          {% elif live %}
+            <form method="post" action="{{ url_for('trips.cancel_trip', trip_id=trip.trip_id) }}" data-confirm="Cancel this trip? Confirmed passengers will be notified.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="danger-button btn-sm" type="submit">Cancel trip</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="auth-card empty-state">
+    <h2>No trips yet</h2>
+    <p class="auth-intro">Create a trip to start finding travelers on your route.</p>
+    <a class="primary-link" href="{{ url_for('trips.create_trip') }}">＋ Create a trip</a>
+  </section>
+{% endif %}
+{% endblock %}

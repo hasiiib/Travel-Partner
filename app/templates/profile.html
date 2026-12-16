@@ -1,0 +1,101 @@
+{% extends "auth/base.html" %}
+{% block title %}My profile · Travel Companion{% endblock %}
+{% block content %}
+<section class="auth-card profile-card">
+  <form method="post" enctype="multipart/form-data" class="profile-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="profile-head">
+      {% if profile.profile_photo_path %}<img class="profile-avatar" src="{{ url_for('profile.profile_photo', v=current_user.photo_version) }}" alt="Your profile photo" width="72" height="72">
+      {% else %}<span class="profile-avatar profile-avatar-initial" aria-hidden="true">{{ (current_user.full_name or '?')[:1]|upper }}</span>{% endif %}
+      <div class="profile-head-main">
+        <h1 class="auth-title">Your profile</h1>
+        <p class="auth-intro">Only you can see these details.</p>
+        <label class="file-button" for="profile_photo">Change photo<input id="profile_photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <span class="form-hint">JPG, PNG or WEBP · max 2 MB</span>
+      </div>
+      <p class="user-id-badge" title="Your unique account ID">User ID <strong>{{ current_user.display_id }}</strong></p>
+    </div>
+
+    <fieldset class="profile-section">
+      <legend>Basic info</legend>
+      <div class="form-grid">
+        <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" maxlength="100" required value="{{ current_user.full_name }}"></div>
+        <div class="field"><label for="gender">Gender</label><select id="gender" name="gender"><option value="">Not specified</option>{% for value,label in [('woman','Woman'),('man','Man'),('non_binary','Non-binary'),('prefer_not_to_say','Prefer not to say')] %}<option value="{{ value }}" {% if profile.gender == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="institution">University / workplace</label><input id="institution" name="institution" maxlength="160" value="{{ profile.institution or '' }}"></div>
+        <div class="field"><label for="occupation">Occupation</label><input id="occupation" name="occupation" maxlength="120" value="{{ profile.occupation or '' }}" placeholder="Student, engineer…"></div>
+        <label class="checkbox-label field-wide"><input type="checkbox" name="share_phone" value="1"{% if profile.share_phone %} checked{% endif %}> Show my sign-in phone number to co-travellers once a request is accepted</label>
+        <div class="field field-wide"><label for="bio">About me</label><textarea id="bio" name="bio" maxlength="500" rows="2" placeholder="A line co-travellers will appreciate">{{ profile.bio or '' }}</textarea></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="profile-section">
+      <legend>Emergency contact</legend>
+      <div class="form-grid form-grid-3">
+        <div class="field"><label for="emergency_contact_name">Name</label><input id="emergency_contact_name" name="emergency_contact_name" maxlength="100" value="{{ profile.emergency_contact_name or '' }}"></div>
+        <div class="field"><label for="emergency_contact_phone">Phone</label><input id="emergency_contact_phone" name="emergency_contact_phone" type="tel" value="{{ profile.emergency_contact_phone or '' }}" placeholder="01XXXXXXXXX"></div>
+        <div class="field"><label for="emergency_contact_relationship">Relationship</label><input id="emergency_contact_relationship" name="emergency_contact_relationship" maxlength="60" value="{{ profile.emergency_contact_relationship or '' }}"></div>
+      </div>
+    </fieldset>
+
+    <div class="card-actions"><button class="primary-link" type="submit">Save profile</button></div>
+  </form>
+
+  <form method="post" action="{{ url_for('profile.account_settings') }}" class="profile-form account-form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="profile-section">
+      <legend>Login &amp; security</legend>
+      <p class="form-hint">You can sign in with your email or this phone number. Each can belong to only one account.</p>
+      <div class="form-grid">
+        <div class="field"><label for="account-email">Email</label><input id="account-email" name="email" type="email" maxlength="190" required autocomplete="email" value="{{ current_user.email }}"></div>
+        <div class="field"><label for="account-phone">Phone (for sign-in)</label><input id="account-phone" name="phone" type="tel" autocomplete="tel" value="{{ profile.phone or '' }}" placeholder="01XXXXXXXXX"></div>
+        <div class="field"><label for="new-password">New password <span class="optional-tag">optional</span></label><input id="new-password" name="new_password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Leave blank to keep"></div>
+        <div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" name="confirm_password" type="password" minlength="8" maxlength="128" autocomplete="new-password"></div>
+        <div class="field field-wide"><label for="current-password">Current password (required to save)</label><input id="current-password" name="current_password" type="password" required autocomplete="current-password"></div>
+      </div>
+    </fieldset>
+    <div class="card-actions"><button class="primary-link" type="submit">Update login details</button></div>
+  </form>
+
+  <form method="post" action="{{ url_for('profile.regenerate_recovery_code') }}" class="profile-form account-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="profile-section">
+      <legend>Recovery code</legend>
+      {% if profile.recovery_code_created_at %}
+        <p class="form-hint">You have a recovery code (created {{ profile.recovery_code_created_at.strftime('%d %b %Y') }}). Lost it? Create a new one; the old one stops working.</p>
+      {% else %}
+        <p class="form-hint warning-hint">You have no recovery code. Without one you cannot reset a forgotten password. Create one now.</p>
+      {% endif %}
+      <div class="inline-form">
+        <input name="password" type="password" required autocomplete="current-password" placeholder="Current password" aria-label="Current password">
+        <button class="secondary-link" type="submit">Create new recovery code</button>
+      </div>
+    </fieldset>
+  </form>
+
+  <section class="saved-locations-panel profile-section" aria-labelledby="saved-locations-title">
+    <h2 id="saved-locations-title" class="section-title">Saved places</h2>
+    <p class="form-hint">Home, university or office — they show up in the trip location pickers.</p>
+    <div class="saved-place-create">
+      <label for="saved-place-query">Find a place in Dhaka</label><input id="saved-place-query" type="search" autocomplete="off" placeholder="Search an address or place"><div id="saved-place-results" class="location-search-results" role="listbox"></div>
+      <div class="saved-place-actions"><select id="saved-place-category" aria-label="Save as"><option value="home">Home</option><option value="university">University</option><option value="office">Office</option><option value="custom">Custom name</option></select><input id="saved-place-custom-name" maxlength="60" placeholder="Name this place" hidden><button id="saved-place-save" type="button" class="primary-link btn-sm" disabled>Save selected place</button><button id="saved-place-map-toggle" type="button" class="secondary-link btn-sm" aria-expanded="false">Pin from map</button></div>
+      <div id="saved-place-map" class="trip-map" hidden></div><p id="saved-place-status" class="form-hint" role="status" aria-live="polite"></p>
+    </div>
+    <div class="saved-place-list">{% for saved in saved_locations %}<article class="saved-place-row" data-saved-id="{{ saved.saved_location_id }}" data-category="{{ saved.category }}"><div><strong>{{ saved.saved_as }}</strong><p>{{ saved.label }}</p></div><div class="saved-place-row-actions">{% if saved.category == 'custom' %}<input class="saved-place-rename" maxlength="60" value="{{ saved.custom_name }}" aria-label="Rename {{ saved.custom_name }}"><button type="button" class="secondary-link btn-sm" data-rename="{{ saved.saved_location_id }}">Rename</button>{% endif %}<button type="button" class="danger-button btn-sm" data-delete="{{ saved.saved_location_id }}">Remove</button></div></article>{% else %}<p class="form-hint">No saved places yet.</p>{% endfor %}</div>
+  </section>
+
+  <details class="disclosure disclosure-danger">
+    <summary>Delete profile</summary>
+    <p class="form-hint">Removes your private details and photo and anonymises your account. Trips you host are cancelled and seats you hold are released. This cannot be undone.</p>
+    <form method="post" action="{{ url_for('profile.delete_profile') }}" class="auth-form" id="delete-profile-form" data-confirm="Delete your profile and anonymise your account? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div class="field"><label for="delete-password">Current password</label><input id="delete-password" name="password" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="delete-confirmation">Type DELETE</label><input id="delete-confirmation" name="confirmation" required pattern="DELETE" autocomplete="off"></div>
+      </div>
+      <button class="danger-button" type="submit">Delete my profile</button>
+    </form>
+  </details>
+</section>
+{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='vendor/leaflet/leaflet.js') }}" defer></script><script src="{{ url_for('static',filename='saved-locations.js') }}" defer></script>{% endblock %}

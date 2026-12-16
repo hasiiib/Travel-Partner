@@ -1,0 +1,59 @@
+{% extends "auth/base.html" %}
+{% block title %}Travel history · Travel Companion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1 class="page-title">Travel history</h1>
+    <p class="auth-intro">A trip is completed once every participant confirms it.</p>
+  </div>
+</section>
+{% if trips %}
+<form method="post" action="{{ url_for('history.delete_history') }}" id="history-delete-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+<div class="history-toolbar">
+  <label class="history-select"><input type="checkbox" id="select-all-history"> Select all finished</label>
+  <button class="danger-button btn-sm" type="submit" form="history-delete-form" id="delete-history-button">Delete selected</button>
+</div>
+<div class="trip-grid">
+{% for trip in trips %}
+  {% set finished = trip.trip_status in ('completed','cancelled') %}
+  <article class="trip-card history-card">
+    <div class="history-card-top">
+      {% if finished %}<label class="history-select"><input type="checkbox" name="trip_ids" value="{{ trip.trip_id }}" form="history-delete-form" aria-label="Select trip #{{ trip.trip_id }}"> Select</label>{% else %}<span></span>{% endif %}
+      <span class="status-pill status-{{ trip.trip_status }}">{{ trip.trip_status }}</span>
+    </div>
+    <h2>{{ trip.origin_city }} → {{ trip.destination_city }}</h2>
+    <p class="trip-owner">{{ trip.departure_at.strftime('%d %b %Y · %H:%M') }} · {% if trip.participant_role == 'owner' %}You organised{% else %}By {{ trip.owner_name }}{% endif %}</p>
+    <div class="trip-meta">
+      <span>{{ trip.vehicle_mode|replace('_',' ')|title }}</span>
+      <span>{{ trip.confirmed_count }}/{{ trip.participant_count }} confirmed</span>
+    </div>
+    {% if trip.participant_names %}<p class="form-hint">With {{ trip.participant_names }}</p>{% endif %}
+    {% if trip.trip_status == 'completed' %}<p class="confirm-state">All participants confirmed</p>
+      {% if trip.co_travellers %}
+        <div class="rate-list">
+          <p class="form-hint">Rate your co-travellers</p>
+          {% for person in trip.co_travellers %}
+            <form method="post" action="{{ url_for('history.rate_traveller', trip_id=trip.trip_id, user_id=person.user_id) }}" class="rate-row">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <span>{{ person.full_name }}</span>
+              <select name="stars" aria-label="Stars for {{ person.full_name }}">
+                {% for n in [5,4,3,2,1] %}<option value="{{ n }}"{% if person.my_stars == n %} selected{% endif %}>{{ '★' * n }}</option>{% endfor %}
+              </select>
+              <button class="secondary-link btn-sm" type="submit">{{ 'Update' if person.my_stars else 'Rate' }}</button>
+            </form>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% elif trip.trip_status == 'cancelled' %}<p class="form-hint">This trip was cancelled.</p>
+    {% elif trip.confirmed_at %}<p class="confirm-state">You confirmed this trip</p>
+    {% elif trip.departure_reached %}
+      <form method="post" action="{{ url_for('history.confirm_trip',trip_id=trip.trip_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary-link btn-sm" type="submit">Confirm completed trip</button></form>
+    {% else %}<p class="form-hint">You can confirm after departure.</p>{% endif %}
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<section class="auth-card empty-state"><h2>No history yet</h2><p class="auth-intro">Trips you organise or join will appear here.</p><a class="primary-link" href="{{ url_for('trips.create_trip') }}">Create a trip</a></section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='history.js') }}" defer></script>{% endblock %}

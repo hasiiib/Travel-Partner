@@ -1,0 +1,3 @@
+{% macro stars(rating) -%}
+{% if rating %}<span class="rating-badge" title="Average of {{ rating.count }} rating{{ '' if rating.count == 1 else 's' }}">★ {{ '%.1f'|format(rating.avg) }} <small>({{ rating.count }})</small></span>{% else %}<span class="rating-badge rating-new" title="No ratings yet">New</span>{% endif %}
+{%- endmacro %}
