@@ -6,6 +6,7 @@ import mysql.connector
 from flask import Flask, jsonify, render_template
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .auth import auth_bp, load_user
 from .blocks import blocks_bp
@@ -51,6 +52,10 @@ def create_app(test_config=None) -> Flask:
     app.config.update(load_mapping_config())
     if test_config:
         app.config.update(test_config)
+
+    if os.getenv("BEHIND_CLOUDFLARE", "0") == "1":
+        # cloudflared terminates HTTPS: trust its X-Forwarded-Proto/Host (one proxy hop).
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     init_db_app(app)
     csrf.init_app(app)

@@ -38,6 +38,23 @@ cd ~/Travel-Partner && docker compose down
 
 > Never use `docker compose down -v` unless you intentionally want to permanently delete the database and all its data.
 
+## Publish online (Cloudflare Tunnel)
+
+The server (a VPS or an always-on Linux PC) needs Docker and a domain added to Cloudflare. No router or firewall port has to be opened.
+
+1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → Create a tunnel (Cloudflared). Copy its token.
+2. In the tunnel, add a Public Hostname: your domain (for example `travel.example.com`) → Service `HTTP` → URL `web:5000`.
+3. On the server, after cloning, add to `.env`:
+
+   ```bash
+   COMPOSE_FILE=compose.yaml:compose.prod.yaml
+   CLOUDFLARE_TUNNEL_TOKEN=<token from step 1>
+   ```
+
+4. Run `bash scripts/quickstart.sh`. It creates strong passwords and the secret key, starts the app with gunicorn and the tunnel, and applies migrations.
+
+Check with `docker compose ps` and `docker compose logs -f cloudflared web`. Back up the database regularly, for example `docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" travel_companion' > backups/travel_companion_$(date +%F).sql` (run `mkdir -p backups` once; `backups/` is gitignored).
+
 ## What it does
 
 - Create trips with a shared starting point and different destinations.
